@@ -1,0 +1,3 @@
+id,name,category,admin_dong,lon,lat,transit_hub,density_300m
+bus:0001,샘플시장 정류장,버스정류장,합정동,126.9145,37.5552,true,9
+poi:0002,샘플마트,쇼핑시설,망원1동,126.9010,37.5625,false,4

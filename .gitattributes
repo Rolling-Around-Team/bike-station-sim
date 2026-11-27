@@ -1,0 +1,9 @@
+# 배포 폴더의 파일은 줄바꿈 변환 없이 바이트 그대로 둔다.
+# (Windows의 autocrlf가 자료 파일을 바꾸면 3D 모듈의 자료 검증이나 차량 모델 해시 대조가 어긋날 수 있다)
+app/** -text
+tests/fixtures/** -text
+workspaces/** -text
+data_sources/** -text
+scripts/district_pack/reference/** -text
+*.glb binary
+*.png binary

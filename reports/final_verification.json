@@ -1,0 +1,273 @@
+{
+ "generated_at": "2026-11-27T04:57:39",
+ "passed": true,
+ "failures": [],
+ "skipped": [],
+ "phases": [
+  {
+   "phase": 1,
+   "total": 15,
+   "failed": 0,
+   "skipped": 2,
+   "failures": []
+  },
+  {
+   "phase": 2,
+   "total": 15,
+   "failed": 0,
+   "skipped": 1,
+   "failures": []
+  },
+  {
+   "phase": 3,
+   "total": 7,
+   "failed": 0,
+   "skipped": 1,
+   "failures": []
+  },
+  {
+   "phase": 4,
+   "total": 41,
+   "failed": 0,
+   "skipped": 1,
+   "failures": []
+  },
+  {
+   "phase": 5,
+   "total": 13,
+   "failed": 0,
+   "skipped": 1,
+   "failures": []
+  },
+  {
+   "phase": 6,
+   "total": 47,
+   "failed": 0,
+   "skipped": 0,
+   "failures": []
+  }
+ ],
+ "static": {
+  "files": 160,
+  "total_mb": 29.95,
+  "references_checked": 489,
+  "broken_references": 0,
+  "root_absolute_references": 0
+ },
+ "http_server": {
+  "files": 160,
+  "megabytes": 29.95,
+  "index_ok": true,
+  "not_200": 0
+ },
+ "browser_root": {
+  "ran": true,
+  "total": 155,
+  "failed": [],
+  "pages_opened": 17,
+  "requests_total": 1060,
+  "failed_requests": []
+ },
+ "browser_subpath": {
+  "ran": true,
+  "total": 96,
+  "failed": [],
+  "pages_opened": 11,
+  "requests_total": 643,
+  "failed_requests": []
+ },
+ "engine_parity": {
+  "passed": true,
+  "cases": 70,
+  "values_compared": 33675,
+  "max_rel_diff": 1.1852743400103963e-13,
+  "tolerance": 1e-06,
+  "timing_ms": {
+   "engine_setup": 15.393297999999998,
+   "evaluate_median_with_bootstrap": 1.6654940000000096,
+   "under_100ms": true
+  }
+ },
+ "negotiation": {
+  "passed": true,
+  "checks": 39,
+  "n5": {
+   "n": 5,
+   "ms": 40.9,
+   "valid": true,
+   "min": 0.6855285074572206,
+   "soloMin": 0.5484361516543407,
+   "swaps": 879,
+   "better": 0,
+   "dominating": 0,
+   "messages": 23,
+   "badText": 0,
+   "missingLabel": 0,
+   "satisfaction": {
+    "carbon": 0.787,
+    "welfare": 0.6855,
+    "budget": 0.777
+   },
+   "consensus": [
+    "방신전통시장(방화1동)",
+    "CU 강서파크점(등촌2동)",
+    "김포공항역(방화2동)",
+    "GS25(화곡3동)",
+    "선교교회(화곡8동)"
+   ]
+  }
+ },
+ "districts": [
+  {
+   "id": "gangseo",
+   "name": "강서구",
+   "status": "ready",
+   "passed": true,
+   "warnings": 0,
+   "facts": {
+    "residents": 100,
+    "model_residents": 98,
+    "car_candidates": 30,
+    "existing_stations": 195,
+    "candidates": 307,
+    "has_precomputed_strategies": true,
+    "optional_files": [
+     "dongs.geojson",
+     "routes.json",
+     "basemap.json",
+     "indoor.json"
+    ],
+    "engine": "통과",
+    "consensus_n5": [
+     "방신전통시장(방화1동)",
+     "CU 강서파크점(등촌2동)",
+     "김포공항역(방화2동)",
+     "GS25(화곡3동)",
+     "선교교회(화곡8동)"
+    ]
+   }
+  },
+  {
+   "id": "yangcheon",
+   "name": "양천구",
+   "status": "sample",
+   "passed": true,
+   "warnings": 0,
+   "facts": {
+    "residents": 24,
+    "model_residents": 24,
+    "car_candidates": 6,
+    "existing_stations": 65,
+    "candidates": 60,
+    "has_precomputed_strategies": false,
+    "optional_files": [],
+    "engine": "통과",
+    "consensus_n5": [
+     "샘플 후보지 012",
+     "샘플 후보지 011",
+     "샘플 후보지 028",
+     "샘플 후보지 014",
+     "샘플 후보지 009"
+    ]
+   }
+  },
+  {
+   "id": "district3",
+   "name": "구3",
+   "status": "sample",
+   "passed": true,
+   "warnings": 0,
+   "facts": {
+    "residents": 24,
+    "model_residents": 24,
+    "car_candidates": 6,
+    "existing_stations": 96,
+    "candidates": 60,
+    "has_precomputed_strategies": false,
+    "optional_files": [],
+    "engine": "통과",
+    "consensus_n5": [
+     "샘플 후보지 010",
+     "샘플 후보지 013",
+     "샘플 후보지 007",
+     "샘플 후보지 002",
+     "샘플 후보지 001"
+    ]
+   }
+  },
+  {
+   "id": "district4",
+   "name": "구4",
+   "status": "pending",
+   "passed": true,
+   "warnings": 0,
+   "facts": {
+    "files": [
+     "boundary.geojson"
+    ]
+   }
+  }
+ ],
+ "first_load": {
+  "desktop": {
+   "count": 134,
+   "megabytes": 29.42,
+   "external_hosts": [
+    "tile.openstreetmap.org"
+   ]
+  },
+  "mobile": {
+   "count": 37,
+   "megabytes": 0.91
+  }
+ },
+ "world_day": {
+  "passed": true,
+  "checks": 38,
+  "summaries": {
+   "gangseo": {
+    "residents": 100,
+    "riders": 8,
+    "indoor": {
+     "spaces": 132,
+     "kinds": {
+      "home": 100,
+      "shop": 9,
+      "school": 6,
+      "work": 17
+     },
+     "places": {
+      "unbound": 9,
+      "snapped": 9,
+      "inside": 30,
+      "open_air": 22,
+      "gateway": 29,
+      "ambiguous_resolved": 1
+     }
+    }
+   },
+   "yangcheon": {
+    "residents": 24,
+    "riders": 4
+   },
+   "district3": {
+    "residents": 24,
+    "riders": 5
+   }
+  }
+ },
+ "district_pack": {
+  "passed": true,
+  "checks": 36,
+  "max_abs_diff": {
+   "info.example.max_abs_diff": {
+    "U": 7.105427357601002e-14,
+    "P": 3.3306690738754696e-16
+   },
+   "info.original.max_abs_diff": {
+    "U": 7.105427357601002e-14,
+    "P": 3.3306690738754696e-16
+   }
+  }
+ }
+}

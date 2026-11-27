@@ -1,0 +1,122 @@
+{
+ "title": "Phase 2 검증",
+ "passed": true,
+ "checks_total": 15,
+ "checks_failed": 0,
+ "checks_skipped": 1,
+ "checks": [
+  {
+   "id": "parity.node_test_passed",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "parity.max_relative_diff_within_1e-6",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "max_rel_diff": 1.1852743400103963e-13,
+    "values_compared": 33675,
+    "cases": 70
+   }
+  },
+  {
+   "id": "parity.bootstrap_interval_matches_python",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "compared": 75,
+    "failed": 0,
+    "max_abs_diff": 3.4924596548080444e-10,
+    "max_rel_diff": 5.019170692286798e-15
+   }
+  },
+  {
+   "id": "parity.distances_exact",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "parity.evaluation_under_100ms",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "engine_setup": 15.195039999999995,
+    "evaluate_median_with_bootstrap": 1.581304000000003,
+    "under_100ms": true
+   }
+  },
+  {
+   "id": "legacy_engine.absent.choice_model",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "legacy_engine.absent.emissions.json",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "legacy_engine.absent.pyodide",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "legacy_engine.absent.engine_bundle",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "legacy_engine.absent.sample.json",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "legacy_engine.absent.research-worker",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "engine.pure_es_modules_no_wasm",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "data.gangseo_wide_100_residents",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "n": 100
+   }
+  },
+  {
+   "id": "data.candidates_307",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "n": 307
+   }
+  },
+  {
+   "id": "static.site_check",
+   "ok": true,
+   "skipped": false,
+   "detail": {}
+  },
+  {
+   "id": "browser",
+   "ok": true,
+   "skipped": true,
+   "detail": "node·playwright 없음"
+  }
+ ]
+}

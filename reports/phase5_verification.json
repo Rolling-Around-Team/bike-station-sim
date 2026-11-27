@@ -1,0 +1,144 @@
+{
+ "title": "Phase 5 검증",
+ "passed": true,
+ "checks_total": 13,
+ "checks_failed": 0,
+ "checks_skipped": 1,
+ "checks": [
+  {
+   "id": "world_day.node_test",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "world_day.info.summaries",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "gangseo": {
+     "residents": 100,
+     "riders": 8,
+     "indoor": {
+      "spaces": 132,
+      "kinds": {
+       "home": 100,
+       "shop": 9,
+       "school": 6,
+       "work": 17
+      },
+      "places": {
+       "unbound": 9,
+       "snapped": 9,
+       "inside": 30,
+       "open_air": 22,
+       "gateway": 29,
+       "ambiguous_resolved": 1
+      }
+     }
+    },
+    "yangcheon": {
+     "residents": 24,
+     "riders": 4
+    },
+    "district3": {
+     "residents": 24,
+     "riders": 5
+    }
+   }
+  },
+  {
+   "id": "world.gangseo.indoor_record_listed_and_reasonable_size",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "megabytes": 10.65
+   }
+  },
+  {
+   "id": "world.gangseo.scene_data_present",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "world.indoor_model_modules_shipped",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "world.display_patches_applied",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "world.host_attaches_indoor_record",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "world.indoor_record_not_loaded_by_2d_path",
+   "ok": true,
+   "skipped": false,
+   "detail": "data.js가 실내 기록을 직접 받으면 휴대폰에서도 내려받게 된다"
+  },
+  {
+   "id": "world.indoor_builder_script_exists",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "std.site_has_no_3d_assets",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "std.district_folder_has_exactly_four_files",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "boundary.geojson",
+    "candidates.json",
+    "existing_stations.json",
+    "residents.json"
+   ]
+  },
+  {
+   "id": "std.info.site_megabytes",
+   "ok": true,
+   "skipped": false,
+   "detail": 1.1
+  },
+  {
+   "id": "std.validator_accepts_four_files",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "std.validator_warns_when_summary_missing_and_not_declared",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "precomputed_summary.json 이 없다. 화면은 동작하지만 없는 파일을 한 번 요청한다. scripts/build_district_pack.py 로 만들거나 설정에 \"summary\": false 를 적는다"
+   ]
+  },
+  {
+   "id": "std.loader_skips_summary_when_declared",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser",
+   "ok": true,
+   "skipped": true,
+   "detail": "건너뜀"
+  }
+ ]
+}

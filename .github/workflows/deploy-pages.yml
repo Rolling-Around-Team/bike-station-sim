@@ -1,0 +1,56 @@
+# main 브랜치에 올리면 점검을 돌리고 app/ 폴더를 GitHub Pages로 배포한다.
+# 처음 한 번: 저장소 Settings → Pages → Build and deployment → Source 를 "GitHub Actions"로 바꾼다.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: 정적 점검 (깨진 참조, 절대 경로, 금지 파일)
+        run: python scripts/check_site.py
+      - name: 자치구 자료 검사 (표준 파일 형식, 엔진 구동)
+        run: python scripts/validate_district_data.py
+      - name: 계산 엔진 대조 (4·5편 파이썬 기준값과 1e-6 이내)
+        run: node scripts/test_engine_parity.mjs
+      - name: 협상 엔진 시험
+        run: node scripts/test_negotiation.mjs
+      - name: 하루 기록과 실내 기록 시험 (주민 이동, 3D 실내 기록의 시간표)
+        run: node scripts/test_world_day.mjs
+      - name: 원클릭 변환 도구 시험 (강서구 예시 입력 → 기존 결과와 대조)
+        run: python scripts/test_district_pack.py
+      - name: 배포 묶음 올리기 (app/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+
+  deploy:
+    needs: check-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages로 배포
+        id: deployment
+        uses: actions/deploy-pages@v4

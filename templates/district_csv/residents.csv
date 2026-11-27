@@ -1,0 +1,4 @@
+id,sex,age_band,occupation,home_lon,home_lat,place_lon,place_lat,place_name,place_category,purpose,depart,return_depart,baseline_mode,base_alt,direct_car,model_type,p_walk,p_bike,p_tt,p_car,p_bus,p_rail,p_taxi,t_walk,t_bike,t_car,t_bus,t_rail,t_taxi
+R001,여성,30대,사무직,126.9102,37.5551,126.9245,37.5569,합정역,지하철역,commute_transfer,08:10,18:30,승용차,car,true,access,0.04,0.01,0.012,0.72,0.11,0.10,0.008,22.1,7.4,8.9,14.2,12.5,7.9
+R002,남성,10대,학생,126.9003,37.5602,126.9031,37.5611,샘플중학교,학교,commute_transfer,08:00,16:10,걸어서,walk,false,neighborhood,0.86,0.02,0.013,0,0.05,0.04,0.017,4.6,4.5,,7.3,5.7,3.9
+R003,남성,50대,운수,126.9150,37.5580,126.9300,37.5650,물류센터,업무시설,commute_transfer,07:30,17:00,트럭,,false,,,,,,,,,,,,,,

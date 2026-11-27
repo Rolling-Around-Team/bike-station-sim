@@ -1,0 +1,1010 @@
+{
+ "note": "scripts/extract_legacy_world.py가 legacy_sim/dist에서 옮긴 파일 목록. 손으로 고치지 않는다.",
+ "legacy_release": "simulator-public110 / candidate r20261005-2019",
+ "entry_modules": [
+  "world3d.observation-v2.js"
+ ],
+ "removed_modules": {
+  "apartment-facade-inspection-camera-v1.js": "아파트 외관 검사 시점",
+  "road-inspection-camera-v1.js": "도로 표면 검사 시점",
+  "magok-street-inspection-camera-v1.js": "마곡 가로 검사 시점",
+  "exterior-landmarks-integration-v1.js": "스페이스K·식물원 온실 예시 외관 설치기",
+  "exterior-landmark-shell-mask-v1.js": "예시 외관용 재질 마스크",
+  "botanic-conservatory-display-v1.js": "식물원 온실 예시 외관",
+  "botanic-conservatory-shell-mask-v1.js": "식물원 온실 재질 마스크",
+  "landmark-badge-focus-v1.js": "랜드마크 배지",
+  "spacek-landmark-display-v1.js": "스페이스K 예시 외관·시점",
+  "kolon-west-display-v1.js": "코오롱 서측 예시 외피·시점",
+  "kolon-west-integration-v1.js": "코오롱 예시 외피 설치기",
+  "kolon-south-ground-view-v1.js": "코오롱 남측 지상 시점",
+  "roof-composition-v1.js": "옥상 설비 장식"
+ },
+ "disabled_features": {
+  "register_height_review": "건축물대장 높이 검토 표시(원자료 높이로 그림)"
+ },
+ "file_count": 109,
+ "total_bytes": 18033214,
+ "files": [
+  {
+   "path": "assets/characters/female.glb",
+   "bytes": 1480084,
+   "sha256": "89520692cb9576cc02fc1049c99b811eafaeb95707f3ebe34b678392e52c82fd",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/assets/characters/female-r3-heel-contour-89520692cb95.glb",
+   "source_sha256": "89520692cb9576cc02fc1049c99b811eafaeb95707f3ebe34b678392e52c82fd",
+   "modified": false,
+   "note": "모델·라이선스"
+  },
+  {
+   "path": "assets/characters/male.glb",
+   "bytes": 1291084,
+   "sha256": "b147e8bda02efbc0318531662f537f9bd9f506615a0ce22bd8cc7633cab0d6ef",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/assets/characters/male.glb",
+   "source_sha256": "b147e8bda02efbc0318531662f537f9bd9f506615a0ce22bd8cc7633cab0d6ef",
+   "modified": false,
+   "note": "모델·라이선스"
+  },
+  {
+   "path": "assets/vehicles/LICENSE-Quaternius-CC0.txt",
+   "bytes": 364,
+   "sha256": "83d8959f9fc56353ed571fbe2dc52e4bcd64508e2399501cd45ac2ce3df0bf8c",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/assets/vehicles/LICENSE-Quaternius-CC0.txt",
+   "source_sha256": "83d8959f9fc56353ed571fbe2dc52e4bcd64508e2399501cd45ac2ce3df0bf8c",
+   "modified": false,
+   "note": "모델·라이선스"
+  },
+  {
+   "path": "assets/vehicles/quaternius-normalcar1.glb",
+   "bytes": 162040,
+   "sha256": "add61bb7730e4c14b9175105fb5376354d332058048379074e4384addaf8151e",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/assets/vehicles/quaternius-normalcar1.glb",
+   "source_sha256": "add61bb7730e4c14b9175105fb5376354d332058048379074e4384addaf8151e",
+   "modified": false,
+   "note": "모델·라이선스"
+  },
+  {
+   "path": "data/world/gangseo/avatars.json",
+   "bytes": 148385,
+   "sha256": "3c893b6b96c7620531279730a5581021f16126b86cec976678af73dca2552bec",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/avatars.json",
+   "source_sha256": "a94924164e0ce586699ab1d3de33fa634ff7a4ca9bb0093108411a20f98700ef",
+   "modified": true,
+   "note": "주민 100명의 3D 외형(이름·직업 서술 제거)"
+  },
+  {
+   "path": "data/world/gangseo/boundary.json",
+   "bytes": 29172,
+   "sha256": "edffe45ecc959d05e6bd139be02e549d6ad204a650780f8c8ed0b85dae7d0056",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/gangseo/boundary.geojson",
+   "source_sha256": "edffe45ecc959d05e6bd139be02e549d6ad204a650780f8c8ed0b85dae7d0056",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/buildings.json",
+   "bytes": 5418183,
+   "sha256": "6f8591a97be7f7a059fb7670b1b24e24808e17f7d7b54a155ff52d23f92201fe",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/gangseo/buildings.runtime.geojson",
+   "source_sha256": "6f8591a97be7f7a059fb7670b1b24e24808e17f7d7b54a155ff52d23f92201fe",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/dongs.json",
+   "bytes": 50107,
+   "sha256": "8f656f7d26e8a07bed5b387add35afc8578e4a9c86457dd4267f545db37153c5",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/gangseo/districts.runtime.geojson",
+   "source_sha256": "8f656f7d26e8a07bed5b387add35afc8578e4a9c86457dd4267f545db37153c5",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/facilities.json",
+   "bytes": 959987,
+   "sha256": "93788d7aaa10c0bfa7b178b55ad092486d83c9fba0d42a02de8042afc7b1160b",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/transport/facilities.geojson",
+   "source_sha256": "93788d7aaa10c0bfa7b178b55ad092486d83c9fba0d42a02de8042afc7b1160b",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/greenspaces.json",
+   "bytes": 143902,
+   "sha256": "b63a65cf87d14e6423c1425794369fea621265f1b710498d73836a50f08c80c2",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/gangseo/greenspaces.runtime.geojson",
+   "source_sha256": "b63a65cf87d14e6423c1425794369fea621265f1b710498d73836a50f08c80c2",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/landmarks.json",
+   "bytes": 8515,
+   "sha256": "66db8c26db83052ed3627055d46a8bc915a9e25a8c32b84d9aacc73a2679152c",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/landmarks.geojson",
+   "source_sha256": "66db8c26db83052ed3627055d46a8bc915a9e25a8c32b84d9aacc73a2679152c",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/roads.json",
+   "bytes": 1800997,
+   "sha256": "9950b241c50ae3e6876b6c2aed9a7eaac7dfc6b429392de710126573e5b4bc81",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/data/gangseo/roads.runtime.geojson",
+   "source_sha256": "9950b241c50ae3e6876b6c2aed9a7eaac7dfc6b429392de710126573e5b4bc81",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/transit.json",
+   "bytes": 1478449,
+   "sha256": "d27c18bb8ec401c7cc63d10b1e7e4632337994d16869cca9af1e41b3006465d6",
+   "source": "legacy_sim/dist/candidate/r20261005-1437/engine_bundle/gangseo_network_extension/processed/transit_osm_candidate.json",
+   "source_sha256": "d27c18bb8ec401c7cc63d10b1e7e4632337994d16869cca9af1e41b3006465d6",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "data/world/gangseo/water.json",
+   "bytes": 23984,
+   "sha256": "f634082f0a70416f43e6e13615174ca72d4469e03af9873fade20908b9c0ba0f",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/engine_bundle/engine/free_layout_provenance_candidate/data/known_water.geojson",
+   "source_sha256": "f634082f0a70416f43e6e13615174ca72d4469e03af9873fade20908b9c0ba0f",
+   "modified": false,
+   "note": "3D 장면 자료(내용 그대로, 확장자만 .json)"
+  },
+  {
+   "path": "licenses/THREE-LICENSE.txt",
+   "bytes": 1081,
+   "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+   "source": "legacy_sim/dist/licenses/THREE-LICENSE.txt",
+   "source_sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601",
+   "modified": false,
+   "note": "모델·라이선스"
+  },
+  {
+   "path": "licenses/characters/PROVENANCE.md",
+   "bytes": 3665,
+   "sha256": "73cc6b5e027e1f2793b4ed78b9a2b8443678b11cd56e240a85ea76e802c179d8",
+   "source": "legacy_sim/dist/licenses/characters/PROVENANCE.md",
+   "source_sha256": "73cc6b5e027e1f2793b4ed78b9a2b8443678b11cd56e240a85ea76e802c179d8",
+   "modified": false,
+   "note": "인물 모델 라이선스"
+  },
+  {
+   "path": "licenses/characters/Quaternius-Base-CC0.txt",
+   "bytes": 806,
+   "sha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e",
+   "source": "legacy_sim/dist/licenses/characters/Quaternius-Base-CC0.txt",
+   "source_sha256": "0f4beaf0fe360a7732e58bbe3dbf60a2422367fbea60cb9ea4add968f383268e",
+   "modified": false,
+   "note": "인물 모델 라이선스"
+  },
+  {
+   "path": "licenses/characters/Quaternius-Motions-CC0.txt",
+   "bytes": 332,
+   "sha256": "6d01f55c6e4c49a2c9963e147e561945ae2c83958c8ca667d90a6bffdbfac061",
+   "source": "legacy_sim/dist/licenses/characters/Quaternius-Motions-CC0.txt",
+   "source_sha256": "6d01f55c6e4c49a2c9963e147e561945ae2c83958c8ca667d90a6bffdbfac061",
+   "modified": false,
+   "note": "인물 모델 라이선스"
+  },
+  {
+   "path": "vendor/leaflet/LICENSE.txt",
+   "bytes": 1395,
+   "sha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/LEAFLET-LICENSE",
+   "source_sha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb",
+   "modified": false,
+   "note": "Leaflet 1.9.4"
+  },
+  {
+   "path": "vendor/leaflet/images/layers-2x.png",
+   "bytes": 1259,
+   "sha256": "066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/images/layers-2x.png",
+   "source_sha256": "066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf",
+   "modified": false,
+   "note": "Leaflet 기본 아이콘"
+  },
+  {
+   "path": "vendor/leaflet/images/layers.png",
+   "bytes": 696,
+   "sha256": "1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/images/layers.png",
+   "source_sha256": "1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6",
+   "modified": false,
+   "note": "Leaflet 기본 아이콘"
+  },
+  {
+   "path": "vendor/leaflet/images/marker-icon-2x.png",
+   "bytes": 2464,
+   "sha256": "00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/images/marker-icon-2x.png",
+   "source_sha256": "00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528",
+   "modified": false,
+   "note": "Leaflet 기본 아이콘"
+  },
+  {
+   "path": "vendor/leaflet/images/marker-icon.png",
+   "bytes": 1466,
+   "sha256": "574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/images/marker-icon.png",
+   "source_sha256": "574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437",
+   "modified": false,
+   "note": "Leaflet 기본 아이콘"
+  },
+  {
+   "path": "vendor/leaflet/images/marker-shadow.png",
+   "bytes": 618,
+   "sha256": "264f5c640339f042dd729062cfc04c17f8ea0f29882b538e3848ed8f10edb4da",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/images/marker-shadow.png",
+   "source_sha256": "264f5c640339f042dd729062cfc04c17f8ea0f29882b538e3848ed8f10edb4da",
+   "modified": false,
+   "note": "Leaflet 기본 아이콘"
+  },
+  {
+   "path": "vendor/leaflet/leaflet.css",
+   "bytes": 14806,
+   "sha256": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/leaflet.css",
+   "source_sha256": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
+   "modified": false,
+   "note": "Leaflet 1.9.4"
+  },
+  {
+   "path": "vendor/leaflet/leaflet.js",
+   "bytes": 147552,
+   "sha256": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/station-layout-editor/vendor/leaflet.js",
+   "source_sha256": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
+   "modified": false,
+   "note": "Leaflet 1.9.4"
+  },
+  {
+   "path": "vendor/three/BufferGeometryUtils.js",
+   "bytes": 35551,
+   "sha256": "248b3e8420bd3de805ca01845c1b0cc62aa2766f3c56bdcead265e306f8e715c",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/vendor/BufferGeometryUtils.js",
+   "source_sha256": "248b3e8420bd3de805ca01845c1b0cc62aa2766f3c56bdcead265e306f8e715c",
+   "modified": false,
+   "note": "three.js r180"
+  },
+  {
+   "path": "vendor/three/GLTFLoader.js",
+   "bytes": 114744,
+   "sha256": "2904f2823e23d5bc1d64512bf4c0d777ac44d728d47c34a9e3d48ce8ef6b761d",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/vendor/GLTFLoader.js",
+   "source_sha256": "2904f2823e23d5bc1d64512bf4c0d777ac44d728d47c34a9e3d48ce8ef6b761d",
+   "modified": false,
+   "note": "three.js r180"
+  },
+  {
+   "path": "vendor/three/OrbitControls.js",
+   "bytes": 38715,
+   "sha256": "06864a0fcb647730bfbc690b6c25a121199d716a3e299a40158509cbd247c3bf",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/vendor/OrbitControls.js",
+   "source_sha256": "06864a0fcb647730bfbc690b6c25a121199d716a3e299a40158509cbd247c3bf",
+   "modified": false,
+   "note": "three.js r180"
+  },
+  {
+   "path": "vendor/three/SkeletonUtils.js",
+   "bytes": 11074,
+   "sha256": "98b7b2b72f64f0132669976fd5992436c3bab2d077023c7871db1ecf7e0f279f",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/vendor/SkeletonUtils.js",
+   "source_sha256": "98b7b2b72f64f0132669976fd5992436c3bab2d077023c7871db1ecf7e0f279f",
+   "modified": false,
+   "note": "three.js r180"
+  },
+  {
+   "path": "vendor/three/three.core.js",
+   "bytes": 1403455,
+   "sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/vendor/three.core.js",
+   "source_sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
+   "modified": false,
+   "note": "three.js r180"
+  },
+  {
+   "path": "vendor/three/three.module.js",
+   "bytes": 603113,
+   "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
+   "source": "legacy_sim/dist/candidate/r20261005-1337/vendor/three.module.js",
+   "source_sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
+   "modified": false,
+   "note": "three.js r180"
+  },
+  {
+   "path": "world3d/actor-models-v5.js",
+   "bytes": 59338,
+   "sha256": "48afb6f5b4b076c7701e704f547f4934422ffe0bd8c57914dd63c55beb2188cd",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/actor-models-v5.js",
+   "source_sha256": "28cb24fbb0415c7f2a70f8008150dd7044c38bcfc8cce2152aa2eb4d42b5f781",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/asphalt-photo-r2-pixels.js",
+   "bytes": 1398442,
+   "sha256": "fc3316f805b99ad93754b92a5174250515e249d4c6a3c252640a11afe945eafd",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/asphalt-photo-r2-pixels.js",
+   "source_sha256": "fc3316f805b99ad93754b92a5174250515e249d4c6a3c252640a11afe945eafd",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/botanic-gate-facade-v1.js",
+   "bytes": 20882,
+   "sha256": "15f5c7e04c99f2ad73ae23802ab47cddc42481af9589d2c3f0c9c9f47a2bb357",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/botanic-gate-facade-v1.js",
+   "source_sha256": "15f5c7e04c99f2ad73ae23802ab47cddc42481af9589d2c3f0c9c9f47a2bb357",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/building-source-floor-cadence-v1.js",
+   "bytes": 6583,
+   "sha256": "720ed4c4b251543efe09f45e4c182e72fa2a1972f6ca3c3b2aa4b402798f253d",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/building-source-floor-cadence-v1.js",
+   "source_sha256": "720ed4c4b251543efe09f45e4c182e72fa2a1972f6ca3c3b2aa4b402798f253d",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/building-surface-refinement-v5.js",
+   "bytes": 13553,
+   "sha256": "9ebc8ae133d305c47d208e7bfe599362ad768e41465b4e349b209b841669aa1e",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/building-surface-refinement-v5.js",
+   "source_sha256": "3ec0364b388a0205edd68c69129306c173f5e0f13477febdb873192a98a9bc49",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/camera-presets.js",
+   "bytes": 1237,
+   "sha256": "deddab19da03c0c6edfd74bfd0ba35316218b706b9ca2934b8aa018b7dbde637",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/camera-presets.js",
+   "source_sha256": "deddab19da03c0c6edfd74bfd0ba35316218b706b9ca2934b8aa018b7dbde637",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/character-gait.js",
+   "bytes": 900,
+   "sha256": "8616821373f5f96ba4f86724e464aa084d5300a1c6dda4408e7e867079de630d",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/character-gait.js",
+   "source_sha256": "8616821373f5f96ba4f86724e464aa084d5300a1c6dda4408e7e867079de630d",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/chunk-raycast.js",
+   "bytes": 2965,
+   "sha256": "6cdb5986d7e80b94e8dcacad769cb6d47e0802e4202702f21b958c68c6a9085e",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/chunk-raycast.js",
+   "source_sha256": "374d797d5c5b213124a922401657d10e0ae007ab76faffefc931a828cf375a47",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/city-scenery.0f1be6924c38.js",
+   "bytes": 21406,
+   "sha256": "4103c84f94fff899ef315aaeb3ab36daa1e824894b9fa628b01b64f4317e5b8b",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/city-scenery.0f1be6924c38.js",
+   "source_sha256": "0f1be6924c38e5a3ef9cba47074dbe38d52d28f0daa9166f6fafb0311c08d3f4",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/city-scenery.js",
+   "bytes": 19576,
+   "sha256": "cf0bcbe13762b4e5eb374557e639c406e917fcdad7c9b990331e92cb5700b3c4",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/city-scenery.js",
+   "source_sha256": "39c3ab606078fa865862bc08e6f8182b02b550675f01c1e71a341c341642155e",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/city-scenery.observation-v2.js",
+   "bytes": 11913,
+   "sha256": "0c6fc53f331ee532c2f6dd55aa78e09e947fc485710aae23525e7d0cd8c9fa73",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/city-scenery.observation-v2.js",
+   "source_sha256": "87a3afce3958c7af1971fb5ce18af7e45d7ce9db9feb93f7bd81707f6e9039c1",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/city-surfaces-v3.js",
+   "bytes": 16731,
+   "sha256": "386a54417ae1c803d28cda1e52894c90b9e08c1c19e97255dae3f6e725164e1f",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/city-surfaces-v3.js",
+   "source_sha256": "b1a7731d230c344780f5f3b6bafdf0f717b3db3fb4f36ee8e80cb0875e354454",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/commercial-facade-pilot-v1.js",
+   "bytes": 12775,
+   "sha256": "4062810c5546b0757ebf29e2d9a94e47fdfb85dfaca77b2fe56a408dcf6b7172",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/commercial-facade-pilot-v1.js",
+   "source_sha256": "4062810c5546b0757ebf29e2d9a94e47fdfb85dfaca77b2fe56a408dcf6b7172",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/cutaway-display-v3.js",
+   "bytes": 1928,
+   "sha256": "673594af276ecd7ef4290e783fab67072db5c1990b98c452935384246afd6980",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/cutaway-display-v3.js",
+   "source_sha256": "0884c2f217d9d9323e5af1c43f4c0ccfc7edd1e35c000464e2fa365b58e8ee44",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/cutaway-footprint-v4.js",
+   "bytes": 2050,
+   "sha256": "da92da93100d0ac03c3cb74e1dc6f0c41964241dd9cdf9114f2729a8c20e4108",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/cutaway-footprint-v4.js",
+   "source_sha256": "a17fdb5645ce110b03d9c11fe5cf53f0418aa8d0a0cbd599d703c3c18adf89cc",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/display-quality-v3.js",
+   "bytes": 4831,
+   "sha256": "6a271b49698b8296f46dbb9ee06d6f42ded6117a0cdb5ebcd99745852fde489d",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/display-quality-v3.js",
+   "source_sha256": "6a271b49698b8296f46dbb9ee06d6f42ded6117a0cdb5ebcd99745852fde489d",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/exterior-follow-camera-v1.js",
+   "bytes": 14680,
+   "sha256": "e097c2517515a5d97bbf93124ee4f08ce7b507b23862c5b83d3e4810c40ba841",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/exterior-follow-camera-v1.js",
+   "source_sha256": "e097c2517515a5d97bbf93124ee4f08ce7b507b23862c5b83d3e4810c40ba841",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/facility-layer.js",
+   "bytes": 23342,
+   "sha256": "6ffa527d9d9c537de75d03259e68791d38cfa725fa9583684f1e417ed75e0bf6",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/facility-layer.js",
+   "source_sha256": "e88d006798fff7ad8b8932a8d5598ed8957ed1f473ebc212be3c1ed13d690b4f",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/graphics-context-recovery-v3.js",
+   "bytes": 4389,
+   "sha256": "8ec7e604e71eacd0b242ca7f56e78221f4d803ec6f220818a4d9c5595e46c594",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/graphics-context-recovery-v3.js",
+   "source_sha256": "8ec7e604e71eacd0b242ca7f56e78221f4d803ec6f220818a4d9c5595e46c594",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/hero-character.js",
+   "bytes": 17239,
+   "sha256": "e4ca09411088f2d754a773edafd53e06b7f4d6806791c38bd88cb066421d97a3",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/hero-character.js",
+   "source_sha256": "6f4dbb99103ff4a41aff9966f099d7a6ced7c775026ae879812debaf873a40da",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/indoor-avatar-poses.js",
+   "bytes": 17747,
+   "sha256": "ec3867690c617c843aef6bc25108905c58ba5224c320a0218af865901ee2c922",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-avatar-poses.js",
+   "source_sha256": "4fef81023bb0cd18cd90560f7ded283a98b6076821c77715154e16f08c66e532",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/indoor-desk-details-v3.js",
+   "bytes": 2488,
+   "sha256": "454e1ae704fd20950fcf9e62ddfcdb04ad25bf47a85e4a36f09fa8ddfb8e37ac",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-desk-details-v3.js",
+   "source_sha256": "cd8fa205d947031f12c55be8ca0d31676e8d29541f55641283b8f084d03de5e7",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/indoor-materials-v4.js",
+   "bytes": 1486,
+   "sha256": "75bc9b40ec3f069f1d4e3aef2dee9f95b321f09ac1e298ea245b5d6060c3c8fa",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-materials-v4.js",
+   "source_sha256": "4e6f4009b5153d7ffb98f44837ca7490c0afdcc732a2cb2c6263d6534e131977",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/indoor-model/activity_model.mjs",
+   "bytes": 26122,
+   "sha256": "6fdc9021cb14183854248dce30843478a80bec53fc6a78f88bfdf9aa26720e02",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-model/activity_model.mjs",
+   "source_sha256": "6fdc9021cb14183854248dce30843478a80bec53fc6a78f88bfdf9aa26720e02",
+   "modified": false,
+   "note": "실내 활동·공간 모형(내용 그대로)"
+  },
+  {
+   "path": "world3d/indoor-model/spatial/bind-activity.mjs",
+   "bytes": 11398,
+   "sha256": "a9ed2b054fb4183092932d3491e21da0e5fe1f760619d23c5dc862ef71088d57",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-model/spatial/bind-activity.mjs",
+   "source_sha256": "a9ed2b054fb4183092932d3491e21da0e5fe1f760619d23c5dc862ef71088d57",
+   "modified": false,
+   "note": "실내 활동·공간 모형(내용 그대로)"
+  },
+  {
+   "path": "world3d/indoor-model/spatial/indoor-spatial.mjs",
+   "bytes": 55419,
+   "sha256": "f2ae81a5dc45460bfbdbfedf901bb1e5ba8ec7968cdf5882d02940235307f5d7",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-model/spatial/indoor-spatial.mjs",
+   "source_sha256": "f2ae81a5dc45460bfbdbfedf901bb1e5ba8ec7968cdf5882d02940235307f5d7",
+   "modified": false,
+   "note": "실내 활동·공간 모형(내용 그대로)"
+  },
+  {
+   "path": "world3d/indoor-presentation.js",
+   "bytes": 3541,
+   "sha256": "df2336948d1d35d586af5330b3ba0a1430262a115762515392013615735f380c",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-presentation.js",
+   "source_sha256": "df2336948d1d35d586af5330b3ba0a1430262a115762515392013615735f380c",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/indoor-scene.js",
+   "bytes": 5163,
+   "sha256": "16928488afece4aca3560bb7658a0fe0339bfa62e2138dc1f885b6476952da3d",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-scene.js",
+   "source_sha256": "c45a7f2dbe6f33daea8b07c407681b3a1e00ecec52ba0e8c4ad8e2c28b72722e",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/indoor-static-batches-v3.js",
+   "bytes": 2874,
+   "sha256": "6992c091bad3f4747dc22129f97f14b8c0e2e4c89391fe96250695a1c715cb39",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/indoor-static-batches-v3.js",
+   "source_sha256": "2dfa1b845df2d8953ea351aa2ca40af3c6707524e3466e259119767a3d57222c",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/junction-surface-patches-v1.js",
+   "bytes": 25036,
+   "sha256": "2b26d6e993f40c19caf87e4f4dbe6b32d9161a8b79602304290c09fab0cda912",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/junction-surface-patches-v1.js",
+   "source_sha256": "2b26d6e993f40c19caf87e4f4dbe6b32d9161a8b79602304290c09fab0cda912",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/landscape-ground-v5.js",
+   "bytes": 23969,
+   "sha256": "29b7068069241eb35ad448da04b9e747a16d8b4e85be8bf79d7bec1f0cdde2d6",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/landscape-ground-v5.js",
+   "source_sha256": "153587df3bf2b68c8ed30ece5691865a41c3687ffe6a6b9e323a25be892abd91",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/landscape-tags-v5.json",
+   "bytes": 11839,
+   "sha256": "0bb166cbc46277074b98919a1edf72f78a168925c28141c8ee57086d5c9a5368",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/landscape-tags-v5.json",
+   "source_sha256": "c89c8fc11d30348982d93fc8c9816f4649c510fe5d77c1928f1116445e8dc149",
+   "modified": true,
+   "note": "표시 보조 자료"
+  },
+  {
+   "path": "world3d/life-props.js",
+   "bytes": 7699,
+   "sha256": "8bd90fbc3929fe78f82704904d78804925c2914e0855293e27da5d5a5504d5f8",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/life-props.js",
+   "source_sha256": "c0384970c049dde5ffe2539963d352b57b29cc125c75874545685d67932fccc6",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/living-state.js",
+   "bytes": 4760,
+   "sha256": "530b83f7c66e1a3e7f4e325eeb5e69e2b3344c417d1507b8e0414284f5fed44a",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/living-state.js",
+   "source_sha256": "4ffd045518540ba9629ae090bba30470daf79cae622c2372de7f41a8247866e1",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/magok-street-pilot-v1.js",
+   "bytes": 17186,
+   "sha256": "babf92ef74fce8f8640e160f68e85f1d9f4600648482e26702b5dc8ed35ada07",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/magok-street-pilot-v1.js",
+   "source_sha256": "babf92ef74fce8f8640e160f68e85f1d9f4600648482e26702b5dc8ed35ada07",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/magok-street-portal-aware-v1.js",
+   "bytes": 268186,
+   "sha256": "5803f0894e14f9911a54cd0e60bb97ab0892be80a3e77f70b056e713018e0e33",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/magok-street-portal-aware-v1.js",
+   "source_sha256": "5803f0894e14f9911a54cd0e60bb97ab0892be80a3e77f70b056e713018e0e33",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/modeled-shell-heights.js",
+   "bytes": 6730,
+   "sha256": "963ce53c3a41b6939b1f8b714c159440be9fd9888e630b8c6a82e04904fec660",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/modeled-shell-heights.js",
+   "source_sha256": "963ce53c3a41b6939b1f8b714c159440be9fd9888e630b8c6a82e04904fec660",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/neighborhood-context-camera-v1.js",
+   "bytes": 8231,
+   "sha256": "4ec20a114acc628a046675d480cf74433b17e92d3bfe6509d1a5a3c0c53dbe65",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/neighborhood-context-camera-v1.js",
+   "source_sha256": "4ec20a114acc628a046675d480cf74433b17e92d3bfe6509d1a5a3c0c53dbe65",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/observation-camera-v3.js",
+   "bytes": 6136,
+   "sha256": "7a011e9c94226fd81e2aab57c76e1d9108abff5dd74335b2372a9350d88e1364",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/observation-camera-v3.js",
+   "source_sha256": "7a011e9c94226fd81e2aab57c76e1d9108abff5dd74335b2372a9350d88e1364",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/observation-district-labels-v3.js",
+   "bytes": 3693,
+   "sha256": "86f47df0d2bc287b5204e473b97083e79f0dbec807eeaffd945f742dc591ca10",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/observation-district-labels-v3.js",
+   "source_sha256": "86f47df0d2bc287b5204e473b97083e79f0dbec807eeaffd945f742dc591ca10",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/observation-lighting-v3.js",
+   "bytes": 2547,
+   "sha256": "161cc2df4ad1cd04603dea76b8e36fcc61e13f94b3c16ed1f6f40e8534a767bf",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/observation-lighting-v3.js",
+   "source_sha256": "db8a57a57c9e4f7f556d659053436e31d1fcf0cd41740862d7967896b5476e27",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/observation-place-labels-v3.js",
+   "bytes": 1602,
+   "sha256": "c58871bf4fd1a33881edc9fcc49b1aabea9367f7d9e1e1bece4ae8df7e7daaf8",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/observation-place-labels-v3.js",
+   "source_sha256": "c58871bf4fd1a33881edc9fcc49b1aabea9367f7d9e1e1bece4ae8df7e7daaf8",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/park-path-material-v1.js",
+   "bytes": 4618,
+   "sha256": "fae5e5b5384cbc302ecf76d7dc50401065db1d411a3a63413ccbdb28431a2f14",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/park-path-material-v1.js",
+   "source_sha256": "ff3abfbeaea4d8fe5273aed47fac8e4fadbd3f6f8b9ab75d8dc7922159bb7627",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/parked-bicycles-v3.js",
+   "bytes": 4296,
+   "sha256": "e2e6aa216d3f5a447c162839f45a7ac3bc556cf85c42e92638357eee57255477",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/parked-bicycles-v3.js",
+   "source_sha256": "7a8d71694208f4d77de327bcc04ebd19cbf045c4e2577cf5bcb1390c34264157",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/population-runtime.js",
+   "bytes": 2692,
+   "sha256": "cfc2f2c3785c27f70c0b5f05a695ff7b049ff0484bf532a40e67bc2a67dc80e6",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/population-runtime.js",
+   "source_sha256": "cfc2f2c3785c27f70c0b5f05a695ff7b049ff0484bf532a40e67bc2a67dc80e6",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/portal-shell-geometry.js",
+   "bytes": 16993,
+   "sha256": "a1a7652c8c834f312320df97dc6b4c745e6cc3dbfd659d8a440404d752479c41",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/portal-shell-geometry.js",
+   "source_sha256": "b9b5cf38895dcd5965da39c8d49e8f2c8db429d87b42a6c8e104549f12dd5823",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/recorded-display-distance.mjs",
+   "bytes": 4221,
+   "sha256": "3061198710ea5a33f9bfd1f372732bc0f185401cc4d58992a65a9ba9c5cc7a37",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/recorded-display-distance.mjs",
+   "source_sha256": "3061198710ea5a33f9bfd1f372732bc0f185401cc4d58992a65a9ba9c5cc7a37",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/recorded-transport-motion.js",
+   "bytes": 3654,
+   "sha256": "c34ae44785626e55706aacb10d9bab4a10c80c0feacea9cdef5b865b8fd9c387",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/recorded-transport-motion.js",
+   "source_sha256": "c34ae44785626e55706aacb10d9bab4a10c80c0feacea9cdef5b865b8fd9c387",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/recorded-walk-stop.js",
+   "bytes": 4028,
+   "sha256": "8c9a01ce695c6e9772aa7fc07da619489e45d574282dcbc3b43cb405af6d40ae",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/recorded-walk-stop.js",
+   "source_sha256": "8c9a01ce695c6e9772aa7fc07da619489e45d574282dcbc3b43cb405af6d40ae",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/register-height-display-review-v1.js",
+   "bytes": 12735,
+   "sha256": "a27cb4c4bc6fe6f5f257bbc538208abffd0e4ac54f445ed21633260a41703d0c",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/register-height-display-review-v1.js",
+   "source_sha256": "c1a6fdd99af253de1d3ff3a4488b02437dbd13bb538e9d2d9e62018467d21d3f",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/removed-inspection-stubs.js",
+   "bytes": 1023,
+   "sha256": "792b4779ceea73706832939ca720426579cc0d7684cb4f4f5f606be792439803",
+   "source": "(생성)",
+   "source_sha256": "",
+   "modified": false,
+   "note": "제거한 검사·장식 모듈의 빈 대체"
+  },
+  {
+   "path": "world3d/render-resources-v3.js",
+   "bytes": 2260,
+   "sha256": "8e7396cb530302be7e33680b7e6db678f8d397ee9bf547b0b3030e7474106f37",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/render-resources-v3.js",
+   "source_sha256": "8e7396cb530302be7e33680b7e6db678f8d397ee9bf547b0b3030e7474106f37",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/research-observation-v1.js",
+   "bytes": 5529,
+   "sha256": "8f7b1bdda832a479ec4c9e6e15b1e5553a016d30e6816d3a48ed9c68268a425b",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/research-observation-v1.js",
+   "source_sha256": "8f7b1bdda832a479ec4c9e6e15b1e5553a016d30e6816d3a48ed9c68268a425b",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/research-sha256-stream.js",
+   "bytes": 3464,
+   "sha256": "4edef5762127feb28ecbcdd3a4b909a4b93e552311e8af51dd894e3f9e1c36e0",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/research-sha256-stream.js",
+   "source_sha256": "4edef5762127feb28ecbcdd3a4b909a4b93e552311e8af51dd894e3f9e1c36e0",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/resident-day-receipt-v1.js",
+   "bytes": 6952,
+   "sha256": "1cadcdef60df1588c75cbe850ec9c1cc0e9e6b21787f66be26f1fcc751da8457",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/resident-day-receipt-v1.js",
+   "source_sha256": "1cadcdef60df1588c75cbe850ec9c1cc0e9e6b21787f66be26f1fcc751da8457",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/resident-insight.js",
+   "bytes": 3002,
+   "sha256": "d08007542e9d0dade9fba072532db3002786b2ca30e13560d45b80c81002950a",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/resident-insight.js",
+   "source_sha256": "d08007542e9d0dade9fba072532db3002786b2ca30e13560d45b80c81002950a",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/resident-label-layout-v3.js",
+   "bytes": 888,
+   "sha256": "108790f51b79a195124849f0c6b7a9f041e3b16e86a2a722276e1fa8fdb04279",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/resident-label-layout-v3.js",
+   "source_sha256": "108790f51b79a195124849f0c6b7a9f041e3b16e86a2a722276e1fa8fdb04279",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/resident-overlay.js",
+   "bytes": 24971,
+   "sha256": "038206a37e599ca6d322773568f9961388bc4c234d5f4fbbba134b3364c572d5",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/resident-overlay.js",
+   "source_sha256": "284251f8f82261b105de0adcbcf74bbbe6afd27b6a520b6b6dba2b398c279352",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/road-aggregate-pilot-v1.js",
+   "bytes": 15065,
+   "sha256": "73b08cae5aa3fa4281225d1fd3af498d14c84009afc9b8e721a81f467549959e",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/road-aggregate-pilot-v1.js",
+   "source_sha256": "011aee49196eef1f11645e1e81b2c4939880ccb0ccd3f4256a28ac86b7eecd47",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/road-display-metadata-v5.js",
+   "bytes": 3745,
+   "sha256": "7e9a11e1de882bc41789a8f605ce42b347f64f8968d0c42b754686124b306d16",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/road-display-metadata-v5.js",
+   "source_sha256": "6cb0df91690470ea594a309a6add59a9b5ccfd7817cab24005601926c304b46f",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/route-near-clip-v3.js",
+   "bytes": 4363,
+   "sha256": "9d588b544f1fa763bca8f4924b0a51341cd6fe5c6ecddd931dfb663aadf6e9d8",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/route-near-clip-v3.js",
+   "source_sha256": "9d588b544f1fa763bca8f4924b0a51341cd6fe5c6ecddd931dfb663aadf6e9d8",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/route-ribbon.js",
+   "bytes": 2646,
+   "sha256": "5924032fd289bca7adc0a51a09b3b33abd294474b1eae705a7cd04adee2b76eb",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/route-ribbon.js",
+   "source_sha256": "4127249af3ad46668255b1bd46e8b8e15eb5a03d64dbc872bceb7954b6817a96",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/scene-daylight-v6.js",
+   "bytes": 9549,
+   "sha256": "cf1ea8674c8943bb48c5c44f46ffec296ac20d1d3aacf8cbbe60475c89183fdc",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/scene-daylight-v6.js",
+   "source_sha256": "1eb57262716d3bb25792f6e20246d5e270f85d13937b61d7e5a5e7b0c3df8b87",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/scene-lighting.js",
+   "bytes": 1190,
+   "sha256": "1fca63996a983c9cd10c47e95d46c6c3485ad59ef3e2ecb41b3ee52654d62f26",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/scene-lighting.js",
+   "source_sha256": "b7c1cd5a63bab49333cde0ce66689cf913caac8da0f050181c114559ab5d6291",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/sidewalk-concrete-same-draw-v1.js",
+   "bytes": 22181,
+   "sha256": "1ed4c28ae22a672f800d54ad02164b6c4239c37e8e5cecde30cb7fa4e60d8ac6",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/sidewalk-concrete-same-draw-v1.js",
+   "source_sha256": "3a840bcb166a87832fe173248554d9943ccb673672239081a45d1a5667cc13a7",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/source-area-display-20261011.json",
+   "bytes": 16035,
+   "sha256": "2bcb9f58960357d2eef0553dcc78d5f420fa8e76d6d37c87464f0c9292a2d3ed",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/source-area-display-20261011.json",
+   "source_sha256": "2bcb9f58960357d2eef0553dcc78d5f420fa8e76d6d37c87464f0c9292a2d3ed",
+   "modified": false,
+   "note": "표시 보조 자료"
+  },
+  {
+   "path": "world3d/source-area-display-lifecycle-v1.js",
+   "bytes": 5967,
+   "sha256": "1d3f357297b6b65c7d7f677379c487e26d89f5a6c9e826be78e0131ce2d1553c",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/source-area-display-lifecycle-v1.js",
+   "source_sha256": "0b81470f1ec4d5b6756b35b0b9d548bbd33dffeb2f952ab12836e0505aafe0b7",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/source-area-display-v1.js",
+   "bytes": 5270,
+   "sha256": "d5a24b579b18af9d38aef52b18a5c406653724b6f7109cc6b33bbf2f1fd87a9b",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/source-area-display-v1.js",
+   "source_sha256": "ca4c819243f5b1965376ec64cffa42b7b4e5b4229828c2a4d5e41324e8316694",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/subway-cutaway-v5.js",
+   "bytes": 9146,
+   "sha256": "50fc613a162c575c5f8515a883c809f580d55f958ad62918ae8d043d7c54b179",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/subway-cutaway-v5.js",
+   "source_sha256": "1eb88c6b08e7644da9512cbcaa3a6d398e8c70daca00117ea51a5ef250429563",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/transport-facilities.js",
+   "bytes": 5170,
+   "sha256": "9c1ac093113012eca7389446928c6e49de0d4394e558072389e64ec5a2b641d7",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/transport-facilities.js",
+   "source_sha256": "9c1ac093113012eca7389446928c6e49de0d4394e558072389e64ec5a2b641d7",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/transport-road-tags-v5.json",
+   "bytes": 124720,
+   "sha256": "1bf2d4a83df302bc8f440b53b4dfe92795ac9687d1a594bafc93a134eed3cc14",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/transport-road-tags-v5.json",
+   "source_sha256": "982df86f28659f3c45eb9811404403543de6cfc82167b1b588d10e698e0894c2",
+   "modified": true,
+   "note": "표시 보조 자료"
+  },
+  {
+   "path": "world3d/transport-streets-v5.js",
+   "bytes": 51883,
+   "sha256": "9c90dc244b33228cf706ae73983161f0f44331f4e35a2d9adc190428c3e7c8d7",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/transport-streets-v5.js",
+   "source_sha256": "de0ce6f7bd0336a9b6e7af7a11137f2467a3cb0ddfedfc2dae8100e248cb0981",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/vehicle-assets-v5.json",
+   "bytes": 2785,
+   "sha256": "a8a984a128a284a10d00fa6a93c39c85d2fb1b2194ae1b7d3ff152cb17bab270",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/vehicle-assets-v5.json",
+   "source_sha256": "ff343dd90cb66790e4ecc7c3423cdb4a51d508045d6a24531096a38b889d0b47",
+   "modified": true,
+   "note": "표시 보조 자료"
+  },
+  {
+   "path": "world3d/view-navigation.js",
+   "bytes": 1075,
+   "sha256": "9607c6061e5a47c484b9ca70186cad7a5e05ac69f366ca5ea8ecd9efa588bf38",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/view-navigation.js",
+   "source_sha256": "631d3233eb6ea5ab7933c5e8848642828d19c6dba1260127ce6d6db4c8eb73ec",
+   "modified": true,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/visual-places.js",
+   "bytes": 5628,
+   "sha256": "7d9c49a24dd21140452f80e9fccb0de19456fdce9a2f69e1f8e5933113a7db3c",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/visual-places.js",
+   "source_sha256": "7d9c49a24dd21140452f80e9fccb0de19456fdce9a2f69e1f8e5933113a7db3c",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/world-lifecycle-v3.js",
+   "bytes": 4233,
+   "sha256": "892ff796d97c9946e6521f30ac623b749da9a073557a4ead3d0e3fcf5274bb44",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/world-lifecycle-v3.js",
+   "source_sha256": "892ff796d97c9946e6521f30ac623b749da9a073557a4ead3d0e3fcf5274bb44",
+   "modified": false,
+   "note": "모듈"
+  },
+  {
+   "path": "world3d/world3d.observation-v2.js",
+   "bytes": 94580,
+   "sha256": "7c7877eee42ca3ebfd664d20d5b7d24f08c251620787ebb60f472633a42d36e9",
+   "source": "legacy_sim/dist/candidate/r20261005-2019/world3d.observation-v2.js",
+   "source_sha256": "e60dd7212f1f353c751e1d75d66a4e29d035f96e7a5c56e5fb73a5f4df0abca8",
+   "modified": true,
+   "note": "모듈"
+  }
+ ]
+}

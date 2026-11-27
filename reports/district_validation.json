@@ -1,0 +1,99 @@
+{
+ "passed": true,
+ "config_problems": [],
+ "districts": [
+  {
+   "id": "gangseo",
+   "name": "강서구",
+   "status": "ready",
+   "passed": true,
+   "errors": [],
+   "warnings": [],
+   "facts": {
+    "residents": 100,
+    "model_residents": 98,
+    "car_candidates": 30,
+    "existing_stations": 195,
+    "candidates": 307,
+    "has_precomputed_strategies": true,
+    "optional_files": [
+     "dongs.geojson",
+     "routes.json",
+     "basemap.json",
+     "indoor.json"
+    ],
+    "engine": "통과",
+    "consensus_n5": [
+     "방신전통시장(방화1동)",
+     "CU 강서파크점(등촌2동)",
+     "김포공항역(방화2동)",
+     "GS25(화곡3동)",
+     "선교교회(화곡8동)"
+    ]
+   }
+  },
+  {
+   "id": "yangcheon",
+   "name": "양천구",
+   "status": "sample",
+   "passed": true,
+   "errors": [],
+   "warnings": [],
+   "facts": {
+    "residents": 24,
+    "model_residents": 24,
+    "car_candidates": 6,
+    "existing_stations": 65,
+    "candidates": 60,
+    "has_precomputed_strategies": false,
+    "optional_files": [],
+    "engine": "통과",
+    "consensus_n5": [
+     "샘플 후보지 012",
+     "샘플 후보지 011",
+     "샘플 후보지 028",
+     "샘플 후보지 014",
+     "샘플 후보지 009"
+    ]
+   }
+  },
+  {
+   "id": "district3",
+   "name": "구3",
+   "status": "sample",
+   "passed": true,
+   "errors": [],
+   "warnings": [],
+   "facts": {
+    "residents": 24,
+    "model_residents": 24,
+    "car_candidates": 6,
+    "existing_stations": 96,
+    "candidates": 60,
+    "has_precomputed_strategies": false,
+    "optional_files": [],
+    "engine": "통과",
+    "consensus_n5": [
+     "샘플 후보지 010",
+     "샘플 후보지 013",
+     "샘플 후보지 007",
+     "샘플 후보지 002",
+     "샘플 후보지 001"
+    ]
+   }
+  },
+  {
+   "id": "district4",
+   "name": "구4",
+   "status": "pending",
+   "passed": true,
+   "errors": [],
+   "warnings": [],
+   "facts": {
+    "files": [
+     "boundary.geojson"
+    ]
+   }
+  }
+ ]
+}

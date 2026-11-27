@@ -1,0 +1,127 @@
+{
+ "title": "Phase 1 검증",
+ "passed": true,
+ "checks_total": 15,
+ "checks_failed": 0,
+ "checks_skipped": 2,
+ "checks": [
+  {
+   "id": "static.broken_references",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "static.root_absolute_references",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "static.legacy_route_strings",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "static.forbidden_files",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "static.no_file_over_limit",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "static.single_entry_html",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "index.html"
+   ]
+  },
+  {
+   "id": "static.no_gz_or_zip",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "extract.manifest_exists",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "extract.files_match_manifest",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "extract.no_unlisted_files",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "extract.sdk_vendor_folder_is_exact",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "LICENSE",
+    "README.md",
+    "anthropic-sdk.mjs"
+   ]
+  },
+  {
+   "id": "extract.removed_modules_absent",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "extract.legacy_shell_absent",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "extract.info.size_reduction",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "legacy_dist_mb": 274.8,
+    "app_mb": 29.95,
+    "ratio_pct": 10.9
+   }
+  },
+  {
+   "id": "ui.no_removed_ui_text_in_shell",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "ui.no_pyodide_reference",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.root",
+   "ok": true,
+   "skipped": true,
+   "detail": "node·playwright 없음"
+  },
+  {
+   "id": "browser.subpath",
+   "ok": true,
+   "skipped": true,
+   "detail": "node·playwright 없음"
+  }
+ ]
+}

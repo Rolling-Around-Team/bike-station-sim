@@ -1,0 +1,67 @@
+{
+  "status": "explicit_model_assumptions_not_official_observed_speeds",
+  "units": "km/h, metres, minutes",
+  "parameters": {
+    "walk": {
+      "speed_kmh": 4.5,
+      "circuity": 1.2,
+      "fixed_min": 0
+    },
+    "car": {
+      "speed_kmh": 24,
+      "circuity": 1.3,
+      "fixed_min": 5
+    },
+    "bus": {
+      "speed_kmh": 16.2,
+      "circuity": 1.3,
+      "fixed_min": 6
+    },
+    "rail": {
+      "speed_kmh": 28,
+      "circuity": 1.12,
+      "fixed_min": 5
+    },
+    "mixed": {
+      "speed_kmh": 22,
+      "circuity": 1.25,
+      "fixed_min": 10
+    },
+    "bike": {
+      "speed_kmh": 12.6,
+      "circuity": 1.2,
+      "fixed_min": 3
+    },
+    "shuttle": {
+      "speed_kmh": 18,
+      "circuity": 1.3,
+      "fixed_min": 6
+    },
+    "truck": {
+      "speed_kmh": 15,
+      "circuity": 1.35,
+      "fixed_min": 8
+    },
+    "other": {
+      "speed_kmh": 12,
+      "circuity": 1.3,
+      "fixed_min": 8
+    }
+  },
+  "rounding": "ceil to 5 minutes",
+  "walk_access_speed_kmh": 4.5,
+  "walk_access_circuity": 1.2,
+  "rail_transfer_min": 7,
+  "user_requested_speed_m_per_min": {
+    "walk": 75,
+    "bike": 210,
+    "bus": 270,
+    "car": 400
+  },
+  "rail_description": "station-coordinate graph; 1.12 distance factor; no timetable or rail track routing",
+  "bus_description": "official full route stop sequence (including outside Gangseo), direction split by official turn-stop ID; 1.2 distance factor; waiting6min; no timetable/traffic prediction",
+  "bus_route_filter": "exclude airport, tourist, night-only and direction-unsplit routes from weekday local-trip modeling",
+  "mixed_description": "Internal mixed modes use real bus feeder + rail station graph, with reverse feeder separately matched; the generic22km/h fallback is not used for these matched routes.",
+  "external_description": "local leg times only in trip legs; regional mainline assumption separately subtracted from activity stay",
+  "carbon": "No emission quantity or passenger-to-vehicle conversion; transit supply unchanged implies no guaranteed vehicle reduction."
+}

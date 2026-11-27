@@ -1,0 +1,5 @@
+﻿resident_id,sex,age,occupation,commute_status,baseline_travel_mode,baseline_access_mode,scope,home_lon,home_lat,place_lon,place_lat,place_name,place_category,departure_time,return_departure_time,carbon_reduction_excluded
+R001,여자,34,경영 기획 사무원,함,"시내,좌석,마을버스",해당없음,internal,126.8665,37.5270,126.8759,37.5262,목동역,지하철역,08:10,18:30,False
+R002,남자,52,무직,안함,"승용차,승합차(벤)",해당없음,internal,126.8571,37.5175,126.8648,37.5236,현대백화점 목동점,쇼핑시설,10:30,12:10,False
+R003,남자,16,고등학교 재학생,함,걸어서,해당없음,internal,126.8702,37.5311,126.8730,37.5335,목동고등학교,학교,07:50,17:20,True
+R004,여자,41,전문 간호사,함,"전철,지하철","시내,좌석,마을버스",external,126.8560,37.5340,126.8759,37.5262,목동역,지하철역,07:20,19:00,False

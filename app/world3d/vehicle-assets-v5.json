@@ -1,0 +1,70 @@
+{
+  "schema_version": "visual_transport_assets_v1",
+  "classification": "visual-only individual resident transport representation; not observed fleet",
+  "assets": [
+    {
+      "id": "quaternius-normalcar1",
+      "kind": "car",
+      "creator": "Quaternius",
+      "title": "NormalCar1",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_file": "../assets/vehicles/LICENSE-Quaternius-CC0.txt",
+      "source_url": "https://quaternius.com/packs/cars.html",
+      "download_page": "https://quaternius.itch.io/lowpoly-cars",
+      "url": "../assets/vehicles/quaternius-normalcar1.glb",
+      "bytes": 162040,
+      "sha256": "add61bb7730e4c14b9175105fb5376354d332058048379074e4384addaf8151e",
+      "uniform_scale": 1.2323864355899603,
+      "dimensions": {
+        "width": 2.2273659482278707,
+        "height": 1.45,
+        "length": 5.20155437926395
+      },
+      "wheel_radius_m": 0.32275214838952593,
+      "wheels": [
+        {
+          "node": "wheel-back-axle",
+          "axis": "X"
+        },
+        {
+          "node": "wheel-front-left",
+          "axis": "X"
+        },
+        {
+          "node": "wheel-front-right",
+          "axis": "X"
+        }
+      ],
+      "physical_wheels": 4,
+      "normalization_note": "Uniform visual-only normalization to 1.45m height preserves source proportions and round wheels; represents an illustrative large sedan, not a measured vehicle. Source OBJ carries no physical-unit metadata. Original resident coordinates/body proportions are unchanged.",
+      "cabin": {
+        "authored_interior": false,
+        "footwell_y_m": 0.2,
+        "seat_pelvis_lift_m": -0.24,
+        "seat_forward_offset_m": 0.24,
+        "upper_body_world_x_rotation_radians": -0.94,
+        "conservative_head_ceiling_m": 1.3261000739845403,
+        "head_region_xz_m": {
+          "min": [
+            -0.5545738960154821,
+            -0.8010511831334742
+          ],
+          "max": [
+            0.5545738960154821,
+            0.12323864355899604
+          ]
+        },
+        "note": "Floor/seats/steering and driver pose are illustrative. Ceiling proxy derives from sampled authored outer roof with 0.04 source-unit inner clearance, verified against original avatar meshes."
+      },
+      "provenance": {
+        "source_obj_sha256": "02fc7baaa6ea489a1f05c02fd5ef712e78e727f41761ede446cc19d300b442d5",
+        "source_mtl_sha256": "e8a236ff366cdc3a10451b37de1b64ac34df4c65e072760a90b3145cfff22032",
+        "source_zip_sha256": "af8f45d6e2135cc53870e5d0882cc41ca329bd87b9923b4773d471f161d2bdc7",
+        "conversion_script_sha256": "59f86f92348da79747783b3c5d7404303b929e577110a50c042f71e4fd33a587",
+        "triangles": 2954,
+        "external_uris": []
+      }
+    }
+  ]
+}

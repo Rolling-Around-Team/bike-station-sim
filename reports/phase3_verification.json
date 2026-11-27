@@ -1,0 +1,65 @@
+{
+ "title": "Phase 3 검증",
+ "passed": true,
+ "checks_total": 7,
+ "checks_failed": 0,
+ "checks_skipped": 1,
+ "checks": [
+  {
+   "id": "negotiation.node_test_passed",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "checks": 39
+   }
+  },
+  {
+   "id": "negotiation.info.n5",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "parity.still_passes",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "static.site_check",
+   "ok": true,
+   "skipped": false,
+   "detail": {}
+  },
+  {
+   "id": "static.no_api_key_in_repository",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "static.key_never_persisted",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "static.llm_modules_separate_per_provider",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "static.sdk_bundle_vendored_with_license",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser",
+   "ok": true,
+   "skipped": true,
+   "detail": "node·playwright 없음"
+  }
+ ]
+}

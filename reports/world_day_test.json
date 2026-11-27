@@ -1,0 +1,403 @@
+{
+ "passed": true,
+ "total": 38,
+ "failed": 0,
+ "summaries": {
+  "gangseo": {
+   "residents": 100,
+   "riders": 8,
+   "indoor": {
+    "spaces": 132,
+    "kinds": {
+     "home": 100,
+     "shop": 9,
+     "school": 6,
+     "work": 17
+    },
+    "places": {
+     "unbound": 9,
+     "snapped": 9,
+     "inside": 30,
+     "open_air": 22,
+     "gateway": 29,
+     "ambiguous_resolved": 1
+    }
+   }
+  },
+  "yangcheon": {
+   "residents": 24,
+   "riders": 4
+  },
+  "district3": {
+   "residents": 24,
+   "riders": 5
+  }
+ },
+ "checks": [
+  {
+   "id": "gangseo.riders.display_rule",
+   "ok": true,
+   "detail": {
+    "riders": [
+     [
+      "GS012",
+      10.41
+     ],
+     [
+      "GS039",
+      8.85
+     ],
+     [
+      "GS015",
+      8.48
+     ],
+     [
+      "GS020",
+      2.51
+     ],
+     [
+      "GS027",
+      2.26
+     ],
+     [
+      "GS053",
+      1.33
+     ],
+     [
+      "GS033",
+      1.14
+     ],
+     [
+      "GS024",
+      1.06
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gangseo.riders.only_residents_whose_probability_rises",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "gangseo.riders.walk_rent_ride_return_walk_with_same_clock",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "gangseo.day.stay_timetable_is_the_same_before_and_after",
+   "ok": true,
+   "detail": {
+    "asis": "200:d6e5341451aaf416",
+    "tobe": "200:d6e5341451aaf416"
+   }
+  },
+  {
+   "id": "gangseo.riders.positions_pass_through_both_stations",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "gangseo.stations.stock_changes_with_rent_and_return",
+   "ok": true,
+   "detail": {
+    "events": 32,
+    "riders": 8
+   }
+  },
+  {
+   "id": "gangseo.stations.all_existing_and_new_stand",
+   "ok": true,
+   "detail": {
+    "asis": 195,
+    "tobe": 200
+   }
+  },
+  {
+   "id": "gangseo.indoor.record_exists_and_listed",
+   "ok": true,
+   "detail": {
+    "listed": true
+   }
+  },
+  {
+   "id": "gangseo.indoor.matches_current_timetable",
+   "ok": true,
+   "detail": {
+    "record": "200:d6e5341451aaf416",
+    "now": "200:d6e5341451aaf416",
+    "hint": "node scripts/build_indoor_record.mjs gangseo"
+   }
+  },
+  {
+   "id": "gangseo.indoor.every_resident_covered_all_day",
+   "ok": true,
+   "detail": {
+    "gaps": [],
+    "bad": []
+   }
+  },
+  {
+   "id": "gangseo.indoor.every_home_has_a_room",
+   "ok": true,
+   "detail": {
+    "homes": 100
+   }
+  },
+  {
+   "id": "gangseo.indoor.rooms_have_walls_and_furniture",
+   "ok": true,
+   "detail": {
+    "kinds": {
+     "home": 100,
+     "shop": 9,
+     "school": 6,
+     "work": 17
+    },
+    "fixtures": 3039,
+    "broken": 0
+   }
+  },
+  {
+   "id": "yangcheon.riders.display_rule",
+   "ok": true,
+   "detail": {
+    "riders": [
+     [
+      "S017",
+      21.66
+     ],
+     [
+      "S018",
+      4.09
+     ],
+     [
+      "S010",
+      1.72
+     ],
+     [
+      "S009",
+      1.08
+     ]
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.riders.only_residents_whose_probability_rises",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "yangcheon.riders.walk_rent_ride_return_walk_with_same_clock",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "yangcheon.day.stay_timetable_is_the_same_before_and_after",
+   "ok": true,
+   "detail": {
+    "asis": "48:e038f95ad3247cda",
+    "tobe": "48:e038f95ad3247cda"
+   }
+  },
+  {
+   "id": "yangcheon.riders.positions_pass_through_both_stations",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "yangcheon.stations.stock_changes_with_rent_and_return",
+   "ok": true,
+   "detail": {
+    "events": 16,
+    "riders": 4
+   }
+  },
+  {
+   "id": "yangcheon.stations.all_existing_and_new_stand",
+   "ok": true,
+   "detail": {
+    "asis": 65,
+    "tobe": 70
+   }
+  },
+  {
+   "id": "yangcheon.indoor.absent_without_3d_scene",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "district3.riders.display_rule",
+   "ok": true,
+   "detail": {
+    "riders": [
+     [
+      "S002",
+      5.06
+     ],
+     [
+      "S004",
+      4.64
+     ],
+     [
+      "S014",
+      2.33
+     ],
+     [
+      "S016",
+      1.09
+     ],
+     [
+      "S008",
+      1.08
+     ]
+    ]
+   }
+  },
+  {
+   "id": "district3.riders.only_residents_whose_probability_rises",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "district3.riders.walk_rent_ride_return_walk_with_same_clock",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "district3.day.stay_timetable_is_the_same_before_and_after",
+   "ok": true,
+   "detail": {
+    "asis": "48:2d352778bced82fe",
+    "tobe": "48:2d352778bced82fe"
+   }
+  },
+  {
+   "id": "district3.riders.positions_pass_through_both_stations",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "district3.stations.stock_changes_with_rent_and_return",
+   "ok": true,
+   "detail": {
+    "events": 20,
+    "riders": 5
+   }
+  },
+  {
+   "id": "district3.stations.all_existing_and_new_stand",
+   "ok": true,
+   "detail": {
+    "asis": 96,
+    "tobe": 101
+   }
+  },
+  {
+   "id": "district3.indoor.absent_without_3d_scene",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "no_routes.riders.display_rule",
+   "ok": true,
+   "detail": {
+    "riders": [
+     [
+      "GS012",
+      10.41
+     ],
+     [
+      "GS039",
+      8.85
+     ],
+     [
+      "GS015",
+      8.48
+     ],
+     [
+      "GS020",
+      2.51
+     ],
+     [
+      "GS027",
+      2.26
+     ],
+     [
+      "GS053",
+      1.33
+     ],
+     [
+      "GS033",
+      1.14
+     ],
+     [
+      "GS024",
+      1.06
+     ]
+    ]
+   }
+  },
+  {
+   "id": "no_routes.riders.only_residents_whose_probability_rises",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "no_routes.riders.walk_rent_ride_return_walk_with_same_clock",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "no_routes.day.stay_timetable_is_the_same_before_and_after",
+   "ok": true,
+   "detail": {
+    "asis": "200:d6e5341451aaf416",
+    "tobe": "200:d6e5341451aaf416"
+   }
+  },
+  {
+   "id": "no_routes.riders.positions_pass_through_both_stations",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "no_routes.stations.stock_changes_with_rent_and_return",
+   "ok": true,
+   "detail": {
+    "events": 32,
+    "riders": 8
+   }
+  },
+  {
+   "id": "no_routes.stations.all_existing_and_new_stand",
+   "ok": true,
+   "detail": {
+    "asis": 195,
+    "tobe": 200
+   }
+  },
+  {
+   "id": "no_routes.ride_is_a_straight_line_between_stations",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "no_routes.same_riders_and_timetable_as_with_routes",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "playback.speeds_from_1x_to_60x",
+   "ok": true,
+   "detail": [
+    1,
+    10,
+    30,
+    60,
+    300,
+    900
+   ]
+  }
+ ]
+}

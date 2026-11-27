@@ -1,0 +1,1 @@
+{"schema":"bike-siting-sim/summary/v1","district_id":"district3","status":"sample","generated_by":"scripts/new_district.py --sample","note":"샘플 미리보기용으로 임의로 만든 자료다. 실제 주민·대여소·후보지가 아니며 수치는 실제와 무관하다.","counts":{"residents":24,"model_residents":24,"car_candidates":6,"existing_stations":96,"candidates":60}}

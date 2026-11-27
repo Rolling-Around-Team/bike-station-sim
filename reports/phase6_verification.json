@@ -1,0 +1,347 @@
+{
+ "title": "Phase 6 검증",
+ "passed": true,
+ "checks_total": 47,
+ "checks_failed": 0,
+ "checks_skipped": 0,
+ "checks": [
+  {
+   "id": "pack.gangseo_inputs_reproduce_existing_results",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "pack.info.max_abs_diff",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "info.example.max_abs_diff": {
+     "U": 7.105427357601002e-14,
+     "P": 3.3306690738754696e-16
+    },
+    "info.original.max_abs_diff": {
+     "U": 7.105427357601002e-14,
+     "P": 3.3306690738754696e-16
+    }
+   }
+  },
+  {
+   "id": "pack.uses_only_standard_library",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "pack.reference_tables_shipped",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "pack.seoul_25_boundaries_reachable_by_name",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "count": 25
+   }
+  },
+  {
+   "id": "template.files_exist",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "template.sample_rows_parse_and_cover_every_category",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "residents": 4,
+    "unknown": {}
+   }
+  },
+  {
+   "id": "guide.explains_every_column_of_weekday_scenarios.csv",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "guide.explains_every_column_of_poi.csv",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "guide.explains_every_column_of_residents.csv",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "guide.explains_every_profile_field",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "guide.lists_allowed_values",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "guide.five_steps_with_copy_paste_commands",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "guide.command_blocks_are_short",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "workflow.validate_pr_has_required_parts",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "workflow.branch_name_never_interpolated_into_commands",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "workflow.no_write_permissions",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "workflow.valid_yaml_on_pull_request",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "workflow.script_exists.check_pack_reproducible.py",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "workflow.script_exists.check_pr_scope.py",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "workflow.script_exists.check_site.py",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "workflow.script_exists.test_world_day.mjs",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "workflow.script_exists.validate_district_data.py",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "workflow.deploy_also_runs_new_tests",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "validator.branch_feat_id_checks_only_that_district",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "yangcheon"
+   ]
+  },
+  {
+   "id": "validator.writes_korean_step_summary",
+   "ok": true,
+   "skipped": false,
+   "detail": "## 자치구 자료 검사: 통과 ✅\n\n브랜치 `feat/yangcheon` → 검사한 자치구: 양천구\n\n| 자치구 | 상태 | 결과 | 주민 | 기존 대여소 | 후보지 | 엔진 구동 |\n|---|---|---|---:|---:|---:|---|\n| 양천구 (`yangcheon`) | sample | 통과 | 24 | 65 | 60 | 통과 |\n"
+  },
+  {
+   "id": "validator.unregistered_branch_district_fails_with_hint",
+   "ok": true,
+   "skipped": false,
+   "detail": "json\"]}\n\n자치구 자료 검사: 실패 (자치구 4곳, 오류 1건, 경고 0건) → reports/district_validation.json\n::error title=설정(app-config.json)::브랜치 이름은 feat/zz_not_registered 인데 app/data/app-config.json 에 'zz_not_registered' 자치구가 없다. python scripts/build_district_pack.py --district zz_not_registered 를 실행했는지, 만든 파일을 커밋했는지 확인한다\n"
+  },
+  {
+   "id": "validator.other_branch_names_check_everything",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "validator.catches.stations_in_another_district",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "existing_stations.json: 대여소 65곳 가운데 65곳이 경계 밖이다. 다른 자치구의 좌표이거나 경계 파일이 잘못됐다",
+    "residents.json: h0 가 가장 가까운 기존 대여소 거리와 다르다(S001: 242.08 ≠ 25600.429)"
+   ]
+  },
+  {
+   "id": "validator.catches.station_lat_lon_swapped",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "existing_stations.json: 좌표가 잘못됐다(sample-st:001)",
+    "residents.json: h0 가 가장 가까운 기존 대여소 거리와 다르다(S001: 242.08 ≠ 6803879.49)"
+   ]
+  },
+  {
+   "id": "validator.catches.missing_file",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "residents.json: 파일이 없다"
+   ]
+  },
+  {
+   "id": "e2e.init_creates_workspace_with_templates",
+   "ok": true,
+   "skipped": false,
+   "detail": "aces/zz_e2e/inputs\n  안에 든 파일은 형식을 보여 주는 견본입니다. 자기 구의 파일로 바꿔 넣습니다.\n    district_profile.json\n    labels/occupation_mapping.csv\n    poi.csv\n    residents.csv\n    weekday_scenarios.csv\n  경계: 서울 자치구 이름이 아니어서 boundary.geojson 을 직접 넣어야 합니다\n다 넣었으면:  python3 scripts/build_district_pack.py --district zz_e2e\n"
+  },
+  {
+   "id": "e2e.template_placeholders_are_rejected_with_reason",
+   "ok": true,
+   "skipped": false,
+   "detail": "upation_mapping.csv\n  정성 보정        (없음 → 보정 0)\n  통행시간 가정      (팀 공통 값)\n\n[입력 오류] 만 13세 이상 인구가 없습니다. district_profile.json 에 \"population_13_plus\": 숫자 를 넣거나 --population-13plus 숫자 로 줍니다(주민등록인구 통계에서 확인).\n"
+  },
+  {
+   "id": "e2e.one_command_builds_standard_files",
+   "ok": true,
+   "skipped": false,
+   "detail": "esidents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n  app/data/app-config.json: '시험구' 탭, 상태 ready\n\n④ 무결성 검사\n  자료 검사: 통과 · 엔진: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 workspaces/zz_e2e/build_report.json\n화면으로 확인:\n  python3 scripts/serve.py\n  http://127.0.0.1:8000/?district=zz_e2e\n"
+  },
+  {
+   "id": "e2e.all_four_stages_reported",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "e2e.tab_registered_as_ready_2d_district",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "zz_e2e",
+    "name": "시험구",
+    "status": "ready",
+    "world3d": false
+   }
+  },
+  {
+   "id": "e2e.report_and_filter_table_written",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "e2e.engine_ran_in_validation",
+   "ok": true,
+   "skipped": false,
+   "detail": "험구' 탭, 상태 ready\n\n④ 무결성 검사\n  자료 검사: 통과 · 엔진: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 workspaces/zz_e2e/build_report.json\n화면으로 확인:\n  python3 scripts/serve.py\n  http://127.0.0.1:8000/?district=zz_e2e\n"
+  },
+  {
+   "id": "e2e.passes_strict_validation",
+   "ok": true,
+   "skipped": false,
+   "detail": "xisting_stations\": 195, \"candidates\": 307, \"has_precomputed_strategies\": true, \"optional_files\": [\"dongs.geojson\"], \"engine\": \"통과\", \"consensus_n5\": [\"방신전통시장(방화1동)\", \"CU 강서파크점(등촌2동)\", \"김포공항역(방화2동)\", \"GS25(화곡3동)\", \"선교교회(화곡8동)\"]}\n\n자치구 자료 검사: 통과 (자치구 1곳, 오류 0건, 경고 0건) → reports/district_validation.json\n"
+  },
+  {
+   "id": "e2e.committed_output_matches_inputs",
+   "ok": true,
+   "skipped": false,
+   "detail": "zz_e2e: 입력으로 다시 만든 결과와 저장소의 표준 자료가 같다\n"
+  },
+  {
+   "id": "e2e.stale_output_after_input_edit_is_detected",
+   "ok": true,
+   "skipped": false,
+   "detail": "district_pack.py --district zz_e2e 를 다시 돌린 뒤 app/data/districts/zz_e2e/ 를 커밋한다\n  - residents.json: 'GS001'의 값이 다르다(depart)\n::error title=zz_e2e 입력과 표준 자료가 다름::residents.json: 'GS001'의 값이 다르다(depart). python scripts/build_district_pack.py --district zz_e2e 를 다시 돌린 뒤 app/data/districts/zz_e2e/ 를 커밋한다\n"
+  },
+  {
+   "id": "browser.p6.zz_e2e.tab_from_config_and_real_data_state",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "tab": "시험구",
+    "badge": "",
+    "fatal": null
+   }
+  },
+  {
+   "id": "browser.p6.zz_e2e.residents_stations_candidates_loaded",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "residents": 100,
+    "badges": 100,
+    "stations": 195,
+    "candidates": 307
+   }
+  },
+  {
+   "id": "browser.p6.zz_e2e.compare_and_negotiation_work",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "stat": "+1,025,559",
+    "consensus": 5,
+    "precomputed": true
+   }
+  },
+  {
+   "id": "browser.p6.zz_e2e.characters_move",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.p6.no_errors_no_failed_requests",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "errors": [],
+    "failed": []
+   }
+  },
+  {
+   "id": "browser.pack_built_district_was_opened",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "p6.zz_e2e.tab_from_config_and_real_data_state",
+    "p6.zz_e2e.residents_stations_candidates_loaded",
+    "p6.zz_e2e.compare_and_negotiation_work",
+    "p6.zz_e2e.characters_move"
+   ]
+  },
+  {
+   "id": "e2e.leaves_no_residue",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  }
+ ]
+}

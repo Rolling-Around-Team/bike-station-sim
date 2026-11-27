@@ -1,0 +1,84 @@
+{
+ "schema": "bike-siting-sim/model-params/v1",
+ "source": "step5_reference_tables.json(리서치 보고서 전사본)에서 carbon_and_cost_engine.CarbonParams가 읽은 값",
+ "legs_per_day": 2,
+ "weekdays_per_year": 250.0,
+ "bike_circuity": 1.2,
+ "car_circuity": 1.3,
+ "ef_gasoline_g_per_pkm": 151.156,
+ "ef_diesel_g_per_pkm": 171.776,
+ "ef_weighted_g_per_pkm": 156.89558762886597,
+ "occupancy": 1.2,
+ "survey_car_share_pct": 6.67,
+ "survey_g_per_pkm": 10.4484596,
+ "share_gasoline": 0.0481,
+ "share_diesel": 0.018500000000000003,
+ "ir": 0.99,
+ "reloc_g_per_trip": 10.069957626314729,
+ "lca_base": "component_de_bortoli",
+ "lca_levels": [
+  {
+   "key": "official_relocation_only",
+   "label": "공식 경계: 재배치 연료만 10.07 g/건",
+   "per_trip_g": 10.069957626314729,
+   "per_km_g": 0.0
+  },
+  {
+   "key": "component_de_bortoli",
+   "label": "확장(기본): 재배치 연료 + de Bortoli 재배치 제외분 32.24 g/km",
+   "per_trip_g": 10.069957626314729,
+   "per_km_g": 32.24
+  },
+  {
+   "key": "component_luo",
+   "label": "확장: 재배치 연료 + Luo 재배치 제외분 41.98 g/km",
+   "per_trip_g": 10.069957626314729,
+   "per_km_g": 41.98
+  },
+  {
+   "key": "simple_de_bortoli",
+   "label": "문헌 총계수: de Bortoli 32.9 g/km",
+   "per_trip_g": 0.0,
+   "per_km_g": 32.9
+  },
+  {
+   "key": "simple_itf",
+   "label": "문헌 총계수: ITF 48 g/km",
+   "per_trip_g": 0.0,
+   "per_km_g": 48.0
+  },
+  {
+   "key": "simple_fraunhofer",
+   "label": "문헌 총계수: Fraunhofer 49.5 g/km",
+   "per_trip_g": 0.0,
+   "per_km_g": 49.5
+  },
+  {
+   "key": "simple_luo",
+   "label": "문헌 총계수: Luo 65 g/km",
+   "per_trip_g": 0.0,
+   "per_km_g": 65.0
+  }
+ ],
+ "tool18_bus_g_per_pkm": 50.0,
+ "tool18_metro_g_per_pkm": 47.81,
+ "seoul_column_g_per_km": 232.0,
+ "station_opex_krw": 12030075.0,
+ "bikes_per_station": 12,
+ "bike_price_krw": {
+  "low": 450000.0,
+  "base": 850000.0,
+  "high": 1150000.0
+ },
+ "bike_life_years": 6.0,
+ "trip_budget_krw": 846.0,
+ "trip_net_fiscal_krw": 290.0,
+ "chungnam_krw_per_t": [
+  42373.0,
+  625000.0
+ ],
+ "ops_weekday_rentals": 19271.0,
+ "ops_stations": 196.0,
+ "ops_rentals_per_station_weekday": 98.32142857142857,
+ "methodology": "외부사업 방법론 07A-009-Ver02(산정식), 따릉이 외부사업 사업계획서 Version 04(계수)"
+}

@@ -1,0 +1,119 @@
+{
+ "passed": true,
+ "tolerance": 0.000001,
+ "tolerance_rule": "|JS − Python| ≤ 1e-6 × max(1, |Python|)",
+ "cases": 70,
+ "python_environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.3"
+ },
+ "node": "v22.23.5",
+ "groups": {
+  "asis_probability": {
+   "compared": 700,
+   "failed": 0,
+   "max_abs_diff": 1.1102230246251565e-16,
+   "max_rel_diff": 1.1102230246251565e-16
+  },
+  "asis_nearest_m(export)": {
+   "compared": 200,
+   "failed": 0,
+   "max_abs_diff": 0,
+   "max_rel_diff": 0
+  },
+  "asis_nearest_m(js_haversine)": {
+   "compared": 200,
+   "failed": 0,
+   "max_abs_diff": 0,
+   "max_rel_diff": 0
+  },
+  "bootstrap_first_indices": {
+   "compared": 20,
+   "failed": 0,
+   "max_abs_diff": 0,
+   "max_rel_diff": 0
+  },
+  "post_p_tt": {
+   "compared": 7000,
+   "failed": 0,
+   "max_abs_diff": 1.1102230246251565e-16,
+   "max_rel_diff": 1.1102230246251565e-16
+  },
+  "delta_p_tt": {
+   "compared": 7000,
+   "failed": 0,
+   "max_abs_diff": 1.1102230246251565e-16,
+   "max_rel_diff": 1.1102230246251565e-16
+  },
+  "carbon_metrics": {
+   "compared": 2940,
+   "failed": 0,
+   "max_abs_diff": 2.8421709430404007e-13,
+   "max_rel_diff": 4.263256414560601e-14
+  },
+  "annual_tons_trips": {
+   "compared": 350,
+   "failed": 0,
+   "max_abs_diff": 5.820766091346741e-10,
+   "max_rel_diff": 1.887379141862766e-14
+  },
+  "annual_cost_krw": {
+   "compared": 350,
+   "failed": 0,
+   "max_abs_diff": 0.002593994140625,
+   "max_rel_diff": 1.1852743400103963e-13
+  },
+  "throughput_cap": {
+   "compared": 140,
+   "failed": 0,
+   "max_abs_diff": 2.220446049250313e-15,
+   "max_rel_diff": 2.220446049250313e-15
+  },
+  "post_nearest_m": {
+   "compared": 5600,
+   "failed": 0,
+   "max_abs_diff": 0,
+   "max_rel_diff": 0
+  },
+  "post_nearest_index": {
+   "compared": 5600,
+   "failed": 0,
+   "max_abs_diff": 0,
+   "max_rel_diff": 0
+  },
+  "post_probability_vector": {
+   "compared": 3500,
+   "failed": 0,
+   "max_abs_diff": 2.220446049250313e-16,
+   "max_rel_diff": 2.220446049250313e-16
+  },
+  "bootstrap_interval": {
+   "compared": 75,
+   "failed": 0,
+   "max_abs_diff": 3.4924596548080444e-10,
+   "max_rel_diff": 5.019170692286798e-15
+  }
+ },
+ "self_test": {
+  "passed": true,
+  "tolerance": 0.000001,
+  "probabilities": {
+   "compared": 686,
+   "max_abs_diff": 1.1102230246251565e-16
+  },
+  "nearest_distance": {
+   "compared": 200,
+   "max_abs_diff_m": 0
+  },
+  "strategy_metrics": {
+   "sets": 60,
+   "compared": 540,
+   "max_rel_diff": 1.0953761988438126e-14
+  }
+ },
+ "timing_ms": {
+  "engine_setup": 15.393297999999998,
+  "evaluate_median_with_bootstrap": 1.6654940000000096,
+  "under_100ms": true
+ }
+}

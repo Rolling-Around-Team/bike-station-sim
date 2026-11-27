@@ -1,0 +1,19 @@
+# 로컬 전용 원본(용량이 크고 저장소에 넣지 않는다). 전처리를 다시 돌릴 때만 필요하다.
+/legacy_sim/
+/step4_5_engine/
+/gangseo_base_inputs/
+/.cache/
+/_analysis/
+
+# 실행 부산물
+__pycache__/
+*.pyc
+node_modules/
+/reports/screenshots/
+/reports/browser_*.json
+.DS_Store
+Thumbs.db
+
+# 변환 도구가 작업 폴더에 남기는 보고서(다시 만들 수 있다)
+/workspaces/*/build_report.json
+/workspaces/*/candidate_filter.csv

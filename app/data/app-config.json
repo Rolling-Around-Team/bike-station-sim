@@ -1,0 +1,42 @@
+{
+  "title": "따릉이 입지 시뮬레이터",
+  "subtitle": "멀티 AI 에이전트 기반 공공자전거 대여소 입지 최적화 · 탄소 감축",
+  "default_district": "gangseo",
+  "districts": [
+    {
+      "id": "gangseo",
+      "name": "강서구",
+      "status": "ready",
+      "world3d": true,
+      "sgg_code": "11500",
+      "boundary_of": "강서구"
+    },
+    {
+      "id": "yangcheon",
+      "name": "양천구",
+      "sgg_code": "11470",
+      "boundary_of": "양천구",
+      "status": "sample",
+      "world3d": false
+    },
+    {
+      "id": "district3",
+      "name": "구3",
+      "sgg_code": "11560",
+      "boundary_of": "영등포구",
+      "status": "sample",
+      "world3d": false
+    },
+    {
+      "id": "district4",
+      "name": "구4",
+      "sgg_code": "11530",
+      "boundary_of": "구로구",
+      "status": "pending",
+      "world3d": false
+    }
+  ],
+  "negotiation": {
+    "default_n": 5
+  }
+}

@@ -1,0 +1,48 @@
+# PR을 올리면 자치구 자료를 자동으로 검사한다(파일 누락, 좌표 오류, 계산 엔진 구동).
+# 브랜치 이름이 feat/<district_id> 이면 그 자치구를 검사한다. 예: feat/yangcheon → 양천구
+# 결과는 PR 화면의 Checks 탭과 실행 요약(Summary)에 한국어로 나온다. 실패하면 무엇을 고칠지도 같이 나온다.
+name: Validate district data (PR)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'workspaces/**'
+      - 'scripts/**'
+      - '.github/workflows/validate-pr.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      # 브랜치 이름은 바깥에서 정하는 값이라 명령에 직접 끼워 넣지 않고 환경변수로만 넘긴다
+      BRANCH: ${{ github.head_ref }}
+      BASE: ${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: 자치구 자료 검사 (파일 누락, 좌표 오류, 계산 엔진 구동)
+        run: python scripts/validate_district_data.py --branch "$BRANCH" --github
+      - name: 입력 파일로 다시 만들어 대조 (workspaces/<id>/inputs 가 있을 때)
+        run: python scripts/check_pack_reproducible.py --branch "$BRANCH" --github
+      - name: 바꾼 파일의 범위 확인 (다른 자치구를 건드렸으면 알려 준다)
+        run: python scripts/check_pr_scope.py --branch "$BRANCH" --base "origin/$BASE" --github
+      - name: 정적 점검 (깨진 참조, 절대 경로, 금지 파일)
+        run: python scripts/check_site.py
+      - name: 하루 기록과 실내 기록 시험 (주민 이동, 3D 실내 기록의 시간표)
+        run: node scripts/test_world_day.mjs
