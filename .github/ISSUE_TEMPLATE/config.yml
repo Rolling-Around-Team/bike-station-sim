@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 자치구 자료 넣는 법 (먼저 읽어 보기)
+    url: https://github.com/Rolling-Around-Team/bike-station-sim/blob/main/TEAM_DISTRICT_GUIDE.md
+    about: 다섯 단계 명령과 자주 나는 오류 표가 있습니다.
