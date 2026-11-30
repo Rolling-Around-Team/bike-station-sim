@@ -126,6 +126,7 @@ def workflow(c: Checks) -> None:
 
     # 좌표 오류: 대여소가 통째로 다른 곳에 찍힌 경우, 위도·경도가 뒤바뀐 경우
     source = lib.DISTRICTS / "yangcheon"
+    status = lib.read_json(source / "precomputed_summary.json").get("status", "sample")        # 견본이든 실제 자료든 그 자료의 상태 그대로 검사한다
     real_root = validator.DISTRICTS
     with tempfile.TemporaryDirectory() as tmp:
         validator.DISTRICTS = Path(tmp)
@@ -140,12 +141,12 @@ def workflow(c: Checks) -> None:
                 for s in data["stations"]:
                     mutate(s)
                 lib.write_json(folder / "existing_stations.json", data)
-                rep = validator.check_district({"id": case, "name": "시험", "status": "sample"}, run_engine=False)
+                rep = validator.check_district({"id": case, "name": "시험", "status": status}, run_engine=False)
                 c.add(f"validator.catches.{case}", any(expect in e for e in rep.errors), rep.errors[:2])
             folder = Path(tmp) / "missing_residents"
             shutil.copytree(source, folder)
             (folder / "residents.json").unlink()
-            rep = validator.check_district({"id": "missing_residents", "name": "시험", "status": "sample"}, run_engine=False)
+            rep = validator.check_district({"id": "missing_residents", "name": "시험", "status": status}, run_engine=False)
             c.add("validator.catches.missing_file", any("residents.json" in e and "없다" in e for e in rep.errors), rep.errors[:2])
         finally:
             validator.DISTRICTS = real_root

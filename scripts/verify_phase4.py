@@ -41,6 +41,7 @@ def broken_copies(c: Checks) -> None:
     }
     source = lib.DISTRICTS / "yangcheon"
     original = {name: lib.read_json(source / name) for name in lib.STANDARD_FILES}
+    status = original["precomputed_summary.json"].get("status", "sample")        # 견본이든 실제 자료든 그 자료의 상태 그대로 검사한다
     real_root = validator.DISTRICTS
     with tempfile.TemporaryDirectory() as tmp:
         validator.DISTRICTS = Path(tmp)
@@ -55,13 +56,13 @@ def broken_copies(c: Checks) -> None:
                     if case == "missing_file" and name == "candidates.json":
                         continue
                     lib.write_json(folder / name, obj)
-                rep = validator.check_district({"id": "broken", "name": "시험", "status": "sample"}, run_engine=False)
+                rep = validator.check_district({"id": "broken", "name": "시험", "status": status}, run_engine=False)
                 c.add(f"validator.catches.{case}", bool(rep.errors), rep.errors[:1] or "오류를 잡지 못했다")
             # 손대지 않은 복사본은 통과해야 한다
             folder = Path(tmp) / "clean"
             for name, obj in original.items():
                 lib.write_json(folder / name, obj)
-            rep = validator.check_district({"id": "clean", "name": "시험", "status": "sample"}, run_engine=False)
+            rep = validator.check_district({"id": "clean", "name": "시험", "status": status}, run_engine=False)
             c.add("validator.passes_untouched_copy", not rep.errors, rep.errors[:2])
         finally:
             validator.DISTRICTS = real_root

@@ -51,8 +51,8 @@ module.exports = async function phase4({ browser, openPage, pageFacts, requestFa
       await goTo(page, d.id);
       seen[d.id] = await districtFacts(page);
       await shot(page, `p4_desktop_${d.id}`);
-      if (d.status === 'sample') {
-        // 견본 자치구에서도 같은 조작이 된다: 전략 B, 협상 탭
+      if (d.status !== 'pending') {
+        // 견본이든 실제 자료든 자료가 있는 구에서는 같은 조작이 된다: 전략 B, 협상 탭
         await page.click('#tab-compare'); await page.waitForTimeout(200);
         await page.click('#plan-chips [data-plan=B]'); await page.waitForTimeout(500);
         const b = await page.evaluate(() => ({ src: window.__app.scenario.source, ids: window.__app.scenario.ids.length, charts: document.querySelectorAll('#panel-compare svg.chart').length }));
@@ -70,11 +70,14 @@ module.exports = async function phase4({ browser, openPage, pageFacts, requestFa
         check(`p4.${d.id}.ready_real_data`, f.ready && !f.sample && f.banner === '' && f.tabs.includes('에이전트 협상') && counts, { banner: f.banner, residents: f.residents, candidates: f.candidates });
       } else if (d.status === 'sample') {
         check(`p4.${d.id}.sample_preview_banner`, f.sample && f.banner.includes('샘플 미리보기') && f.banner.includes(d.name), { banner: f.banner.slice(0, 60) });
-        check(`p4.${d.id}.same_ui_and_engine_on_standard_files`, f.tabs.join('|') === seen[config.districts[0].id].tabs.join('|') && f.source?.type === 'agents' && f.consensus >= 3 && f.selected === f.consensus && f.messages >= 12 && f.residents > 0 && f.boundaryDrawn
-          && f.strategyB.src.type === 'strategy' && f.strategyB.ids >= 3 && f.strategyB.charts >= 2, { tabs: f.tabs, consensus: f.consensus, messages: f.messages, strategyB: f.strategyB.ids });
-        check(`p4.${d.id}.2d_only`, f.view3dDisabled === true, null);
       } else {
         check(`p4.${d.id}.pending_boundary_only`, !f.ready && f.banner.includes('데이터 연동 준비 중') && f.tabs.join('|') === '현황|자료·한계' && f.tobeDisabled && f.residentSelectDisabled && f.boundaryDrawn && f.residents === 0, { banner: f.banner.slice(0, 60), tabs: f.tabs });
+      }
+      if (d !== config.districts[0] && d.status !== 'pending') {
+        // 표준 파일만 있는 구(견본, 팀원이 올린 실제 자료)도 첫 번째 구와 같은 화면과 같은 계산으로 움직인다
+        check(`p4.${d.id}.same_ui_and_engine_on_standard_files`, f.tabs.join('|') === seen[config.districts[0].id].tabs.join('|') && f.source?.type === 'agents' && f.consensus >= 3 && f.selected === f.consensus && f.messages >= 12 && f.residents > 0 && f.boundaryDrawn
+          && f.strategyB.src.type === 'strategy' && f.strategyB.ids >= 3 && f.strategyB.charts >= 2, { tabs: f.tabs, consensus: f.consensus, messages: f.messages, strategyB: f.strategyB.ids });
+        if (!d.world3d) check(`p4.${d.id}.2d_only`, f.view3dDisabled === true, null);
       }
       check(`p4.${d.id}.tab_selected_and_no_fatal`, f.selectedTab === d.id && !f.fatal, f.fatal);
       if (d !== config.districts[0]) check(`p4.${d.id}.address_carries_district`, f.url.includes(`district=${d.id}`), f.url);
