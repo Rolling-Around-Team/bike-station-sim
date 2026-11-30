@@ -90,7 +90,7 @@ export function overviewPanel() {
           <h3>선택한 주민 ${esc(r.id)}</h3>
           <dl class="kv">
             <dt>특성</dt><dd>${esc(r.age_band)} ${esc(r.sex)} · ${esc(r.occupation)}</dd>
-            <dt>평소 수단</dt><dd>${esc(r.baseline_mode)}${r.model ? '' : ' (모형에서 수단 고정)'}</dd>
+            <dt>평소 수단</dt><dd>${esc(r.baseline_mode)}${r.model ? '' : r.under_min_age ? ' (만 13세 미만 · 따릉이 계산에서 제외)' : ' (모형에서 수단 고정)'}</dd>
             <dt>목적지</dt><dd>${esc(r.place_name)} · ${esc(r.place_category)} · ${esc(PURPOSE_LABEL[r.purpose] ?? r.purpose)}</dd>
             <dt>출발 · 귀가</dt><dd>${esc(r.depart)} · ${esc(r.return_depart)}</dd>
             <dt>직선거리</dt><dd>${fmt(r.straight_m)} m</dd>

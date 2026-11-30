@@ -64,7 +64,7 @@ def template_and_guide(c: Checks) -> None:
     try:
         residents, notes = inp.derive_residents(inp.read_csv(TEMPLATE / "weekday_scenarios.csv"), inp.load_resident_extras(TEMPLATE / "residents.csv"), "tmpl",
                                                 inp.load_occupation_overrides(TEMPLATE / "labels" / "occupation_mapping.csv"), cand.haversine_m)
-        poi, unknown = inp.load_poi(TEMPLATE / "poi.csv")
+        poi, unknown, _ = inp.load_poi(TEMPLATE / "poi.csv")
         ok = len(residents) >= 3 and not unknown and {p["category"] for p in poi} == {inp.CAT_SUBWAY, inp.CAT_BUS, inp.CAT_SHOP, inp.CAT_OFFICE, inp.CAT_SCHOOL, inp.CAT_PARK, inp.CAT_STATION} \
             and {r["model_type"] for r in residents} == {"neighborhood", "access"}
         c.add("template.sample_rows_parse_and_cover_every_category", ok, {"residents": len(residents), "unknown": unknown})
@@ -172,10 +172,20 @@ def end_to_end(c: Checks) -> None:
         profile = json.loads((work / "inputs" / "district_profile.json").read_text(encoding="utf-8"))
         profile["district_name"] = E2E_NAME
         (work / "inputs" / "district_profile.json").write_text(json.dumps(profile, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # 다른 구의 주민 자료에는 12세가 있다. 한 명을 12세로 바꿔, 받아들이되 계산에서 빼는 길까지 화면으로 확인한다
+        scen = work / "inputs" / "weekday_scenarios.csv"
+        with open(scen, encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        rows[0]["age"] = "12"
+        with open(scen, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            w.writeheader()
+            w.writerows(rows)
         built = run([PY, BUILD, "--district", E2E_ID])
         files = sorted(p.name for p in data.iterdir()) if data.exists() else []
         c.add("e2e.one_command_builds_standard_files", built.returncode == 0 and all(f in files for f in lib.STANDARD_FILES) and "완료" in built.stdout, (built.stdout + built.stderr)[-400:])
         c.add("e2e.all_four_stages_reported", all(mark in built.stdout for mark in ("① 사각지대 후보지", "② 4편 모형", "③ 표준 자료", "④ 무결성 검사")) and "자료 검사: 통과" in built.stdout)
+        c.add("e2e.under13_resident_accepted_and_reported", "만 13세 미만 주민 1명" in built.stdout, built.stdout[-400:])
         entry = next((d for d in lib.load_config()["districts"] if d["id"] == E2E_ID), None)
         c.add("e2e.tab_registered_as_ready_2d_district", entry is not None and entry["name"] == E2E_NAME and entry["status"] == "ready" and entry["world3d"] is False and "summary" not in entry, entry)
         c.add("e2e.report_and_filter_table_written", (work / "build_report.json").exists() and (work / "candidate_filter.csv").exists()

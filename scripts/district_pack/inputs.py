@@ -39,13 +39,15 @@ ALL_MODES = [MODE_WALK, MODE_BIKE, MODE_CAR, MODE_BUS, MODE_RAIL, MODE_MULTI, MO
 MODE_ALIASES = {
     "도보": MODE_WALK, "걷기": MODE_WALK, "walk": MODE_WALK,
     "개인 자전거": MODE_BIKE, "개인자전거": MODE_BIKE, "bike": MODE_BIKE, "bicycle": MODE_BIKE,
-    "승용차": MODE_CAR, "자가용": MODE_CAR, "승용차,승합차": MODE_CAR, "car": MODE_CAR,
-    "버스": MODE_BUS, "시내버스": MODE_BUS, "마을버스": MODE_BUS, "bus": MODE_BUS,
-    "지하철": MODE_RAIL, "전철": MODE_RAIL, "subway": MODE_RAIL, "rail": MODE_RAIL,
+    "승용차": MODE_CAR, "자가용": MODE_CAR, "자차": MODE_CAR, "자동차": MODE_CAR, "승용차,승합차": MODE_CAR, "승용차·승합차": MODE_CAR, "car": MODE_CAR,
+    "버스": MODE_BUS, "버스류": MODE_BUS, "시내버스": MODE_BUS, "마을버스": MODE_BUS, "bus": MODE_BUS,
+    "지하철": MODE_RAIL, "전철": MODE_RAIL, "철도류": MODE_RAIL, "전철·지하철": MODE_RAIL, "전철·지하철·기차": MODE_RAIL, "subway": MODE_RAIL, "rail": MODE_RAIL,
     "버스+지하철": MODE_MULTI, "복합": MODE_MULTI, "환승": MODE_MULTI,
     "통근버스": MODE_SHUTTLE, "통학버스": MODE_SHUTTLE, "셔틀": MODE_SHUTTLE,
-    "화물차": MODE_TRUCK, "truck": MODE_TRUCK, "other": MODE_OTHER,
+    "화물차": MODE_TRUCK, "truck": MODE_TRUCK, "기타류": MODE_OTHER, "택시": MODE_OTHER, "other": MODE_OTHER,
 }
+# 따릉이는 만 13세부터 혼자 빌릴 수 있다. 그보다 어린 주민은 지도에는 보이되 계산에는 넣지 않는다.
+MIN_TTAREUNGI_AGE = 13
 FIXED_MODES = {MODE_TRUCK, MODE_OTHER}
 MAIN_ALT_BY_MODE = {MODE_WALK: "walk", MODE_BIKE: "bike", MODE_CAR: "car", MODE_BUS: "bus", MODE_SHUTTLE: "bus", MODE_RAIL: "rail", MODE_MULTI: "rail"}
 Q17B_NONCOMMUTE = "통근·통학 하지 않음"
@@ -68,8 +70,31 @@ CATEGORY_ALIASES = {
     "오피스": CAT_OFFICE, "업무시설": CAT_OFFICE, "사무실": CAT_OFFICE, "오피스·업무시설": CAT_OFFICE,
     "초등학교": CAT_SCHOOL, "중학교": CAT_SCHOOL, "고등학교": CAT_SCHOOL, "대학교": CAT_SCHOOL,
     "공원": CAT_PARK, "여가시설": CAT_PARK, "공원·여가시설": CAT_PARK,
-    "따릉이 대여소": CAT_STATION, "따릉이대여소": CAT_STATION, "대여소": CAT_STATION, "공공자전거 대여소": CAT_STATION, "기존 대여소": CAT_STATION,
+    "따릉이 대여소": CAT_STATION, "따릉이대여소": CAT_STATION, "따릉이": CAT_STATION, "대여소": CAT_STATION, "공공자전거 대여소": CAT_STATION, "기존 대여소": CAT_STATION,
+    "여가": CAT_PARK, "공원·여가": CAT_PARK, "문화시설": CAT_PARK,
+    # 영문(소문자로 견준다)
+    "subway": CAT_SUBWAY, "subway_station": CAT_SUBWAY, "subway_exit": CAT_SUBWAY, "metro": CAT_SUBWAY,
+    "bus": CAT_BUS, "bus_stop": CAT_BUS, "bus_stops": CAT_BUS,
+    "shopping": CAT_SHOP, "shop": CAT_SHOP, "retail": CAT_SHOP, "market": CAT_SHOP,
+    "office": CAT_OFFICE, "offices": CAT_OFFICE, "work": CAT_OFFICE, "workplace": CAT_OFFICE,
+    "school": CAT_SCHOOL, "schools": CAT_SCHOOL,
+    "park": CAT_PARK, "parks": CAT_PARK, "leisure": CAT_PARK, "culture": CAT_PARK,
+    "bike": CAT_STATION, "bike_station": CAT_STATION, "bike_stations": CAT_STATION, "ttareungi": CAT_STATION,
 }
+ALL_CATEGORIES = (CAT_SUBWAY, CAT_BUS, CAT_SHOP, CAT_OFFICE, CAT_SCHOOL, CAT_PARK, CAT_STATION)
+# 파일 이름에서 종류를 읽을 때 쓰는 낱말(위에서부터 먼저 맞는 것). 종류 열이 없는 파일(예: bus_stops.geojson)에 쓴다.
+FILE_CATEGORY_HINTS = [
+    (CAT_STATION, ("bike", "ttareungi", "따릉이", "대여소")),
+    (CAT_SUBWAY, ("subway", "metro", "지하철", "전철")),
+    (CAT_BUS, ("bus", "버스", "정류장")),
+    (CAT_SHOP, ("shop", "retail", "market", "쇼핑", "상가", "상점")),
+    (CAT_OFFICE, ("office", "오피스", "업무시설", "회사")),
+    (CAT_SCHOOL, ("school", "학교")),
+    (CAT_PARK, ("park", "leisure", "culture", "공원", "여가", "문화")),
+]
+# 공개 저장소에 올릴 필요가 없는 서술형 페르소나 열(계산에 쓰지 않는다)
+NARRATIVE_COLUMNS = ("persona", "professional_persona", "sports_persona", "arts_persona", "travel_persona", "culinary_persona", "family_persona",
+                     "cultural_background", "skills_and_expertise", "hobbies_and_interests", "career_goals_and_ambitions")
 
 # 직업 13구간 → 4구간(서울서베이 표의 표본 수와 대조해 확인한 묶음)
 GROUP4_OF_DQ3 = {"관리자": "관리전문직", "전문가": "관리전문직", "사무": "화이트칼라", "판매": "화이트칼라",
@@ -77,6 +102,7 @@ GROUP4_OF_DQ3 = {"관리자": "관리전문직", "전문가": "관리전문직",
                  "학생": "기타", "주부": "기타", "무직": "기타", "기타": "기타", "농림어업": "기타"}
 # 사전에 없는 직업을 나누는 낱말 규칙(위에서부터 먼저 맞는 것). 틀리면 labels/occupation_mapping.csv 로 바로잡는다.
 OCCUPATION_RULES = [
+    ("판매", ["소규모 상점", "노점"]),            # '소규모 상점 경영자'는 관리자가 아니라 판매로 본다(아래 '경영자'보다 먼저)
     ("학생", ["재학생", "학생", "대학원생", "수험생"]),
     ("주부", ["주부", "전업", "가사"]),
     ("무직", ["무직", "구직", "은퇴", "퇴직", "취업 준비", "취업준비", "휴직"]),
@@ -84,11 +110,12 @@ OCCUPATION_RULES = [
     ("단순노무", ["경비", "청소", "미화", "배달", "택배", "노무", "하역", "주차", "검침", "가사 도우미", "포장원"]),
     ("장치·기계", ["운전원", "운전기사", "기관사", "조작원", "조립원", "지게차", "크레인", "기계 조작"]),
     ("기능원", ["기능", "정비", "용접", "목수", "배관", "설치원", "수리원", "전기공", "제빵", "제과", "재단", "미장", "도장", "인쇄", "세공"]),
-    ("판매", ["판매", "영업", "매장", "계산원", "캐셔", "상인", "중개", "텔레마케", "쇼핑"]),
+    ("판매", ["판매", "영업", "매장", "계산원", "캐셔", "상인", "중개", "텔레마케", "쇼핑", "모집인", "홍보 도우미", "판촉"]),
     ("서비스", ["조리", "요리", "미용", "이용사", "간병", "요양", "돌봄", "승무원", "서비스", "경찰", "소방", "간호조무", "보육", "웨이터", "바리스타", "안내원", "플래너", "트레이너"]),
-    ("사무", ["사무", "경리", "회계 사무", "행정", "총무", "비서", "접수", "보조원", "관제"]),
+    ("사무", ["사무", "경리", "회계 사무", "행정", "총무", "비서", "접수", "보조원", "관제", "상담원"]),
     ("전문가", ["의사", "약사", "간호사", "교사", "교수", "강사", "연구원", "개발자", "프로그래머", "엔지니어", "기술자", "디자이너", "변호사", "회계사", "세무사", "변리사",
-               "기자", "작가", "번역", "컨설턴트", "전문가", "기획자", "설계", "제도사", "분석가", "감독", "큐레이터", "상담사", "사서", "영양사", "치료사", "안전원"]),
+               "기자", "작가", "번역", "컨설턴트", "전문가", "기획자", "설계", "제도사", "분석가", "감독", "큐레이터", "상담사", "사서", "영양사", "치료사", "안전원",
+               "사정관", "기사"]),
     ("농림어업", ["농부", "농업", "어업", "임업", "축산"]),
 ]
 
@@ -185,11 +212,13 @@ def load_resident_extras(path: Path | None) -> dict:
                          "education_level": it.get("education_level") or persona.get("education_level") or it.get("education")})
     else:
         for it in read_csv(path):
-            rows.append({"resident_id": pick(it, ["resident_id", "id"]), "uuid": pick(it, ["uuid"]), "education_level": pick(it, ["education_level", "education"])})
+            rows.append({"resident_id": pick(it, ["resident_id", "id"]), "uuid": pick(it, ["uuid"]), "education_level": pick(it, ["education_level", "education", "학력"])})
     out = {}
     for r in rows:
-        if r["resident_id"]:
-            out[str(r["resident_id"]).strip()] = {"uuid": (str(r["uuid"]).strip() if r["uuid"] else None), "education_level": (str(r["education_level"]).strip() if r["education_level"] else None)}
+        value = {"uuid": (str(r["uuid"]).strip() if r["uuid"] else None), "education_level": (str(r["education_level"]).strip() if r["education_level"] else None)}
+        for key in (r["resident_id"], r["uuid"]):          # 주민 번호로도, uuid로도 찾는다(시나리오 파일에 uuid만 있는 경우)
+            if key:
+                out.setdefault(str(key).strip(), value)
     return out
 
 
@@ -227,35 +256,70 @@ def classify_occupation(text: str, overrides: dict, seed: dict) -> tuple[dict, s
 
 
 # --- 주민 시나리오 → 계산용 주민 -------------------------------------------------------------------------
+# 같은 뜻으로 읽는 열 이름(앞의 것이 우선). 팀원마다 파일을 만든 방식이 달라 넉넉하게 받는다.
+MODE_COLUMNS = ["baseline_travel_mode", "baseline_mode", "transport", "transport_group", "교통수단", "주교통수단"]
+HOME_LON, HOME_LAT = ["home_x_lon", "home_lon", "lon", "lng", "경도"], ["home_y_lat", "home_lat", "lat", "위도"]
+PLACE_LON, PLACE_LAT = ["place_x_lon", "place_lon", "dest_lon", "destination_lon"], ["place_y_lat", "place_lat", "dest_lat", "destination_lat"]
+
+
+def in_korea(lon: float, lat: float) -> bool:
+    return 124 <= lon <= 132 and 33 <= lat <= 39.5
+
+
+def point_of(rec: dict, lon_names: list, lat_names: list, what: str) -> list:
+    """[경도, 위도]. 열이 없거나 한국 밖이면 무엇을 고칠지 알려 준다."""
+    lon_text, lat_text = pick(rec, lon_names), pick(rec, lat_names)
+    if lon_text is None or lat_text is None:
+        raise InputError(f"{what} 좌표 열이 없습니다. 경도는 {lon_names[1]}, 위도는 {lat_names[1]} 로 넣습니다")
+    lon, lat = number(lon_text, f"{what} 경도"), number(lat_text, f"{what} 위도")
+    if not in_korea(lon, lat):
+        raise InputError(f"{what}: 좌표가 한국 범위를 벗어납니다(경도={lon}, 위도={lat}). 경도(126~127대)와 위도(37대) 열이 바뀌지 않았는지, "
+                         "위경도(EPSG:4326)가 맞는지 확인합니다")
+    return [lon, lat]
+
+
 def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, occupation_overrides: dict, haversine) -> tuple[list, dict]:
     """평일 시나리오 한 줄(주민 한 명)을 4편 모형이 쓰는 속성으로 바꾼다. 규칙은 강서구 4편(명세 2절)과 같다."""
     seed = read_json(REFERENCE / "occupation_seed.json")["items"]
-    residents, seen, notes = [], set(), {"occupation_basis": {}, "defaults_used": {}, "education_missing": 0}
+    residents, seen, notes = [], set(), {"occupation_basis": {}, "defaults_used": {}, "education_missing": 0, "below_min_age": [], "narrative_columns": [], "uuid_generated": 0}
     mismatched: list[tuple] = []          # 적어 준 직선거리가 좌표와 맞지 않는 주민(끝에서 한꺼번에 알린다)
 
     def used_default(name: str) -> None:
         notes["defaults_used"][name] = notes["defaults_used"].get(name, 0) + 1
 
+    if scenario_rows:
+        notes["narrative_columns"] = [c for c in NARRATIVE_COLUMNS if c in scenario_rows[0]]
+    id_prefix = re.sub(r"[^a-z]", "", district_id.lower())[:2].upper() or "R"
     for line, rec in enumerate(scenario_rows, start=2):
-        rid = pick(rec, ["resident_id", "id"])
+        rid, given_uuid = pick(rec, ["resident_id", "id"]), pick(rec, ["uuid"])
         if not rid:
-            raise InputError(f"시나리오 {line}행: resident_id가 비었습니다")
+            if not given_uuid:
+                raise InputError(f"시나리오 {line}행: resident_id가 비었습니다")
+            rid = f"{id_prefix}{line - 1:03d}"          # uuid만 있는 파일: 화면에 보일 짧은 번호를 파일 순서대로 붙인다
+            used_default(f"resident_id={id_prefix}001부터 파일 순서대로 붙임(uuid는 그대로 둠)")
         where = f"시나리오 {rid}"
         if rid in seen:
             raise InputError(f"{where}: resident_id가 겹칩니다")
         seen.add(rid)
-        sex = pick(rec, ["sex", "gender"], "")
+        sex = pick(rec, ["sex", "gender", "성별"], "")
         sex = SEX_ALIASES.get(sex.lower(), sex)
         if sex not in SEX_LABEL:
             raise InputError(f"{where}: sex는 '남자' 또는 '여자'여야 합니다({sex!r})")
-        age = int(number(pick(rec, ["age"]), f"{where} age"))
-        if age < 13:
-            raise InputError(f"{where}: 만 13세 미만 주민은 모형 대상이 아닙니다(age={age})")
-        mode = pick(rec, ["baseline_travel_mode", "baseline_mode"], "")
+        age = int(number(pick(rec, ["age", "나이", "연령"]), f"{where} age"))
+        if not 0 < age < 120:
+            raise InputError(f"{where}: 나이가 이상합니다(age={age})")
+        below_min_age = age < MIN_TTAREUNGI_AGE
+        if below_min_age:
+            notes["below_min_age"].append(rid)
+        mode = pick(rec, MODE_COLUMNS, "")
         mode = MODE_ALIASES.get(mode.lower(), mode)
         if mode not in ALL_MODES:
-            raise InputError(f"{where}: baseline_travel_mode '{mode}'를 알 수 없습니다. 쓸 수 있는 값: {' / '.join(ALL_MODES)}")
-        commute = pick(rec, ["commute_status", "commutes"], "")
+            raise InputError(f"{where}: 평소 수단 '{mode}'를 알 수 없습니다(열 이름: {', '.join(MODE_COLUMNS[:3])} 등). 쓸 수 있는 값: {' / '.join(ALL_MODES)} "
+                             "(도보·버스·지하철·승용차·자차처럼 짧게 써도 됩니다)")
+        commute = pick(rec, ["commute_status", "commutes"])
+        if commute is None:
+            commute = "함"
+            used_default("commute_status=함(통근·통학을 한다고 봄. 하지 않는 주민은 '안함'으로 적습니다)")
         commute = COMMUTE_ALIASES.get(commute.lower().replace(" ", ""), commute)
         if commute not in ("함", "안함"):
             raise InputError(f"{where}: commute_status는 '함' 또는 '안함'이어야 합니다({commute!r})")
@@ -265,8 +329,7 @@ def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, 
             used_default("scope=internal")
         if scope not in ("internal", "external"):
             raise InputError(f"{where}: scope는 internal(구 안에서 끝나는 이동) 또는 external(구 밖으로 나가는 이동)이어야 합니다({scope!r})")
-        home = [number(pick(rec, ["home_x_lon", "home_lon"]), f"{where} 집 경도"), number(pick(rec, ["home_y_lat", "home_lat"]), f"{where} 집 위도")]
-        place = [number(pick(rec, ["place_x_lon", "place_lon"]), f"{where} 목적지 경도"), number(pick(rec, ["place_y_lat", "place_lat"]), f"{where} 목적지 위도")]
+        home, place = point_of(rec, HOME_LON, HOME_LAT, f"{where} 집"), point_of(rec, PLACE_LON, PLACE_LAT, f"{where} 목적지")
         straight = pick(rec, ["straight_distance_m"])
         by_coordinates = haversine(home[1], home[0], place[1], place[0])
         if straight is None:
@@ -278,25 +341,30 @@ def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, 
                 mismatched.append((rid, straight_m, by_coordinates))
         if straight_m <= 0:
             raise InputError(f"{where}: 집과 목적지가 같은 지점입니다")
-        depart = normalize_time(pick(rec, ["departure_time", "depart"]), f"{where} departure_time")
-        back = pick(rec, ["return_departure_time", "return_depart"])
+        depart = pick(rec, ["departure_time", "depart", "depart_time", "출발시각"])
+        if depart is None:
+            raise InputError(f"{where}: departure_time(집에서 나서는 시각, 예: 08:10)이 없습니다")
+        depart = normalize_time(depart, f"{where} departure_time")
+        back = pick(rec, ["return_departure_time", "return_depart", "return_time", "귀가출발시각"])
         if back is None:
             raise InputError(f"{where}: return_departure_time(목적지에서 돌아오려고 나서는 시각)이 없습니다")
         back = normalize_time(back, f"{where} return_departure_time")
         access_mode = pick(rec, ["baseline_access_mode"], NA)
         access_mode = MODE_ALIASES.get(access_mode.lower(), access_mode)
         excluded = to_bool(pick(rec, ["carbon_reduction_excluded"]), default=False)
-        place_category = pick(rec, ["place_category"], NA)
-        place_category = CATEGORY_ALIASES.get(place_category, place_category)
-        extra = extras.get(rid, {})
-        edu_raw = extra.get("education_level") or pick(rec, ["education_level", "education"])
+        place_category = canonical_category(pick(rec, ["place_category", "dest_category"], NA))
+        extra = extras.get(rid) or extras.get(given_uuid or "") or {}
+        edu_raw = extra.get("education_level") or pick(rec, ["education_level", "education", "학력"])
         edu_raw = EDUCATION_ALIASES.get(edu_raw, edu_raw) if edu_raw else None
         if edu_raw and edu_raw not in EDUCATION_DQ1:
             raise InputError(f"{where}: 학력 '{edu_raw}'를 알 수 없습니다. 쓸 수 있는 값: {' / '.join(EDUCATION_DQ1)}")
         if not edu_raw:
             notes["education_missing"] += 1
         edu = EDUCATION_DQ1[edu_raw] if edu_raw else NA
-        occupation = pick(rec, ["occupation", "job"], "기타")
+        own_uuid = extra.get("uuid") or given_uuid
+        if not own_uuid:
+            notes["uuid_generated"] += 1
+        occupation = pick(rec, ["occupation", "job", "직업"], "기타")
         occ, basis = classify_occupation(occupation, occupation_overrides, seed)
         notes["occupation_basis"].setdefault(basis, {})[occupation] = occ["dq3_13"]
 
@@ -307,12 +375,12 @@ def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, 
         q17b = Q17B_NONCOMMUTE if commute == "안함" else Q17B_BY_MODE.get(mode, NA)
         purpose = "commute_transfer" if commute == "함" else "leisure" if place_category == CAT_PARK else "near_errand"
         residents.append({
-            "resident_id": rid, "uuid": extra.get("uuid") or pick(rec, ["uuid"]) or f"{district_id}-{rid}",
+            "resident_id": rid, "uuid": own_uuid or f"{district_id}-{rid}", "below_min_age": below_min_age,
             "sex": sex, "sex_label": SEX_LABEL[sex], "male": 1 if sex == "남자" else 0, "age": age, "age_band6": age_band6(age),
             "education_dq1": edu, "education4": EDUCATION4[edu] if edu != NA else NA,
             "occupation": occupation, "occupation_dq3": occ["dq3_13"], "occupation4": occ["group4"],
             "commute_status": commute, "baseline_travel_mode": mode, "scope": scope,
-            "place_category": place_category, "place_name": raw_text(rec, ["place_name"], NA),
+            "place_category": place_category, "place_name": raw_text(rec, ["place_name", "dest_name", "목적지"], NA),
             "straight_distance_m": straight_m, "departure_time": depart, "return_departure_time": back,
             "baseline_access_mode": access_mode, "carbon_reduction_excluded": excluded,
             "home": home, "place": place,
@@ -332,25 +400,135 @@ def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, 
 
 
 # --- POI와 기존 대여소 ----------------------------------------------------------------------------------
-def load_poi(path: Path) -> tuple[list, dict]:
-    rows, seen, unknown = [], set(), {}
-    for line, rec in enumerate(read_csv(path), start=2):
-        pid = pick(rec, ["id", "poi_id"])
-        if not pid:
-            raise InputError(f"POI {line}행: id가 비었습니다")
-        if pid in seen:
-            raise InputError(f"POI: id가 겹칩니다({pid})")
-        seen.add(pid)
-        cat = pick(rec, ["category"], "")
-        cat = CATEGORY_ALIASES.get(cat, cat)
-        lat_text, lon_text = pick(rec, ["lat", "y", "latitude"]), pick(rec, ["lon", "lng", "x", "longitude"])
-        lat, lon = number(lat_text, f"POI {pid} lat"), number(lon_text, f"POI {pid} lon")
-        if not (33 <= lat <= 39.5 and 124 <= lon <= 132):
-            raise InputError(f"POI {pid}: 좌표가 한국 범위를 벗어납니다(lat={lat}, lon={lon}). 위도·경도 열이 바뀌지 않았는지 확인합니다")
-        if cat not in (CAT_SUBWAY, CAT_BUS, CAT_SHOP, CAT_OFFICE, CAT_SCHOOL, CAT_PARK, CAT_STATION):
-            unknown[cat] = unknown.get(cat, 0) + 1
-        rows.append({"id": pid, "category": cat, "sub_category": pick(rec, ["sub_category"], NA), "name": raw_text(rec, ["name"], NA), "lat": lat, "lon": lon})
-    return rows, unknown
+POI_ID = ["id", "poi_id", "facility_id", "대여소번호", "osmid", "osm_id"]
+POI_NAME = ["name", "시설명", "상호명", "대여소명", "학교명", "공원명", "정류장명", "역명", "station_name"]
+POI_LAT, POI_LON = ["lat", "latitude", "위도", "y"], ["lon", "lng", "longitude", "경도", "x"]
+
+
+def canonical_category(category: str, sub_category: str = "") -> str:
+    """POI 종류를 표준 표기로. 모르는 값은 그대로 돌려준다(부르는 쪽이 집계해 알린다)."""
+    c = (category or "").strip()
+    if c in ALL_CATEGORIES:
+        return c
+    low = c.lower()
+    if low in ("school_work", "school-work", "school/work"):         # 학교와 직장을 한 종류로 묶고 세부 유형으로 나눈 자료
+        sub = (sub_category or "").lower()
+        if "school" in sub or "학교" in sub:
+            return CAT_SCHOOL
+        if any(w in sub for w in ("office", "work", "company", "업무", "오피스", "회사")):
+            return CAT_OFFICE
+        return c
+    return CATEGORY_ALIASES.get(c) or CATEGORY_ALIASES.get(low) or c
+
+
+def category_from_filename(path: Path) -> str | None:
+    stem = path.stem.lower()
+    for category, words in FILE_CATEGORY_HINTS:
+        if any(w in stem for w in words):
+            return category
+    return None
+
+
+def find_poi_files(root: Path) -> list[Path]:
+    """POI 파일. inputs/poi/ 폴더에 파일이 있으면 그 안의 CSV·GeoJSON 전부, 없으면 poi.csv 하나."""
+    folder = root / "poi"
+    if folder.is_dir():
+        files = sorted(f for f in folder.iterdir() if f.is_file() and f.suffix.lower() in (".csv", ".geojson", ".json"))
+        if files:
+            return files
+    single = find_file(root, "poi")
+    return [single] if single else []
+
+
+def _representative_point(geometry: dict):
+    """도형을 점 하나로. 점은 그대로, 선은 가운데 꼭짓점, 면은 바깥 고리 꼭짓점의 평균."""
+    kind, c = geometry.get("type"), geometry.get("coordinates")
+    try:
+        if kind == "Point":
+            return float(c[0]), float(c[1])
+        if kind == "LineString":
+            mid = c[len(c) // 2]
+            return float(mid[0]), float(mid[1])
+        if kind in ("MultiPoint", "Polygon", "MultiLineString", "MultiPolygon"):
+            pts = c if kind == "MultiPoint" else c[0] if kind == "Polygon" else max(c, key=len) if kind == "MultiLineString" else max((poly[0] for poly in c), key=len)
+            if len(pts) > 1 and pts[0] == pts[-1]:
+                pts = pts[:-1]
+            return sum(float(q[0]) for q in pts) / len(pts), sum(float(q[1]) for q in pts) / len(pts)
+    except (TypeError, IndexError, ValueError, ZeroDivisionError):
+        return None
+    return None
+
+
+def _geojson_records(path: Path) -> list[dict]:
+    data = read_json(path)
+    if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+        raise InputError(f"{path.name}: GeoJSON(FeatureCollection)이 아닙니다")
+    crs = str(((data.get("crs") or {}).get("properties") or {}).get("name") or "")
+    if crs and not any(tag in crs for tag in ("CRS84", "4326")):
+        raise InputError(f"{path.name}: 좌표계가 위도·경도(EPSG:4326)가 아닙니다({crs}). geopandas라면 gdf.to_crs(4326) 로 바꿔 저장합니다")
+    records = []
+    for feature in data["features"]:
+        point = _representative_point(feature.get("geometry") or {})
+        if point is None:
+            continue
+        rec = {str(k): ("" if v is None else str(v)) for k, v in (feature.get("properties") or {}).items()}
+        rec["__lon"], rec["__lat"] = point
+        records.append(rec)
+    return records
+
+
+def load_poi(paths: list[Path] | Path) -> tuple[list, dict, list]:
+    """POI를 읽는다. 돌려주는 것: 행 목록, 모르는 종류 집계, 알림.
+
+    파일이 하나면(poi.csv) 열이 엄격하다: id, category, name, lat, lon.
+    poi/ 폴더에 여러 개를 넣었으면 종류 열이 없는 파일은 파일 이름으로 종류를 읽고(bus_stops.geojson → 버스정류장),
+    숫자뿐이거나 없는 id에는 파일 이름을 앞에 붙여 겹치지 않게 한다.
+    """
+    paths = [paths] if isinstance(paths, Path) else list(paths)
+    many = len(paths) > 1 or any(f.suffix.lower() != ".csv" for f in paths)
+    rows, seen, unknown, notes = [], set(), {}, []
+    for path in paths:
+        is_geo = path.suffix.lower() != ".csv"
+        records = _geojson_records(path) if is_geo else read_csv(path)
+        file_category = category_from_filename(path)
+        if not records:
+            notes.append(f"{path.name}: 읽을 행이 없어 건너뜀")
+            continue
+        has_category = any(k in records[0] for k in ("category", "종류", "범주"))
+        has_point = is_geo or (pick(records[0], POI_LAT) is not None and pick(records[0], POI_LON) is not None)
+        if many and (not has_point or not (has_category or file_category)):
+            notes.append(f"{path.name}: {'좌표 열이 없어' if not has_point else '종류를 알 수 없어'} 건너뜀(POI 파일이 아니면 그대로 두어도 됩니다)")
+            continue
+        count = 0
+        for line, rec in enumerate(records, start=2):
+            pid = pick(rec, POI_ID)
+            if many and (not pid or pid.replace(".", "").isdigit()):
+                pid = f"{path.stem}:{pid or line - 1}"
+            if not pid:
+                raise InputError(f"POI {line}행: id가 비었습니다")
+            if pid in seen:
+                raise InputError(f"POI: id가 겹칩니다({pid})")
+            seen.add(pid)
+            sub = pick(rec, ["sub_category", "subcategory"], NA)
+            cat_text = pick(rec, ["category", "종류", "범주"])
+            cat = canonical_category(cat_text, sub) if cat_text is not None else (file_category or "")
+            if "__lon" in rec:
+                lon, lat = rec["__lon"], rec["__lat"]
+            else:
+                lat_text, lon_text = pick(rec, POI_LAT), pick(rec, POI_LON)
+                if lat_text is None or lon_text is None:
+                    raise InputError(f"POI {pid}: 위도·경도 열이 없습니다(lat, lon 또는 latitude, longitude)")
+                lat, lon = number(lat_text, f"POI {pid} lat"), number(lon_text, f"POI {pid} lon")
+            if not in_korea(lon, lat):
+                raise InputError(f"POI {pid}: 좌표가 한국 범위를 벗어납니다(lat={lat}, lon={lon}). 위도·경도 열이 바뀌지 않았는지, 위경도(EPSG:4326)가 맞는지 확인합니다")
+            if cat not in ALL_CATEGORIES:
+                unknown[cat] = unknown.get(cat, 0) + 1
+            name = raw_text(rec, POI_NAME, f"{cat or 'POI'}({pid.split(':')[-1]})" if many else NA)
+            rows.append({"id": pid, "category": cat, "sub_category": sub, "name": name, "lat": lat, "lon": lon})
+            count += 1
+        if many:
+            notes.append(f"{path.name}: {count}곳")
+    return rows, unknown, notes
 
 
 def load_stations(path: Path | None, poi: list) -> list:

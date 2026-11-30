@@ -35,6 +35,19 @@ module.exports = async function phase6({ browser, openPage, pageFacts, requestFa
       return before !== snap();
     });
     check(`p6.${d.id}.characters_move`, moved, null);
+    // 만 13세 미만 주민이 있으면: 지도에는 보이고, 카드와 모형 탭이 계산에서 뺀 이유를 말해 준다
+    const child = await page.evaluate(() => window.__app.district.residents.find(r => r.under_min_age)?.id ?? null);
+    if (child) {
+      await page.click('#tab-overview'); await page.waitForTimeout(200);
+      await page.selectOption('#resident-select', child); await page.waitForTimeout(300);
+      const card = await page.evaluate(() => document.getElementById('resident-card')?.textContent ?? '');
+      const onMap = await page.evaluate(id => Boolean(document.querySelector(`#map2d .leaflet-marker-icon[data-resident="${id}"]`)), child);
+      await page.click('#tab-model'); await page.waitForTimeout(300);
+      const modelText = await page.evaluate(() => document.getElementById('panel-body').textContent);
+      await shot(page, `p6_under13_resident_${d.id}`);
+      check(`p6.${d.id}.under13_resident_on_map_with_plain_explanation`, onMap && card.includes('만 13세 미만') && modelText.includes('만 13세 미만이어서') && !modelText.includes('NaN'), { child, onMap, card: card.slice(0, 80) });
+      await page.click('#tab-overview'); await page.waitForTimeout(150);
+    }
   }
   const r = requestFacts(log);
   check('p6.no_errors_no_failed_requests', log.errors.length === 0 && r.failed.length === 0, { errors: log.errors.slice(0, 4), failed: r.failed.slice(0, 4) });

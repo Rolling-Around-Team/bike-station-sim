@@ -5,7 +5,7 @@
 
 작업 폴더 workspaces/<district_id>/inputs/ 에 아래 파일을 넣어 두고 위 한 줄을 실행한다.
   (필수) 평일 왕복 통행 시나리오 CSV   주민 100명, 한 줄에 한 명
-  (필수) 구내 POI CSV                  기존 따릉이 대여소 포함(따로 stations.csv 로 줘도 된다)
+  (필수) 구내 POI                      poi.csv 하나, 또는 poi/ 폴더에 종류별 CSV·GeoJSON. 기존 따릉이 대여소 포함(따로 stations.csv 로 줘도 된다)
   (권장) 주민 JSON/CSV                 주민 고유 번호(uuid)와 학력
   (권장) district_profile.json         만 13세 이상 인구, 서울서베이 자치구 값
 열 이름과 값의 규격은 TEAM_DISTRICT_GUIDE.md 와 workspaces/_template/inputs/ 의 견본에 있다.
@@ -106,14 +106,19 @@ def build(args) -> int:
     say(f"자치구 자료 묶음 만들기: {district_id}")
     say(f"  입력 폴더  {shown(inputs_root)}")
     found = {kind: inp.find_file(inputs_root, kind) for kind in inp.FILE_PATTERNS}
-    for kind, label in (("scenarios", "평일 통행 시나리오"), ("poi", "POI")):
-        if not found[kind]:
-            raise inp.InputError(f"{label} CSV를 찾지 못했습니다. {shown(inputs_root)} 에 {' 또는 '.join(inp.FILE_PATTERNS[kind][:2])} 같은 이름으로 넣습니다.")
+    poi_files = inp.find_poi_files(inputs_root)
+    if not found["scenarios"]:
+        raise inp.InputError(f"평일 통행 시나리오 CSV를 찾지 못했습니다. {shown(inputs_root)} 에 {' 또는 '.join(inp.FILE_PATTERNS['scenarios'][:2])} 같은 이름으로 넣습니다.")
+    if not poi_files:
+        raise inp.InputError(f"POI 파일을 찾지 못했습니다. {shown(inputs_root)} 에 poi.csv 하나를 넣거나, 종류별 파일(CSV·GeoJSON)을 poi/ 폴더에 모아 넣습니다.")
     for kind, label in (("scenarios", "평일 통행 시나리오"), ("residents", "주민"), ("poi", "POI"), ("stations", "기존 대여소"), ("profile", "자치구 기초 통계"),
                         ("boundary", "경계"), ("dongs", "행정동"), ("masks", "제한구역"), ("occupation_mapping", "직업 대응표"), ("qualitative_coding", "정성 보정"), ("policy", "통행시간 가정")):
         absent = {"stations": "(POI 안의 '기존 따릉이 대여소' 행을 씁니다)", "boundary": "(서울 자치구 경계 원본에서 이름으로 찾습니다)", "profile": "(없음 → 인구는 --population-13plus 로)",
                   "policy": "(팀 공통 값)", "residents": "(없음 → 학력 보조 지표 없이)", "qualitative_coding": "(없음 → 보정 0)", "occupation_mapping": "(없음 → 사전과 낱말 규칙)"}.get(kind, "(없음)")
-        say(f"  {label:<12} {found[kind].relative_to(inputs_root).as_posix() if found[kind] else absent}")
+        text = found[kind].relative_to(inputs_root).as_posix() if found[kind] else absent
+        if kind == "poi":
+            text = poi_files[0].relative_to(inputs_root).as_posix() if len(poi_files) == 1 else f"poi/ 폴더의 파일 {len(poi_files)}개"
+        say(f"  {label:<12} {text}")
 
     name = args.name or (inp.read_json(found["profile"]).get("district_name") if found["profile"] else None) or (entry or {}).get("name")
     if not name:
@@ -129,7 +134,9 @@ def build(args) -> int:
 
     # ---------- ① 사각지대 후보지 ----------
     say("\n① 사각지대 후보지 고르기")
-    poi, unknown_categories = inp.load_poi(found["poi"])
+    poi, unknown_categories, poi_notes = inp.load_poi(poi_files)
+    for note in poi_notes:
+        say(f"  {note}")
     stations = inp.load_stations(found["stations"], poi)
     if not stations:
         raise inp.InputError(f"기존 따릉이 대여소가 없습니다. POI의 category에 '{inp.CAT_STATION}' 행을 넣거나 stations.csv(id,name,lat,lon)를 따로 줍니다.")
@@ -150,8 +157,13 @@ def build(args) -> int:
     extras = inp.load_resident_extras(found["residents"])
     overrides = inp.load_occupation_overrides(found["occupation_mapping"])
     residents, notes = inp.derive_residents(inp.read_csv(found["scenarios"]), extras, district_id, overrides, cand.haversine_m)
-    if not found["residents"]:
-        warnings.append("주민 파일이 없어 고유 번호(uuid)를 '<자치구>-<주민 번호>'로 만들고 학력 보조 지표 없이 계산했습니다.")
+    if not found["residents"] and (notes["uuid_generated"] or notes["education_missing"]):
+        text = "주민 파일(residents.csv)이 없어 시나리오 CSV만으로 계산했습니다."
+        if notes["uuid_generated"]:
+            text += f" 고유 번호(uuid)가 없는 {notes['uuid_generated']}명은 '<자치구>-<주민 번호>'로 만들었습니다."
+        if notes["education_missing"]:
+            text += f" 학력이 없는 {notes['education_missing']}명은 학력 보조 지표 없이 계산했습니다(시나리오 CSV에 education_level 열을 넣으면 반영됩니다)."
+        warnings.append(text)
     elif notes["education_missing"]:
         warnings.append(f"학력이 없는 주민 {notes['education_missing']}명은 학력 보조 지표 없이 계산했습니다.")
     guessed = {**notes["occupation_basis"].get("규칙", {}), **notes["occupation_basis"].get("기본값", {})}
@@ -174,14 +186,24 @@ def build(args) -> int:
     if found["qualitative_coding"]:
         data = inp.read_json(found["qualitative_coding"])
         qual_items = data["items"] if isinstance(data, dict) else data
-    state = model.fit(residents, ref, policy, profile, qual_items)
+    # 만 13세 미만은 따릉이를 혼자 빌릴 수 없어 계산에서 뺀다(지도에는 평소 수단으로 움직이는 모습이 보인다)
+    in_scope = [r for r in residents if not r["below_min_age"]]
+    if notes["below_min_age"]:
+        ids = notes["below_min_age"]
+        warnings.append(f"만 {inp.MIN_TTAREUNGI_AGE}세 미만 주민 {len(ids)}명({', '.join(ids[:5])}{' 등' if len(ids) > 5 else ''})은 따릉이를 혼자 빌릴 수 없는 나이여서 계산에서 빼고 지도에만 보입니다. "
+                        f"인구 가중치는 나머지 {len(in_scope)}명으로 나눴습니다.")
+    if not in_scope:
+        raise inp.InputError(f"만 {inp.MIN_TTAREUNGI_AGE}세 이상 주민이 없습니다.")
+    if notes["narrative_columns"]:
+        warnings.append(f"시나리오 CSV에 서술형 페르소나 열이 있습니다({', '.join(notes['narrative_columns'][:3])} 등). 계산에는 쓰지 않으니, 저장소에 올릴 때는 빼는 것을 권합니다.")
+    state = model.fit(in_scope, ref, policy, profile, qual_items)
     if state["ctx"]["qual_unknown_residents"]:
         warnings.append(f"정성 보정 파일에 모르는 주민 번호가 있어 건너뛰었습니다: {state['ctx']['qual_unknown_residents'][:5]}")
     cal = state["cal"]
     if not cal["converged"]:
         raise inp.InputError(f"상수 보정이 수렴하지 않았습니다(남은 차이 {cal['max_abs_residual']:.2e}). 주민 구성(평소 수단 분포)을 확인합니다.")
     n_model = sum(state["ctx"]["model"])
-    n_car = sum(1 for r in residents if r["direct_car_candidate"])
+    n_car = sum(1 for r in in_scope if r["direct_car_candidate"])
     summary = model.summary_for_report(state)
     say(f"  주민 {len(residents)}명(모형 대상 {n_model}명, 승용차 전환 후보 {n_car}명) · 자치구/서울 따릉이 이용 오즈비 {summary['region_odds_ratio']:.3f}")
     say(f"  보정 {cal['iterations']}회 반복, 목표와의 최대 차이 {cal['max_abs_residual']:.1e} · 따릉이 평균 선택 확률 {100.0 * model.mean(p[model.TT] for p in state['P']):.2f}%")
@@ -193,30 +215,36 @@ def build(args) -> int:
     # ---------- ③ 표준 자료 쓰기 ----------
     say(f"\n③ 표준 자료 쓰기 → {shown(out_dir)}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    weight = profile["population_13_plus"] / len(residents)
+    weight = profile["population_13_plus"] / len(in_scope)
     util, U, P = state["util"], state["U"], state["P"]
+    times = model.travel_times(residents, ref, policy)
+    index_in_model = {id(r): i for i, r in enumerate(in_scope)}
     rows = []
-    for i, r in enumerate(residents):
-        is_model = state["ctx"]["model"][i]
+    for k, r in enumerate(residents):
+        i = index_in_model.get(id(r))
+        is_model = i is not None and state["ctx"]["model"][i]
         row = {
             "id": r["resident_id"], "uuid": r["uuid"], "sex": r["sex_label"], "age_band": r["age_band6"], "occupation": r["occupation4"],
             "commutes": r["commute_status"] == "함", "scope": r["scope"], "home": r["home"], "place": r["place"],
             "place_name": r["place_name"], "place_category": r["place_category"], "purpose": r["purpose_class"],
             "depart": r["departure_time"], "return_depart": r["return_departure_time"],
             "baseline_mode": r["baseline_travel_mode"], "base_alt": r["base_alt"] if r["base_alt"] in model.ALTS else None,
-            "model": is_model, "model_type": r["model_type"] if is_model else None, "direct_car": r["direct_car_candidate"],
+            "model": is_model, "model_type": r["model_type"] if is_model else None, "direct_car": r["direct_car_candidate"] and i is not None,
             "straight_m": r["straight_distance_m"], "h0": r["nb_home_m"], "g0": r["nb_place_m"],
             "nearest_home_station": r["nb_home_id"], "nearest_place_station": r["nb_place_id"],
             "U": U[i] if is_model else None,
-            "travel_min": {a: round(util["times"][a][i], 3) for a in ("walk", "bike", "car", "bus", "rail", "taxi")},
+            "travel_min": {a: round(times[a][k], 3) for a in ("walk", "bike", "car", "bus", "rail", "taxi")},
         }
+        if r["below_min_age"]:
+            row["under_min_age"] = True
         if is_model:
             row["check_p_asis"] = P[i]
         rows.append(row)
     lib.write_json(out_dir / "residents.json", {
         "schema": lib.SCHEMA["residents"], "district_id": district_id,
         "synthetic_notice": "합성 주민 자료다. 실제 개인이나 실제 거주지가 아니며, 집 위치는 통계에 맞춰 배정한 가상 지점이다.",
-        "population": {"population_13_plus": profile["population_13_plus"], "sample_size": len(residents), "weight_per_resident": weight, "reference_year": profile.get("reference_year")},
+        "population": {"population_13_plus": profile["population_13_plus"], "sample_size": len(residents), "weight_per_resident": weight, "reference_year": profile.get("reference_year"),
+                       **({"sample_under_min_age": len(residents) - len(in_scope)} if len(in_scope) != len(residents) else {})},
         "model": {
             "name": "보정된 다항 로짓(4편)", "version": model.MODEL_VERSION, "alternatives": model.ALTS,
             "access_weight": state["access_weight"], "walk_access_min_per_m": util["min_per_m"], "beta_time_per_min": util["beta"],
@@ -313,7 +341,7 @@ def build(args) -> int:
             w.writerow([t["id"], t["name"], t["category"], t["lat"], t["lon"], t["admin_dong"], t["near_station"]["name"], t["d_near"], t["is_candidate"], t["exclusion_reason"]])
     report = {
         "district_id": district_id, "district_name": name, "output": shown(out_dir), "passed": code == 0,
-        "inputs": {k: (v.relative_to(inputs_root).as_posix() if v else None) for k, v in found.items()},
+        "inputs": {**{k: (v.relative_to(inputs_root).as_posix() if v else None) for k, v in found.items()}, "poi_files": [f.relative_to(inputs_root).as_posix() for f in poi_files]},
         "profile": profile, "boundary_source": boundary_source, "candidate_filter": filter_report, "calibration": summary,
         "occupation_classification": notes["occupation_basis"], "consensus_preview": (precomputed or {}).get("consensus"), "warnings": warnings,
     }
