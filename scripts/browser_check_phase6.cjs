@@ -25,7 +25,8 @@ module.exports = async function phase6({ browser, openPage, pageFacts, requestFa
     await shot(page, `p6_pack_district_${d.id}`);
     check(`p6.${d.id}.tab_from_config_and_real_data_state`, f.id === d.id && f.tab === d.name && f.badge === '' && f.banner && f.ready && !f.sample && !f.fatal, { tab: f.tab, badge: f.badge, fatal: f.fatal });
     check(`p6.${d.id}.residents_stations_candidates_loaded`, f.residents > 0 && f.badges === f.residents && f.stations > 0 && f.candidates >= 10 && f.view3dDisabled, { residents: f.residents, badges: f.badges, stations: f.stations, candidates: f.candidates });
-    check(`p6.${d.id}.compare_and_negotiation_work`, /\d/.test(f.stat) && f.consensus >= 3 && Number.isFinite(f.er) && f.precomputed === true, { stat: f.stat, consensus: f.consensus, precomputed: f.precomputed });
+    // 전략을 미리 계산해 두었는지는 필수가 아니다(Node 없이 변환하면 화면이 직접 계산한다)
+    check(`p6.${d.id}.compare_and_negotiation_work`, /\d/.test(f.stat) && f.consensus >= 3 && Number.isFinite(f.er), { stat: f.stat, consensus: f.consensus, precomputed: f.precomputed });
     // 재생하면 캐릭터가 움직인다
     const moved = await page.evaluate(async () => {
       const a = window.__app; a.playback.setTime(485);

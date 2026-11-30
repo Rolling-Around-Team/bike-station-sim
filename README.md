@@ -93,8 +93,9 @@ python scripts/build_district_pack.py --district yangcheon
 | 자치구 | 상태 | 뜻 |
 |---|---|---|
 | 강서구 | `ready` | 실제 분석 자료(합성 주민 100명, 기존 대여소 195곳, 후보지 307곳) |
-| 양천구, 구3 | `sample` | 샘플 미리보기. 임의로 만든 견본 자료로 화면만 보여 줍니다. |
-| 구4 | `pending` | 데이터 연동 준비 중. 경계 지도만 보여 줍니다. |
+| 양천구, 광진구, 송파구 | `sample` | 샘플 미리보기. 임의로 만든 견본 자료로 화면만 보여 줍니다. 담당 팀원이 실제 자료를 올리면 `ready`로 바뀝니다. |
+
+자치구 id는 `gangseo`, `yangcheon`, `gwangjin`, `songpa`입니다. 브랜치 이름(`feat/<id>`), 폴더 이름, 주소의 `?district=` 값에 모두 이 id를 씁니다. 자료가 아직 없는 구를 새로 등록하면 상태가 `pending`(데이터 연동 준비 중)이고 경계 지도만 보입니다.
 
 자기 구 자료를 넣는 방법(저장소 받기부터 PR 올리기까지 다섯 단계)은 [TEAM_DISTRICT_GUIDE.md](TEAM_DISTRICT_GUIDE.md)에 있습니다. `feat/<자치구 id>` 브랜치로 PR을 올리면 `.github/workflows/validate-pr.yml`이 자료를 자동으로 검사합니다.
 

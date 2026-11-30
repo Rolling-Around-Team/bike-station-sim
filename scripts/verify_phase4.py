@@ -95,7 +95,7 @@ def main() -> int:
     districts = config.get("districts", [])
     c.add("config.four_districts", len(districts) == 4, [d.get("name") for d in districts])
     c.add("config.first_is_gangseo_ready", bool(districts) and districts[0]["id"] == "gangseo" and districts[0]["status"] == "ready" and config.get("default_district") == "gangseo")
-    c.add("config.sample_and_pending_states_used", {"sample", "pending"} <= {d.get("status") for d in districts}, [d.get("status") for d in districts])
+    c.add("config.statuses_are_valid", bool(districts) and all(d.get("status") in ("ready", "sample", "pending") for d in districts), [d.get("status") for d in districts])
     for d in districts:
         folder = lib.DISTRICTS / d["id"]
         need = lib.STANDARD_FILES if d["status"] in ("ready", "sample") else ["boundary.geojson"]

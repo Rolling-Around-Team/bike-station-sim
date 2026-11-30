@@ -36,7 +36,16 @@ cd <저장소 폴더 이름>
 
 ## 2단계. 브랜치와 작업 폴더 만들기
 
-브랜치 이름은 꼭 `feat/<자치구 id>` 꼴로 짓습니다. 자동 검사가 이 이름에서 어느 구인지 읽습니다. id는 영문 소문자로 씁니다(예: `yangcheon`, `mapo`).
+브랜치 이름은 꼭 `feat/<자치구 id>` 꼴로 짓습니다. 자동 검사가 이 이름에서 어느 구인지 읽습니다. 우리 팀의 id는 이렇게 정해 두었습니다.
+
+| 자치구 | id | 브랜치 |
+|---|---|---|
+| 강서구 | `gangseo` | (실제 자료가 이미 들어 있음) |
+| 양천구 | `yangcheon` | `feat/yangcheon` |
+| 광진구 | `gwangjin` | `feat/gwangjin` |
+| 송파구 | `songpa` | `feat/songpa` |
+
+세 구의 탭에는 지금 "샘플 미리보기"(임의로 만든 견본 자료)가 들어 있습니다. 아래 순서로 실제 자료를 올리면 그 자리를 대신합니다.
 
 ```bash
 git checkout -b feat/yangcheon
@@ -254,7 +263,7 @@ PR마다 `.github/workflows/validate-pr.yml`이 아래를 실행합니다. 내 �
 4편에 해당하는 계산을 따로 해서 주민별 대안 7개의 선택 확률을 이미 갖고 있다면, 확률을 그대로 넣는 변환 도구를 쓸 수 있습니다. 견본은 `templates/district_csv/`에 있습니다.
 
 ```bash
-python scripts/make_district_from_csv.py --id district3 --name 마포구 --residents my/residents.csv --stations my/stations.csv --candidates my/candidates.csv --population-13plus 330000
+python scripts/make_district_from_csv.py --id mapo --name 마포구 --residents my/residents.csv --stations my/stations.csv --candidates my/candidates.csv --population-13plus 330000
 ```
 
 `residents.csv`의 열은 이렇습니다.
