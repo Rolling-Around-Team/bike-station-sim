@@ -28,11 +28,14 @@ git config --global user.email "me@example.com"
 ## 1단계. 저장소 받기
 
 ```bash
-git clone <저장소 주소>
-cd <저장소 폴더 이름>
+git clone https://github.com/Rolling-Around-Team/bike-station-sim.git
 ```
 
-`<저장소 주소>`는 GitHub 저장소 화면의 초록색 Code 단추를 누르면 나옵니다.
+```bash
+cd bike-station-sim
+```
+
+받을 때 로그인 창이 뜨면 GitHub 계정으로 로그인합니다. 권한이 없다고 나오면 저장소 초대를 아직 수락하지 않은 것이니, 메일로 온 초대를 먼저 수락합니다.
 
 ## 2단계. 브랜치와 작업 폴더 만들기
 
@@ -86,7 +89,7 @@ CSV는 UTF-8로 저장합니다. 엑셀에서는 "다른 이름으로 저장 →
 | `scope` | 아니오 | 구 안에서 끝나는 이동이면 `internal`(기본), 역·정류장까지 가서 구 밖으로 나가면 `external` |
 | `baseline_access_mode` | 아니오 | `scope`가 `external`일 때 역·정류장까지 가는 수단. 없으면 버스로 봅니다 |
 | `carbon_reduction_excluded` | 아니오 | 승용차 이용자인데 전환 후보에서 빼려면 `True`. 기본은 `False` |
-| `straight_distance_m` | 아니오 | 집과 목적지의 직선거리(m). 없으면 좌표로 계산합니다 |
+| `straight_distance_m` | 아니오 | 집과 목적지의 직선거리(m). 없으면 좌표로 계산합니다. 넣는다면 좌표로 잰 값과 1% 안에서 맞아야 하니, 확실하지 않으면 이 열을 빼는 편이 쉽습니다 |
 
 평소 수단 값(쉼표까지 그대로): `걸어서`, `자전거`, `승용차,승합차(벤)`, `시내,좌석,마을버스`, `전철,지하철`, `복합수단`, `통근,통학차량`, `트럭`, `기타`. 값에 쉼표가 있으니 CSV에서는 큰따옴표로 감쌉니다(엑셀로 저장하면 알아서 감쌉니다). `도보`, `버스`, `지하철`, `승용차`처럼 짧게 써도 알아듣습니다. `트럭`과 `기타`는 수단을 고정한 주민으로 보아 계산에서 변하지 않습니다.
 
@@ -185,6 +188,7 @@ python scripts/serve.py
 | baseline_travel_mode '…'를 알 수 없습니다 | 위의 "평소 수단 값" 가운데 하나로 바꿉니다 |
 | 기존 따릉이 대여소가 없습니다 | `poi.csv`의 `category`에 `기존 따릉이 대여소` 행을 넣거나 `stations.csv`를 줍니다 |
 | 만 13세 이상 인구가 없습니다 | `district_profile.json`의 `population_13_plus`에 숫자를 넣습니다 |
+| straight_distance_m 이 … 직선거리와 다른 주민이 …명입니다 | `weekday_scenarios.csv`에서 `straight_distance_m` 열을 지웁니다(좌표로 계산합니다). 값을 남기려면 단위가 km가 아니라 m인지 봅니다 |
 | 최종 후보가 몇 곳뿐입니다 | POI가 자기 구 좌표인지, `category` 값이 위 일곱 가지와 같은지 봅니다 |
 | 대여소 …곳이 경계 밖이다 | 다른 구의 좌표이거나 `district_name`이 다른 구입니다 |
 

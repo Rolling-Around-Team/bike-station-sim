@@ -12,6 +12,8 @@ from pathlib import Path
 
 NA = "해당없음"
 REFERENCE = Path(__file__).resolve().parent / "reference"
+# 적어 준 직선거리와 좌표로 잰 거리가 이 비율(최소 1m) 넘게 다르면 받지 않는다. validate_district_data.py 의 straight_m 검사와 같은 기준이다.
+STRAIGHT_TOLERANCE = 0.01
 
 # 찾는 순서대로 적는다(앞의 것이 우선)
 FILE_PATTERNS = {
@@ -229,6 +231,7 @@ def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, 
     """평일 시나리오 한 줄(주민 한 명)을 4편 모형이 쓰는 속성으로 바꾼다. 규칙은 강서구 4편(명세 2절)과 같다."""
     seed = read_json(REFERENCE / "occupation_seed.json")["items"]
     residents, seen, notes = [], set(), {"occupation_basis": {}, "defaults_used": {}, "education_missing": 0}
+    mismatched: list[tuple] = []          # 적어 준 직선거리가 좌표와 맞지 않는 주민(끝에서 한꺼번에 알린다)
 
     def used_default(name: str) -> None:
         notes["defaults_used"][name] = notes["defaults_used"].get(name, 0) + 1
@@ -265,11 +268,14 @@ def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, 
         home = [number(pick(rec, ["home_x_lon", "home_lon"]), f"{where} 집 경도"), number(pick(rec, ["home_y_lat", "home_lat"]), f"{where} 집 위도")]
         place = [number(pick(rec, ["place_x_lon", "place_lon"]), f"{where} 목적지 경도"), number(pick(rec, ["place_y_lat", "place_lat"]), f"{where} 목적지 위도")]
         straight = pick(rec, ["straight_distance_m"])
+        by_coordinates = haversine(home[1], home[0], place[1], place[0])
         if straight is None:
-            straight_m = haversine(home[1], home[0], place[1], place[0])
+            straight_m = by_coordinates
             used_default("straight_distance_m=좌표로 계산")
         else:
             straight_m = number(straight, f"{where} straight_distance_m")
+            if abs(straight_m - by_coordinates) > max(1.0, STRAIGHT_TOLERANCE * by_coordinates):
+                mismatched.append((rid, straight_m, by_coordinates))
         if straight_m <= 0:
             raise InputError(f"{where}: 집과 목적지가 같은 지점입니다")
         depart = normalize_time(pick(rec, ["departure_time", "depart"]), f"{where} departure_time")
@@ -316,6 +322,12 @@ def derive_residents(scenario_rows: list[dict], extras: dict, district_id: str, 
             "ex_transit": 1 if (model_type == "neighborhood" and main_alt in ("bus", "rail")) else 0,
             "direct_car_candidate": bool(mode == MODE_CAR and not excluded),
         })
+    if mismatched:
+        examples = ", ".join(f"{rid}: {given:g} ↔ 좌표로는 {calc:.0f}m" for rid, given, calc in mismatched[:3])
+        raise InputError(
+            f"시나리오의 straight_distance_m 이 집·목적지 좌표로 잰 직선거리와 다른 주민이 {len(mismatched)}명입니다(예: {examples}).\n"
+            "  좌표가 맞다면 straight_distance_m 열을 지웁니다. 열이 없으면 좌표로 계산합니다.\n"
+            "  값을 남기려면 단위가 m인지(km 아님), 길을 따라 잰 거리가 아니라 직선거리인지 확인합니다. 좌표로 잰 값과 1%(최소 1m) 안에서 맞아야 합니다.")
     return residents, notes
 
 

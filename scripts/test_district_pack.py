@@ -180,10 +180,38 @@ def main() -> int:
         def no_stations(rows, cols):
             return [r for r in rows if r["category"] != "기존 따릉이 대여소"], cols
 
+        def distance_in_km(rows, cols):
+            for r in rows:
+                r["straight_distance_m"] = f"{float(r['straight_distance_m']) / 1000:.5f}"
+            return rows, cols
+
+        def drop_distance(rows, cols):
+            cols = [c for c in cols if c != "straight_distance_m"]
+            return [{c: r[c] for c in cols} for r in rows], cols
+
         broken("lat_lon_swapped", lambda d: edit_csv(d / "poi.csv", swap), "위도·경도")
         broken("unknown_travel_mode", lambda d: edit_csv(d / "weekday_scenarios.csv", bad_mode), "baseline_travel_mode")
         broken("missing_return_time_column", lambda d: edit_csv(d / "weekday_scenarios.csv", drop_column), "return_departure_time")
         broken("no_existing_stations", lambda d: edit_csv(d / "poi.csv", no_stations), "기존 따릉이 대여소가 없습니다")
+        broken("distance_column_disagrees_with_coordinates", lambda d: edit_csv(d / "weekday_scenarios.csv", distance_in_km), "straight_distance_m 열을 지웁니다")
+        check("rejects.distance_mismatch_before_writing_anything", not (tmp / "broken_distance_column_disagrees_with_coordinates_out").exists())
+
+        # 직선거리 열이 없으면 좌표로 계산한다(값이 같으므로 결과도 예시 입력과 같다)
+        no_distance = tmp / "no_distance" / "inputs"
+        no_distance.mkdir(parents=True)
+        for name in ("weekday_scenarios.csv", "poi.csv"):
+            shutil.copyfile(EXAMPLE / name, no_distance / name)
+        edit_csv(no_distance / "weekday_scenarios.csv", drop_distance)
+        out = tmp / "no_distance_out" / "zz_nodist"
+        p = run(["--district", "zz_nodist", "--name", "강서구", "--population-13plus", "500000", "--inputs", str(no_distance), "--out", str(out)])
+        built = p.returncode == 0 and (out / "residents.json").exists()
+        check("no_distance_column.builds_and_passes_validation", built and "자료 검사: 통과" in p.stdout, (p.stdout + p.stderr)[-400:])
+        if built:
+            with open(EXAMPLE / "weekday_scenarios.csv", encoding="utf-8-sig", newline="") as f:
+                given = {r["resident_id"]: float(r["straight_distance_m"]) for r in csv.DictReader(f)}
+            made = {r["id"]: r["straight_m"] for r in load(out, "residents.json")["residents"]}
+            worst = max(abs(made[k] - given[k]) for k in given)
+            check("no_distance_column.computed_distance_matches_the_given_one", set(made) == set(given) and worst < 0.01, worst)
         p = run(["--district", "zz_nopop", "--name", "양천구", "--inputs", str(minimal), "--out", str(tmp / "nopop" / "zz_nopop")])        # 기초 통계가 등록되지 않은 구
         check("rejects.missing_population", p.returncode == 2 and "만 13세 이상 인구" in p.stdout, p.stdout[-300:])
         p = run(["--district", "gangseo"])
