@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T17:35:07",
+ "generated_at": "2026-11-30T17:54:42",
  "passed": true,
  "failures": [],
  "skipped": [],
@@ -83,8 +83,8 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 15.781091,
-   "evaluate_median_with_bootstrap": 1.6360930000000025,
+   "engine_setup": 14.030555999999997,
+   "evaluate_median_with_bootstrap": 1.5946110000000004,
    "under_100ms": true
   }
  },
@@ -93,7 +93,7 @@
   "checks": 39,
   "n5": {
    "n": 5,
-   "ms": 40.5,
+   "ms": 40.4,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -274,7 +274,7 @@
  },
  "district_pack": {
   "passed": true,
-  "checks": 26,
+  "checks": 30,
   "max_abs_diff": {
    "info.example.max_abs_diff": {
     "U": 7.105427357601002e-14,

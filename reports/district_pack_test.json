@@ -1,6 +1,6 @@
 {
  "passed": true,
- "total": 26,
+ "total": 30,
  "failed": 0,
  "checks": [
   {
@@ -171,6 +171,26 @@
    "id": "rejects.no_existing_stations",
    "ok": true,
    "detail": "ulation-13plus 로)\n  경계           (서울 자치구 경계 원본에서 이름으로 찾습니다)\n  행정동          (없음)\n  제한구역         (없음)\n  직업 대응표       (없음 → 사전과 낱말 규칙)\n  정성 보정        (없음 → 보정 0)\n  통행시간 가정      (팀 공통 값)\n\n① 사각지대 후보지 고르기\n\n[입력 오류] 기존 따릉이 대여소가 없습니다. POI의 category에 '기존 따릉이 대여소' 행을 넣거나 stations.csv(id,name,lat,lon)를 따로 줍니다.\n"
+  },
+  {
+   "id": "rejects.distance_column_disagrees_with_coordinates",
+   "ok": true,
+   "detail": "입력 오류] 시나리오의 straight_distance_m 이 집·목적지 좌표로 잰 직선거리와 다른 주민이 100명입니다(예: GS001: 0.28499 ↔ 좌표로는 285m, GS002: 0.7133 ↔ 좌표로는 713m, GS003: 0.11632 ↔ 좌표로는 116m).\n  좌표가 맞다면 straight_distance_m 열을 지웁니다. 열이 없으면 좌표로 계산합니다.\n  값을 남기려면 단위가 m인지(km 아님), 길을 따라 잰 거리가 아니라 직선거리인지 확인합니다. 좌표로 잰 값과 1%(최소 1m) 안에서 맞아야 합니다.\n"
+  },
+  {
+   "id": "rejects.distance_mismatch_before_writing_anything",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "no_distance_column.builds_and_passes_validation",
+   "ok": true,
+   "detail": " 둘 것\n  - 제한구역 도형(exclusion_masks.geojson)이 없어 수면·공항·군사 구역을 거르지 않았습니다. 그런 곳의 POI가 있으면 후보에서 직접 빼거나 도형을 넣습니다.\n  - 주민 파일이 없어 고유 번호(uuid)를 '<자치구>-<주민 번호>'로 만들고 학력 보조 지표 없이 계산했습니다.\n  - 시나리오 CSV에 없는 열을 기본값으로 채웠습니다: straight_distance_m=좌표로 계산 (100명)\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 844,111건 · 공식 경계 순감축 82.1 tCO2\n\n완료 · 보고서 <tmp>/no_distance/build_report.json\n"
+  },
+  {
+   "id": "no_distance_column.computed_distance_matches_the_given_one",
+   "ok": true,
+   "detail": 0.0
   },
   {
    "id": "rejects.missing_population",
