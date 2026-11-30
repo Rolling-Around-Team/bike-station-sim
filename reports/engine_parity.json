@@ -112,8 +112,8 @@
   }
  },
  "timing_ms": {
-  "engine_setup": 14.030555999999997,
-  "evaluate_median_with_bootstrap": 1.5946110000000004,
+  "engine_setup": 16.186384,
+  "evaluate_median_with_bootstrap": 1.6391360000000077,
   "under_100ms": true
  }
 }

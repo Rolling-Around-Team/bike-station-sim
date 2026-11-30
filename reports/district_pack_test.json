@@ -1,6 +1,6 @@
 {
  "passed": true,
- "total": 30,
+ "total": 59,
  "failed": 0,
  "checks": [
   {
@@ -130,7 +130,7 @@
   {
    "id": "minimal.builds_from_two_files_and_population",
    "ok": true,
-   "detail": "mputed_summary.json          9.4 KB\n  residents.json                   93.5 KB\n  경계: 서울 자치구 경계 원본(data_sources/seoul_gu_boundaries, 시군구 코드 11500)\n\n④ 무결성 검사\n  자료 검사: 통과\n\n알아 둘 것\n  - 제한구역 도형(exclusion_masks.geojson)이 없어 수면·공항·군사 구역을 거르지 않았습니다. 그런 곳의 POI가 있으면 후보에서 직접 빼거나 도형을 넣습니다.\n  - 주민 파일이 없어 고유 번호(uuid)를 '<자치구>-<주민 번호>'로 만들고 학력 보조 지표 없이 계산했습니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 844,111건 · 공식 경계 순감축 82.1 tCO2\n\n완료 · 보고서 <tmp>/minimal/build_report.json\n"
+   "detail": "a_sources/seoul_gu_boundaries, 시군구 코드 11500)\n\n④ 무결성 검사\n  자료 검사: 통과\n\n알아 둘 것\n  - 제한구역 도형(exclusion_masks.geojson)이 없어 수면·공항·군사 구역을 거르지 않았습니다. 그런 곳의 POI가 있으면 후보에서 직접 빼거나 도형을 넣습니다.\n  - 주민 파일(residents.csv)이 없어 시나리오 CSV만으로 계산했습니다. 고유 번호(uuid)가 없는 100명은 '<자치구>-<주민 번호>'로 만들었습니다. 학력이 없는 100명은 학력 보조 지표 없이 계산했습니다(시나리오 CSV에 education_level 열을 넣으면 반영됩니다).\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 844,111건 · 공식 경계 순감축 82.1 tCO2\n\n완료 · 보고서 <tmp>/minimal/build_report.json\n"
   },
   {
    "id": "minimal.boundary_from_seoul_25_and_uuid_generated",
@@ -140,7 +140,7 @@
   {
    "id": "minimal.warns_about_defaults",
    "ok": true,
-   "detail": "3.0 KB\n  candidates.json                  98.7 KB\n  existing_stations.json           18.8 KB\n  precomputed_summary.json          9.4 KB\n  residents.json                   93.5 KB\n  경계: 서울 자치구 경계 원본(data_sources/seoul_gu_boundaries, 시군구 코드 11500)\n\n④ 무결성 검사\n  자료 검사: 통과\n\n알아 둘 것\n  - 제한구역 도형(exclusion_masks.geojson)이 없어 수면·공항·군사 구역을 거르지 않았습니다. 그런 곳의 POI가 있으면 후보에서 직접 빼거나 도형을 넣습니다.\n  - 주민 파일이 없어 고유 번호(uuid)를 '<자치구>-<주민 번호>'로 만들고 학력 보조 지표 없이 계산했습니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 844,111건 · 공식 경계 순감축 82.1 tCO2\n\n완료 · 보고서 <tmp>/minimal/build_report.json\n"
+   "detail": "puted_summary.json          9.4 KB\n  residents.json                   93.5 KB\n  경계: 서울 자치구 경계 원본(data_sources/seoul_gu_boundaries, 시군구 코드 11500)\n\n④ 무결성 검사\n  자료 검사: 통과\n\n알아 둘 것\n  - 제한구역 도형(exclusion_masks.geojson)이 없어 수면·공항·군사 구역을 거르지 않았습니다. 그런 곳의 POI가 있으면 후보에서 직접 빼거나 도형을 넣습니다.\n  - 주민 파일(residents.csv)이 없어 시나리오 CSV만으로 계산했습니다. 고유 번호(uuid)가 없는 100명은 '<자치구>-<주민 번호>'로 만들었습니다. 학력이 없는 100명은 학력 보조 지표 없이 계산했습니다(시나리오 CSV에 education_level 열을 넣으면 반영됩니다).\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 844,111건 · 공식 경계 순감축 82.1 tCO2\n\n완료 · 보고서 <tmp>/minimal/build_report.json\n"
   },
   {
    "id": "minimal.no_dong_file_means_no_dong_in_labels",
@@ -155,12 +155,12 @@
   {
    "id": "rejects.lat_lon_swapped",
    "ok": true,
-   "detail": "opulation-13plus 로)\n  경계           (서울 자치구 경계 원본에서 이름으로 찾습니다)\n  행정동          (없음)\n  제한구역         (없음)\n  직업 대응표       (없음 → 사전과 낱말 규칙)\n  정성 보정        (없음 → 보정 0)\n  통행시간 가정      (팀 공통 값)\n\n① 사각지대 후보지 고르기\n\n[입력 오류] POI subway_4107: 좌표가 한국 범위를 벗어납니다(lat=126.854456, lon=37.561391). 위도·경도 열이 바뀌지 않았는지 확인합니다\n"
+   "detail": " 경계           (서울 자치구 경계 원본에서 이름으로 찾습니다)\n  행정동          (없음)\n  제한구역         (없음)\n  직업 대응표       (없음 → 사전과 낱말 규칙)\n  정성 보정        (없음 → 보정 0)\n  통행시간 가정      (팀 공통 값)\n\n① 사각지대 후보지 고르기\n\n[입력 오류] POI subway_4107: 좌표가 한국 범위를 벗어납니다(lat=126.854456, lon=37.561391). 위도·경도 열이 바뀌지 않았는지, 위경도(EPSG:4326)가 맞는지 확인합니다\n"
   },
   {
    "id": "rejects.unknown_travel_mode",
    "ok": true,
-   "detail": "대여소와 200m 미만: 857곳\n  최종 후보: 314곳\n  50m 이내 중복 후보로 병합: 190곳\n  자치구 경계 밖: 3곳\n  → POI 1713곳 가운데 원천 후보 1364곳, 최종 후보 314곳 (기존 대여소 195곳)\n\n② 4편 모형 계산(기저율 → 효용 → 상수 보정)\n\n[입력 오류] 시나리오 GS004: baseline_travel_mode '킥보드'를 알 수 없습니다. 쓸 수 있는 값: 걸어서 / 자전거 / 승용차,승합차(벤) / 시내,좌석,마을버스 / 전철,지하철 / 복합수단 / 통근,통학차량 / 트럭 / 기타\n"
+   "detail": "\n  → POI 1713곳 가운데 원천 후보 1364곳, 최종 후보 314곳 (기존 대여소 195곳)\n\n② 4편 모형 계산(기저율 → 효용 → 상수 보정)\n\n[입력 오류] 시나리오 GS004: 평소 수단 '킥보드'를 알 수 없습니다(열 이름: baseline_travel_mode, baseline_mode, transport 등). 쓸 수 있는 값: 걸어서 / 자전거 / 승용차,승합차(벤) / 시내,좌석,마을버스 / 전철,지하철 / 복합수단 / 통근,통학차량 / 트럭 / 기타 (도보·버스·지하철·승용차·자차처럼 짧게 써도 됩니다)\n"
   },
   {
    "id": "rejects.missing_return_time_column",
@@ -185,12 +185,262 @@
   {
    "id": "no_distance_column.builds_and_passes_validation",
    "ok": true,
-   "detail": " 둘 것\n  - 제한구역 도형(exclusion_masks.geojson)이 없어 수면·공항·군사 구역을 거르지 않았습니다. 그런 곳의 POI가 있으면 후보에서 직접 빼거나 도형을 넣습니다.\n  - 주민 파일이 없어 고유 번호(uuid)를 '<자치구>-<주민 번호>'로 만들고 학력 보조 지표 없이 계산했습니다.\n  - 시나리오 CSV에 없는 열을 기본값으로 채웠습니다: straight_distance_m=좌표로 계산 (100명)\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 844,111건 · 공식 경계 순감축 82.1 tCO2\n\n완료 · 보고서 <tmp>/no_distance/build_report.json\n"
+   "detail": "넣습니다.\n  - 주민 파일(residents.csv)이 없어 시나리오 CSV만으로 계산했습니다. 고유 번호(uuid)가 없는 100명은 '<자치구>-<주민 번호>'로 만들었습니다. 학력이 없는 100명은 학력 보조 지표 없이 계산했습니다(시나리오 CSV에 education_level 열을 넣으면 반영됩니다).\n  - 시나리오 CSV에 없는 열을 기본값으로 채웠습니다: straight_distance_m=좌표로 계산 (100명)\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 844,111건 · 공식 경계 순감축 82.1 tCO2\n\n완료 · 보고서 <tmp>/no_distance/build_report.json\n"
   },
   {
    "id": "no_distance_column.computed_distance_matches_the_given_one",
    "ok": true,
    "detail": 0.0
+  },
+  {
+   "id": "formats.poi_folder_of_csv_and_geojson_builds",
+   "ok": true,
+   "detail": "seo\n  boundary.geojson                 30.2 KB\n  candidates.json                  96.1 KB\n  dongs.geojson                    57.2 KB\n  existing_stations.json           18.8 KB\n  precomputed_summary.json          9.3 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 <tmp>/poi_folder/build_report.json\n"
+  },
+  {
+   "id": "formats.poi_folder.population_and_model_constants",
+   "ok": true,
+   "detail": {
+    "existing": {
+     "population_13_plus": 504062.2832568807,
+     "sample_size": 100,
+     "weight_per_resident": 5040.622832568807,
+     "reference_year": 2020
+    },
+    "made": {
+     "population_13_plus": 504062.2832568807,
+     "sample_size": 100,
+     "weight_per_resident": 5040.622832568807,
+     "reference_year": 2020
+    }
+   }
+  },
+  {
+   "id": "formats.poi_folder.residents_same_order_and_fields",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "formats.poi_folder.utilities_and_probabilities_within_1e-9",
+   "ok": true,
+   "detail": {
+    "U": 7.105427357601002e-14,
+    "P": 3.3306690738754696e-16
+   }
+  },
+  {
+   "id": "info.formats.poi_folder.max_abs_diff",
+   "ok": true,
+   "detail": {
+    "U": 7.105427357601002e-14,
+    "P": 3.3306690738754696e-16
+   }
+  },
+  {
+   "id": "formats.poi_folder.existing_stations_identical",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "formats.poi_folder.candidates_identical",
+   "ok": true,
+   "detail": {
+    "existing": 307,
+    "made": 307,
+    "diffs": []
+   }
+  },
+  {
+   "id": "formats.poi_folder.filter_outcome_matches_part5",
+   "ok": true,
+   "detail": {
+    "existing": {
+     "기존 대여소와 200m 미만": 839,
+     "최종 후보": 307,
+     "50m 이내 중복 후보로 병합": 185,
+     "제한구역 안: 공원·체육 부지": 18,
+     "제한구역 안: 공항 제한구역": 13,
+     "제한구역 안: 군사 구역": 1,
+     "제한구역 안: 수면": 1
+    },
+    "made": {
+     "기존 대여소와 200m 미만": 839,
+     "최종 후보": 307,
+     "50m 이내 중복 후보로 병합": 185,
+     "제한구역 안: 공원·체육 부지": 18,
+     "제한구역 안: 공항 제한구역": 13,
+     "제한구역 안: 군사 구역": 1,
+     "제한구역 안: 수면": 1
+    }
+   }
+  },
+  {
+   "id": "formats.poi_folder.boundary_and_dongs_byte_identical",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "formats.poi_folder.strategies_same_sites_as_part5",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "formats.poi_folder.summary_counts",
+   "ok": true,
+   "detail": {
+    "residents": 100,
+    "model_residents": 98,
+    "car_candidates": 30,
+    "existing_stations": 195,
+    "candidates": 307
+   }
+  },
+  {
+   "id": "formats.other_column_names_and_mode_words_build",
+   "ok": true,
+   "detail": "           18.8 KB\n  precomputed_summary.json          9.3 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n알아 둘 것\n  - 시나리오 CSV에 없는 열을 기본값으로 채웠습니다: straight_distance_m=좌표로 계산 (100명)\n  - 시나리오 CSV에 서술형 페르소나 열이 있습니다(persona 등). 계산에는 쓰지 않으니, 저장소에 올릴 때는 빼는 것을 권합니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 <tmp>/other_columns/build_report.json\n"
+  },
+  {
+   "id": "formats.other_columns.population_and_model_constants",
+   "ok": true,
+   "detail": {
+    "existing": {
+     "population_13_plus": 504062.2832568807,
+     "sample_size": 100,
+     "weight_per_resident": 5040.622832568807,
+     "reference_year": 2020
+    },
+    "made": {
+     "population_13_plus": 504062.2832568807,
+     "sample_size": 100,
+     "weight_per_resident": 5040.622832568807,
+     "reference_year": 2020
+    }
+   }
+  },
+  {
+   "id": "formats.other_columns.residents_same_order_and_fields",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "formats.other_columns.utilities_and_probabilities_within_1e-9",
+   "ok": true,
+   "detail": {
+    "U": 7.105427357601002e-14,
+    "P": 3.3306690738754696e-16
+   }
+  },
+  {
+   "id": "info.formats.other_columns.max_abs_diff",
+   "ok": true,
+   "detail": {
+    "U": 7.105427357601002e-14,
+    "P": 3.3306690738754696e-16
+   }
+  },
+  {
+   "id": "formats.other_columns.existing_stations_identical",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "formats.other_columns.candidates_identical",
+   "ok": true,
+   "detail": {
+    "existing": 307,
+    "made": 307,
+    "diffs": []
+   }
+  },
+  {
+   "id": "formats.other_columns.filter_outcome_matches_part5",
+   "ok": true,
+   "detail": {
+    "existing": {
+     "기존 대여소와 200m 미만": 839,
+     "최종 후보": 307,
+     "50m 이내 중복 후보로 병합": 185,
+     "제한구역 안: 공원·체육 부지": 18,
+     "제한구역 안: 공항 제한구역": 13,
+     "제한구역 안: 군사 구역": 1,
+     "제한구역 안: 수면": 1
+    },
+    "made": {
+     "기존 대여소와 200m 미만": 839,
+     "최종 후보": 307,
+     "50m 이내 중복 후보로 병합": 185,
+     "제한구역 안: 공원·체육 부지": 18,
+     "제한구역 안: 공항 제한구역": 13,
+     "제한구역 안: 군사 구역": 1,
+     "제한구역 안: 수면": 1
+    }
+   }
+  },
+  {
+   "id": "formats.other_columns.boundary_and_dongs_byte_identical",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "formats.other_columns.strategies_same_sites_as_part5",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "formats.other_columns.summary_counts",
+   "ok": true,
+   "detail": {
+    "residents": 100,
+    "model_residents": 98,
+    "car_candidates": 30,
+    "existing_stations": 195,
+    "candidates": 307
+   }
+  },
+  {
+   "id": "under13.builds_and_passes_validation",
+   "ok": true,
+   "detail": "니다. 그런 곳의 POI가 있으면 후보에서 직접 빼거나 도형을 넣습니다.\n  - 주민 파일(residents.csv)이 없어 시나리오 CSV만으로 계산했습니다. 학력이 없는 100명은 학력 보조 지표 없이 계산했습니다(시나리오 CSV에 education_level 열을 넣으면 반영됩니다).\n  - 시나리오 CSV에 없는 열을 기본값으로 채웠습니다: resident_id=ZZ001부터 파일 순서대로 붙임(uuid는 그대로 둠) (100명)\n  - 만 13세 미만 주민 2명(ZZ001, ZZ002)은 따릉이를 혼자 빌릴 수 없는 나이여서 계산에서 빼고 지도에만 보입니다. 인구 가중치는 나머지 98명으로 나눴습니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장, CU 강서파크점, 선교교회, GS25(8번), 김포공항역\n  연간 추가 이용 872,606건 · 공식 경계 순감축 84.9 tCO2\n\n완료 · 보고서 <tmp>/under13/build_report.json\n"
+  },
+  {
+   "id": "under13.shown_on_map_but_not_in_model",
+   "ok": true,
+   "detail": [
+    [
+     "ZZ001",
+     false
+    ],
+    [
+     "ZZ002",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "under13.weight_uses_residents_aged_13_or_over",
+   "ok": true,
+   "detail": {
+    "population_13_plus": 490000.0,
+    "sample_size": 100,
+    "weight_per_resident": 5000.0,
+    "reference_year": 2020,
+    "sample_under_min_age": 2
+   }
+  },
+  {
+   "id": "uuid_only.short_ids_in_file_order_and_uuid_kept",
+   "ok": true,
+   "detail": [
+    [
+     "ZZ001",
+     "00000000000000000000000000000001"
+    ],
+    [
+     "ZZ002",
+     "00000000000000000000000000000002"
+    ]
+   ]
   },
   {
    "id": "rejects.missing_population",
@@ -225,6 +475,52 @@
    "id": "occupation.seed_dictionary_used",
    "ok": true,
    "detail": null
+  },
+  {
+   "id": "occupation.standard_classification_job_titles",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "id": "poi.category_words",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "poi.numeric_or_missing_ids_get_the_file_name",
+   "ok": true,
+   "detail": [
+    "bike_stations:500",
+    "bike_stations:2",
+    "bus_stops:500"
+   ]
+  },
+  {
+   "id": "poi.polygon_becomes_its_centre_and_missing_name_is_filled",
+   "ok": true,
+   "detail": [
+    {
+     "id": "bike_stations:2",
+     "category": "기존 따릉이 대여소",
+     "sub_category": "해당없음",
+     "name": "번호 없는 곳",
+     "lat": 37.55,
+     "lon": 126.85
+    },
+    {
+     "id": "bus_stops:500",
+     "category": "버스정류장",
+     "sub_category": "해당없음",
+     "name": "버스정류장(500)",
+     "lat": 37.551,
+     "lon": 126.851
+    }
+   ]
+  },
+  {
+   "id": "poi.rejects_projected_coordinates_with_a_fix",
+   "ok": true,
+   "detail": "subway.geojson: 좌표계가 위도·경도(EPSG:4326)가 아닙니다(urn:ogc:def:crs:EPSG::5179). geopandas라면 gdf.to_crs(4326) 로 바꿔 저장합니다"
   }
  ]
 }
