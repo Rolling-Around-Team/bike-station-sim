@@ -58,8 +58,8 @@
    }
   },
   {
-   "id": "district3",
-   "name": "구3",
+   "id": "gwangjin",
+   "name": "광진구",
    "status": "sample",
    "passed": true,
    "errors": [],
@@ -68,30 +68,42 @@
     "residents": 24,
     "model_residents": 24,
     "car_candidates": 6,
-    "existing_stations": 96,
+    "existing_stations": 70,
     "candidates": 60,
     "has_precomputed_strategies": false,
     "optional_files": [],
     "engine": "통과",
     "consensus_n5": [
-     "샘플 후보지 010",
-     "샘플 후보지 013",
-     "샘플 후보지 007",
-     "샘플 후보지 002",
-     "샘플 후보지 001"
+     "샘플 후보지 009",
+     "샘플 후보지 006",
+     "샘플 후보지 019",
+     "샘플 후보지 016",
+     "샘플 후보지 002"
     ]
    }
   },
   {
-   "id": "district4",
-   "name": "구4",
-   "status": "pending",
+   "id": "songpa",
+   "name": "송파구",
+   "status": "sample",
    "passed": true,
    "errors": [],
    "warnings": [],
    "facts": {
-    "files": [
-     "boundary.geojson"
+    "residents": 24,
+    "model_residents": 24,
+    "car_candidates": 6,
+    "existing_stations": 135,
+    "candidates": 60,
+    "has_precomputed_strategies": false,
+    "optional_files": [],
+    "engine": "통과",
+    "consensus_n5": [
+     "샘플 후보지 004",
+     "샘플 후보지 012",
+     "샘플 후보지 013",
+     "샘플 후보지 007",
+     "샘플 후보지 002"
     ]
    }
   }

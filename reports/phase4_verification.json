@@ -12,8 +12,8 @@
    "detail": [
     "강서구",
     "양천구",
-    "구3",
-    "구4"
+    "광진구",
+    "송파구"
    ]
   },
   {
@@ -23,14 +23,14 @@
    "detail": null
   },
   {
-   "id": "config.sample_and_pending_states_used",
+   "id": "config.statuses_are_valid",
    "ok": true,
    "skipped": false,
    "detail": [
     "ready",
     "sample",
     "sample",
-    "pending"
+    "sample"
    ]
   },
   {
@@ -46,13 +46,13 @@
    "detail": []
   },
   {
-   "id": "files.district3.standard_files_for_sample",
+   "id": "files.gwangjin.standard_files_for_sample",
    "ok": true,
    "skipped": false,
    "detail": []
   },
   {
-   "id": "files.district4.standard_files_for_pending",
+   "id": "files.songpa.standard_files_for_sample",
    "ok": true,
    "skipped": false,
    "detail": []
@@ -70,8 +70,8 @@
    "detail": {
     "gangseo": "통과",
     "yangcheon": "통과",
-    "district3": "통과",
-    "district4": "-"
+    "gwangjin": "통과",
+    "songpa": "통과"
    }
   },
   {

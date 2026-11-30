@@ -41,9 +41,13 @@
      "residents": 24,
      "riders": 4
     },
-    "district3": {
+    "gwangjin": {
      "residents": 24,
      "riders": 5
+    },
+    "songpa": {
+     "residents": 24,
+     "riders": 4
     }
    }
   },

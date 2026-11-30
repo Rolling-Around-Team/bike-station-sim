@@ -1,6 +1,6 @@
 {
  "passed": true,
- "total": 36,
+ "total": 26,
  "failed": 0,
  "checks": [
   {
@@ -123,107 +123,9 @@
    ]
   },
   {
-   "id": "original.build_succeeds",
+   "id": "info.original_inputs",
    "ok": true,
-   "detail": "ndary.geojson                 30.2 KB\n  candidates.json                  96.1 KB\n  dongs.geojson                    57.2 KB\n  existing_stations.json           18.8 KB\n  precomputed_summary.json          9.4 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 inputs/poi/boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 <tmp>/original/build_report.json\n"
-  },
-  {
-   "id": "original.population_and_model_constants",
-   "ok": true,
-   "detail": {
-    "existing": {
-     "population_13_plus": 504062.2832568807,
-     "sample_size": 100,
-     "weight_per_resident": 5040.622832568807,
-     "reference_year": 2020
-    },
-    "made": {
-     "population_13_plus": 504062.2832568807,
-     "sample_size": 100,
-     "weight_per_resident": 5040.622832568807,
-     "reference_year": 2020
-    }
-   }
-  },
-  {
-   "id": "original.residents_same_order_and_fields",
-   "ok": true,
-   "detail": []
-  },
-  {
-   "id": "original.utilities_and_probabilities_within_1e-9",
-   "ok": true,
-   "detail": {
-    "U": 7.105427357601002e-14,
-    "P": 3.3306690738754696e-16
-   }
-  },
-  {
-   "id": "info.original.max_abs_diff",
-   "ok": true,
-   "detail": {
-    "U": 7.105427357601002e-14,
-    "P": 3.3306690738754696e-16
-   }
-  },
-  {
-   "id": "original.existing_stations_identical",
-   "ok": true,
-   "detail": null
-  },
-  {
-   "id": "original.candidates_identical",
-   "ok": true,
-   "detail": {
-    "existing": 307,
-    "made": 307,
-    "diffs": []
-   }
-  },
-  {
-   "id": "original.filter_outcome_matches_part5",
-   "ok": true,
-   "detail": {
-    "existing": {
-     "기존 대여소와 200m 미만": 839,
-     "최종 후보": 307,
-     "50m 이내 중복 후보로 병합": 185,
-     "제한구역 안: 공원·체육 부지": 18,
-     "제한구역 안: 공항 제한구역": 13,
-     "제한구역 안: 군사 구역": 1,
-     "제한구역 안: 수면": 1
-    },
-    "made": {
-     "기존 대여소와 200m 미만": 839,
-     "최종 후보": 307,
-     "50m 이내 중복 후보로 병합": 185,
-     "제한구역 안: 공원·체육 부지": 18,
-     "제한구역 안: 공항 제한구역": 13,
-     "제한구역 안: 군사 구역": 1,
-     "제한구역 안: 수면": 1
-    }
-   }
-  },
-  {
-   "id": "original.boundary_and_dongs_byte_identical",
-   "ok": true,
-   "detail": null
-  },
-  {
-   "id": "original.strategies_same_sites_as_part5",
-   "ok": true,
-   "detail": []
-  },
-  {
-   "id": "original.summary_counts",
-   "ok": true,
-   "detail": {
-    "residents": 100,
-    "model_residents": 98,
-    "car_candidates": 30,
-    "existing_stations": 195,
-    "candidates": 307
-   }
+   "detail": "원본 폴더(gangseo_base_inputs/, step4_5_engine/)가 없어 건너뜀"
   },
   {
    "id": "minimal.builds_from_two_files_and_population",

@@ -90,16 +90,6 @@
    "detail": []
   },
   {
-   "id": "extract.info.size_reduction",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "legacy_dist_mb": 274.8,
-    "app_mb": 29.95,
-    "ratio_pct": 10.9
-   }
-  },
-  {
    "id": "ui.no_removed_ui_text_in_shell",
    "ok": true,
    "skipped": false,

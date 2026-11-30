@@ -19,10 +19,6 @@
     "info.example.max_abs_diff": {
      "U": 7.105427357601002e-14,
      "P": 3.3306690738754696e-16
-    },
-    "info.original.max_abs_diff": {
-     "U": 7.105427357601002e-14,
-     "P": 3.3306690738754696e-16
     }
    }
   },
@@ -181,7 +177,7 @@
    "id": "validator.unregistered_branch_district_fails_with_hint",
    "ok": true,
    "skipped": false,
-   "detail": "json\"]}\n\n자치구 자료 검사: 실패 (자치구 4곳, 오류 1건, 경고 0건) → reports/district_validation.json\n::error title=설정(app-config.json)::브랜치 이름은 feat/zz_not_registered 인데 app/data/app-config.json 에 'zz_not_registered' 자치구가 없다. python scripts/build_district_pack.py --district zz_not_registered 를 실행했는지, 만든 파일을 커밋했는지 확인한다\n"
+   "detail": " 002\"]}\n\n자치구 자료 검사: 실패 (자치구 4곳, 오류 1건, 경고 0건) → reports/district_validation.json\n::error title=설정(app-config.json)::브랜치 이름은 feat/zz_not_registered 인데 app/data/app-config.json 에 'zz_not_registered' 자치구가 없다. python scripts/build_district_pack.py --district zz_not_registered 를 실행했는지, 만든 파일을 커밋했는지 확인한다\n"
   },
   {
    "id": "validator.other_branch_names_check_everything",
