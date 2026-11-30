@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import sys
@@ -54,6 +55,12 @@ def write_json(path: Path, obj, compact: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(obj, ensure_ascii=False, separators=(",", ":")) if compact else json.dumps(obj, ensure_ascii=False, indent=2)
     path.write_text(text + "\n", encoding="utf-8")
+
+
+def district_of_branch(branch: str | None) -> str | None:
+    """브랜치 이름에서 자치구 id를 읽는다. feat/<id> 가 팀 규칙이고, feature/<id> 로 써도 알아듣는다. 그 밖의 이름이면 None."""
+    m = re.fullmatch(r"(?:feat|feature)/([a-z0-9_-]+)", (branch or "").strip())
+    return m.group(1) if m else None
 
 
 def haversine_m(lat: float, lon: float, lat2: float, lon2: float) -> float:

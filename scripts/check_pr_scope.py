@@ -9,10 +9,12 @@
 """
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _district_lib import district_of_branch  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 for _stream in (sys.stdout, sys.stderr):      # 윈도우 콘솔에서 표시 못 하는 글자가 있어도 멈추지 않게
@@ -28,11 +30,10 @@ def option(name: str) -> str | None:
 
 def main() -> int:
     branch, base, github = option("--branch") or "", option("--base") or "origin/main", "--github" in sys.argv
-    m = re.fullmatch(r"feat/([a-z0-9_-]+)", branch)
-    if not m:
+    district_id = district_of_branch(branch)
+    if not district_id:
         print(f"브랜치 이름이 feat/<district_id> 꼴이 아니어서({branch or '알 수 없음'}) 범위 확인을 건너뜀")
         return 0
-    district_id = m.group(1)
     proc = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD"], capture_output=True, text=True, cwd=REPO)
     if proc.returncode != 0:
         print(f"바꾼 파일 목록을 읽지 못해 건너뜀: {proc.stderr.strip()[:200]}")
@@ -42,7 +43,7 @@ def main() -> int:
     other_districts = sorted({f.split("/")[3] for f in files if f.startswith("app/data/districts/") and not f.startswith(own[0]) and len(f.split("/")) > 4}
                              | {f.split("/")[1] for f in files if f.startswith("workspaces/") and not f.startswith(own[1]) and len(f.split("/")) > 2 and not f.split("/")[1].startswith("_")})
     shared = [f for f in files if not f.startswith(own) and f != "app/data/app-config.json" and not f.startswith(("app/data/districts/", "workspaces/"))]
-    print(f"feat/{district_id}: 바꾼 파일 {len(files)}개 (자기 자치구 {sum(f.startswith(own) for f in files)}개)")
+    print(f"{branch}: 바꾼 파일 {len(files)}개 (자기 자치구 {sum(f.startswith(own) for f in files)}개)")
     notes = []
     if other_districts:
         notes.append(f"다른 자치구의 파일이 바뀌었습니다: {', '.join(other_districts)}. 의도한 것이 아니면 되돌립니다(git checkout {base} -- <파일>).")

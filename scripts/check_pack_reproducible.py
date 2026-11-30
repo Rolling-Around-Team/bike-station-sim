@@ -10,11 +10,13 @@
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _district_lib import district_of_branch  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 for _stream in (sys.stdout, sys.stderr):      # 윈도우 콘솔에서 표시 못 하는 글자가 있어도 멈추지 않게
@@ -59,9 +61,8 @@ def main() -> int:
     github = "--github" in argv
     branch = argv[argv.index("--branch") + 1] if "--branch" in argv and argv.index("--branch") + 1 < len(argv) else None
     ids = [a for a in argv if not a.startswith("--") and a != branch]
-    m = re.fullmatch(r"feat/([a-z0-9_-]+)", branch or "")
-    if m:
-        ids = [m.group(1)]
+    if district_of_branch(branch):
+        ids = [district_of_branch(branch)]
     if not ids:
         ids = sorted(p.parent.name for p in (REPO / "workspaces").glob("*/inputs") if not p.parent.name.startswith("_"))
     failed = False
