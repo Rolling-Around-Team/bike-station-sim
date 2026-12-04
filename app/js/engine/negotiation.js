@@ -231,10 +231,14 @@ export function createNegotiator(engine, district, options = {}) {
   }
   // 전략 A(5편 select_strategy_a): 대중교통 거점 가운데 기존·신규 대여소와 500m 이상 떨어진 곳을 주변 상권·업무 시설이 많은 순으로.
   // 모자라면 이격 기준을 단계적으로 낮춘다. 후보지에 transit_hub·nearest_existing_m·density_300m 이 있어야 한다.
+  const densityOrder = () => {
+    const dens = c => cands[c].density_300m ?? 0, far = c => cands[c].nearest_existing_m ?? 0;
+    return cands.map((_, c) => c).sort((p, q) => (dens(q) - dens(p)) || (far(q) - far(p)) || (cands[p].id < cands[q].id ? -1 : cands[p].id > cands[q].id ? 1 : 0));
+  };
   function strategyA(k) {
     const ladder = district.candidateRules?.spacing_a_ladder_m ?? [500, 400, 300, 250];
-    const dens = c => cands[c].density_300m ?? 0, far = c => cands[c].nearest_existing_m ?? 0;
-    const order = cands.map((_, c) => c).sort((p, q) => (dens(q) - dens(p)) || (far(q) - far(p)) || (cands[p].id < cands[q].id ? -1 : cands[p].id > cands[q].id ? 1 : 0));
+    const far = c => cands[c].nearest_existing_m ?? 0;
+    const order = densityOrder();
     const sel = [];
     for (const step of ladder) {
       for (const c of order) {
@@ -244,6 +248,23 @@ export function createNegotiator(engine, district, options = {}) {
       }
       if (sel.length >= k) break;
     }
+    return sel;
+  }
+  // 전략 A·B·C(5편과 같은 규칙). 5편은 조건에 맞는 곳이 모자라면(A) 또는 더 놓아도 순감축이 늘지 않으면(C) K곳을 다 채우지 않는다.
+  // fill: 같은 곳수로 견줄 수 있게 모자란 만큼을 채운다. A는 거점 조건을 풀고 같은 순서(주변 시설이 많은 순)로, C는 순감축이 가장 덜 줄어드는 곳부터.
+  //       5편 규칙만으로 K곳이 다 나오면 fill 여부와 상관없이 결과가 같다.
+  function strategySel(key, k, fill = false) {
+    let sel;
+    if (key === 'A') {
+      sel = strategyA(k);
+      if (fill && sel.length < k) for (const c of densityOrder()) { if (sel.length >= k) break; if (feasible(sel, c)) sel.push(c); }
+    } else if (key === 'B') {
+      sel = optimize(s => [s.welfare], k, false);
+    } else if (key === 'C') {
+      const objective = s => [s.official];
+      sel = optimize(objective, k, true);
+      while (fill && sel.length < k) { const b = bestAddition(sel, objective); if (!b) break; sel.push(b.c); }
+    } else return [];
     return sel;
   }
 
@@ -582,7 +603,7 @@ export function createNegotiator(engine, district, options = {}) {
     let phase1 = order.length;
     if (cs.capped_t > 0) for (let k = 0; k < order.length; k++) if (cum[k].capped_t >= opt.phase1_share * cs.capped_t) { phase1 = k + 1; break; }
     const reference = {};
-    for (const key of ['A', 'B', 'C']) { const sel = stored(key).length ? stored(key) : key === 'A' ? strategyA(n) : []; if (sel.length) reference[key] = { key, sel, u: U(sel) }; }
+    for (const key of ['A', 'B', 'C']) { const sel = stored(key).length ? stored(key) : key === 'A' ? strategySel('A', n, true) : []; if (sel.length) reference[key] = { key, sel, u: U(sel) }; }
     const dominatedBy = [...ADVOCATES.map(k => ({ name: A[k].name + ' 단독안', u: matrix[k] })), ...Object.values(reference).map(r => ({ name: '전략 ' + r.key, u: r.u }))]
       .filter(p => p.u.carbon >= finalU.carbon && p.u.welfare >= finalU.welfare && p.u.budget >= finalU.budget && p.u.sum > finalU.sum + opt.sum_step).map(p => p.name);
     const bestSoloMin = Math.max(...ADVOCATES.map(k => matrix[k].min));
@@ -641,13 +662,9 @@ export function createNegotiator(engine, district, options = {}) {
     negotiate,
     spacing_m: spacing, pool: () => idsOf(pool), labelOf: id => labels[idx(id)] ?? id,
     isFeasible: ids => isFeasibleSet(ids.map(idx)),
-    // 미리 계산한 전략이 없는 자치구에서 쓰는 전략 A·B·C(5편과 같은 규칙)
-    strategy(key, k) {
-      if (key === 'A') return idsOf(strategyA(k));
-      if (key === 'B') return idsOf(optimize(s => [s.welfare], k, false));
-      if (key === 'C') return idsOf(optimize(s => [s.official], k, true));
-      return [];
-    },
+    // 미리 계산한 전략이 없는 자치구에서 쓰는 전략 A·B·C(5편과 같은 규칙). fill: true 면 모자란 곳을 채워 K곳을 맞춘다(같은 곳수 비교용).
+    strategy(key, k, { fill = false } = {}) { return idsOf(strategySel(key, k, fill)); },
+    labelsOf: ids => ids.map(id => labels[idx(id)] ?? id),
     // 시험용 창구: 빠른 평가기와 탐색을 바깥에서 불러 본다
     lab: {
       scores: ids => scoresOf(ids.map(idx)),

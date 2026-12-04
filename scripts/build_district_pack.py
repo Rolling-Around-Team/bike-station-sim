@@ -265,11 +265,16 @@ def build(args) -> int:
         shutil.copyfile(boundary_path, out_dir / "boundary.geojson")        # 준 파일을 바이트 그대로 둔다
     else:
         lib.write_json(out_dir / "boundary.geojson", boundary)
-    optional = [f for f in lib.OPTIONAL_FILES if (out_dir / f).exists() and f != "dongs.geojson"]      # 이미 있는 선택 파일(경로·바탕·실내 기록)은 그대로 둔다
+    optional = [f for f in lib.OPTIONAL_FILES if (out_dir / f).exists() and f not in ("dongs.geojson", "exclusion_masks.geojson")]      # 이미 있는 선택 파일(경로·바탕·실내 기록)은 그대로 둔다
     if found["dongs"]:
         shutil.copyfile(found["dongs"], out_dir / "dongs.geojson")
     if (out_dir / "dongs.geojson").exists():
         optional.insert(0, "dongs.geojson")
+    # 제한구역 도형: 후보지를 거르는 데 쓴 파일을 화면도 읽게 그대로 넣는다(지도에 직접 찍은 지점이 제한구역인지 알려 주는 데 쓴다)
+    if found["masks"]:
+        shutil.copyfile(found["masks"], out_dir / "exclusion_masks.geojson")
+    if (out_dir / "exclusion_masks.geojson").exists():
+        optional.append("exclusion_masks.geojson")
     summary_json = {
         "schema": lib.SCHEMA["summary"], "district_id": district_id, "status": "ready", "generated_by": f"{GENERATOR} (1~3편 입력 → 4편 모형·후보지 필터)",
         "optional_files": optional,

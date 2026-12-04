@@ -28,7 +28,8 @@ export async function loadConfig() {
 // 요약(precomputed_summary.json)은 없어도 된다. 없으면 전략 A·B·C를 화면에서 같은 규칙으로 직접 고르고 상태는 설정의 status를 따른다.
 // 없는 파일을 찔러 보지 않는다: 상태가 pending이면 경계만, 선택 파일은 요약의 optional_files에 적힌 것만 요청한다.
 // 요약을 두지 않을 자치구는 설정에 "summary": false 를 적으면 요청 자체를 하지 않는다.
-const OPTIONAL_FILES = ['dongs.geojson', 'routes.json', 'basemap.json'];
+// exclusion_masks.geojson: 대여소를 놓을 수 없는 구역(수면·공항·공원·군사). 있으면 직접 찍은 핀을 심사할 때 쓴다.
+const OPTIONAL_FILES = ['dongs.geojson', 'routes.json', 'basemap.json', 'exclusion_masks.geojson'];
 export async function loadDistrict(entry) {
   const dir = `districts/${entry.id}/`;
   const hasData = entry.status === 'ready' || entry.status === 'sample';
@@ -38,7 +39,7 @@ export async function loadDistrict(entry) {
     entry.summary === false ? null : required('precomputed_summary.json'),
   ]);
   const listed = new Set(summary?.optional_files ?? []);
-  const [dongs, routes, basemap] = await Promise.all(OPTIONAL_FILES.map(name => (listed.has(name) ? getJson(dir + name, { optional: true }) : null)));
+  const [dongs, routes, basemap, zones] = await Promise.all(OPTIONAL_FILES.map(name => (listed.has(name) ? getJson(dir + name, { optional: true }) : null)));
   const residents = residentsFile?.residents ?? [];
   const candidates = candidatesFile?.candidates ?? [];
   const stations = stationsFile?.stations ?? [];
@@ -53,6 +54,7 @@ export async function loadDistrict(entry) {
     sample: usable && (summary?.status ?? entry.status) !== 'ready',
     boundary,
     dongs,
+    zones,
     basemap,
     residents,
     residentById: new Map(residents.map(r => [r.id, r])),

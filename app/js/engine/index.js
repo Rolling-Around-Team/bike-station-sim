@@ -14,13 +14,17 @@ export function createEngine(district, params) {
 
   /**
    * @param ids 신규 대여소로 고른 후보지 id 배열(선택 순서)
+   * @param options.extra 후보지 목록에 없는 임의 좌표 [{lon, lat}] (지도에 직접 찍은 핀). 후보지와 같은 식으로 계산한다.
    * @returns 설치 후 결과. dp는 같은 함수로 구한 설치 전·후 확률의 차다(영향이 없는 주민은 정확히 0).
+   *          dist.hi·gi는 주민이 쓰게 될 신규 대여소 번호다(-1 기존 대여소, 0~C-1 후보지, C+k 는 extra의 k번째).
    */
-  function evaluate(ids, { bootstrap = true } = {}) {
+  function evaluate(ids, { bootstrap = true, extra = [] } = {}) {
     const unique = [...new Set(ids)];
     const sel = unique.map(id => model.candidateIndex(id));
     if (sel.some(c => c < 0)) throw new Error('후보지 목록에 없는 id가 있습니다');
-    const dist = model.postDistances(sel);
+    const points = extra.map(p => ({ lon: Number(p.lon), lat: Number(p.lat) }));
+    if (points.some(p => !Number.isFinite(p.lon) || !Number.isFinite(p.lat))) throw new Error('직접 찍은 지점의 좌표가 올바르지 않습니다');
+    const dist = model.postDistances(sel, points);
     const P = new Array(n), pTT = new Float64Array(n), dp = new Float64Array(n);
     for (let i = 0; i < n; i++) {
       const changed = dist.h[i] !== model.h0[i] || dist.g[i] !== model.g0[i];
@@ -28,10 +32,11 @@ export function createEngine(district, params) {
       pTT[i] = P[i][TT];
       dp[i] = changed ? P[i][TT] - pAsisTT[i] : 0;
     }
+    const nStations = sel.length + points.length;
     const metrics = carbonMetrics(dp, model, params);
-    const annual = annualize(metrics, model, params, sel.length);
+    const annual = annualize(metrics, model, params, nStations);
     const contrib = residentContributions(dp, model, params);
-    const result = { ids: unique, sel, dist, P, pTT, dp, metrics, annual, contrib };
+    const result = { ids: unique, sel, extra: points, n_stations: nStations, dist, P, pTT, dp, metrics, annual, contrib };
     if (bootstrap) {
       result.interval = {
         delta_trips_per_year: bootstrapInterval(contrib.delta_trips, yearly),

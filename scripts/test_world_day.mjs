@@ -12,7 +12,6 @@ import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, readJson, loadDistrictFromDisk, loadParams } from './_node_data.mjs';
 import { createScenario, RIDER_MIN_DP, RIDER_MAX } from '../app/js/scenario.js';
-import { createNegotiator } from '../app/js/engine/negotiation.js';
 import { buildDay, daySignature, residentAt, stationInventory, toMinutes } from '../app/js/world/day-builder.js';
 import { SPEEDS, DEFAULT_SPEED } from '../app/js/ui/playback.js';
 import { spatialEpisodeStateAt } from '../app/world3d/indoor-model/spatial/bind-activity.mjs';
@@ -25,13 +24,9 @@ const metres = (p, q) => Math.hypot((p[0] - q[0]) * 88160, (p[1] - q[1]) * 11132
 const config = readJson('app/data/app-config.json');
 const params = loadParams();
 
+// 화면이 처음 보여 주는 입지안과 같다: 에이전트 합의안(기본 곳수)
 function scenarioFor(district) {
-  let negotiator = null;
-  const scenario = createScenario({ district, params, strategyFallback: (key, k) => negotiator?.strategy(key, k) ?? [] });
-  negotiator = createNegotiator(scenario.engine, district, config.negotiation ?? {});
-  const n = config.negotiation?.default_n ?? 5;
-  scenario.setPlan(negotiator.negotiate(n).plans.consensus.ids, { type: 'agents', n });
-  return scenario;
+  return createScenario({ district, params, negotiation: config.negotiation ?? {}, k: config.negotiation?.default_n ?? 5 });
 }
 
 function checkDay(tag, district) {

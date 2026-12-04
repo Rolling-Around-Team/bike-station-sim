@@ -63,7 +63,10 @@ export function createModel(district) {
   }
 
   // 신규 대여소 집합(후보 번호 배열, 선택 순서)을 더한 뒤의 최근접 거리. 엄격히 더 가까울 때만 바꾼다.
-  function postDistances(selection) {
+  // extra: 후보지 목록에 없는 임의 좌표 [{lon, lat}] (지도에 직접 찍은 핀). 번호는 후보지 수 C부터 이어 붙인다(hi·gi 값이 C + k).
+  // 거리는 후보지와 같은 하버사인·같은 반올림으로 그때그때 구한다. extra가 비어 있으면 결과가 이전과 완전히 같다.
+  const homes = residents.map(r => r.home), places = residents.map(r => r.place);
+  function postDistances(selection, extra = []) {
     const h = Float64Array.from(h0), g = Float64Array.from(g0);
     const hi = new Int32Array(n).fill(-1), gi = new Int32Array(n).fill(-1);
     const C = candidates.length;
@@ -73,6 +76,17 @@ export function createModel(district) {
         if (dh < h[i]) { h[i] = dh; hi[i] = c; }
         const dp = Dp[i * C + c];
         if (dp < g[i]) { g[i] = dp; gi[i] = c; }
+      }
+    }
+    if (extra.length) {
+      const E = extra.length, Eh = distanceMatrix(homes, extra), Ep = distanceMatrix(places, extra);
+      for (let k = 0; k < E; k++) {
+        for (let i = 0; i < n; i++) {
+          const dh = Eh[i * E + k];
+          if (dh < h[i]) { h[i] = dh; hi[i] = C + k; }
+          const dp = Ep[i * E + k];
+          if (dp < g[i]) { g[i] = dp; gi[i] = C + k; }
+        }
       }
     }
     return { h, g, hi, gi };

@@ -1,0 +1,751 @@
+{
+ "passed": true,
+ "total": 77,
+ "failed": 0,
+ "summary": {
+  "gangseo": {
+   "pins": 8,
+   "review_ms": 102.1,
+   "marks": [
+    "X△X",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△△X",
+    "XOX"
+   ]
+  },
+  "yangcheon": {
+   "pins": 8,
+   "review_ms": 45.5,
+   "marks": [
+    "XOX",
+    "XOX",
+    "X△X",
+    "XOX",
+    "△△X",
+    "△XX",
+    "△XX",
+    "△△X"
+   ]
+  },
+  "gwangjin": {
+   "pins": 8,
+   "review_ms": 28.8,
+   "marks": [
+    "XOX",
+    "△XX",
+    "X△X",
+    "X△X",
+    "X△X",
+    "△XX",
+    "△XX",
+    "△XX"
+   ]
+  },
+  "songpa": {
+   "pins": 8,
+   "review_ms": 24.7,
+   "marks": [
+    "XOX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "XOX",
+    "△XX",
+    "△XX"
+   ]
+  }
+ },
+ "checks": [
+  {
+   "id": "gangseo.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 44,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "gangseo.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -0.04141555719395137
+   }
+  },
+  {
+   "id": "gangseo.same_k_for_all_four_plans(K3-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "gangseo.changing_k_updates_every_plan",
+   "ok": true,
+   "detail": {
+    "quick": [
+     3,
+     5,
+     10
+    ],
+    "rows": 12
+   }
+  },
+  {
+   "id": "gangseo.default_is_consensus_at_5",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "count": 5
+   }
+  },
+  {
+   "id": "gangseo.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 148
+   }
+  },
+  {
+   "id": "gangseo.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "gangseo.my_plan_vs_ai_top_n_same_count",
+   "ok": true,
+   "detail": {
+    "mine": 10,
+    "ai": 10
+   }
+  },
+  {
+   "id": "gangseo.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 3
+   }
+  },
+  {
+   "id": "gangseo.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0
+   }
+  },
+  {
+   "id": "gangseo.ai_top_n_is_prefix_of_consensus_order(N1-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "gangseo.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 102.1,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "gangseo.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "gangseo.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다.",
+    "b": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다."
+   }
+  },
+  {
+   "id": "gangseo.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider"
+    ]
+   }
+  },
+  {
+   "id": "gangseo.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -0.04,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.03,
+     -0.03
+    ]
+   }
+  },
+  {
+   "id": "gangseo.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "등촌중학교.백석초등학교 (등촌2동)",
+     "사용자 지정 #2 · 방화2동",
+     "사용자 지정 #3 · 공항동",
+     "사용자 지정 #4 · 공항동"
+    ]
+   }
+  },
+  {
+   "id": "gangseo.zone_point_found",
+   "ok": true,
+   "detail": {
+    "inside_points": 148
+   }
+  },
+  {
+   "id": "gangseo.restricted_zone_is_X_and_reconsider",
+   "ok": true,
+   "detail": {
+    "zone": "군사 구역",
+    "decision": "재검토 권고"
+   }
+  },
+  {
+   "id": "gangseo.key_issues_4_to_5_bubbles(N3-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "yangcheon.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 60,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "yangcheon.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -19.19979341528787
+   }
+  },
+  {
+   "id": "yangcheon.same_k_for_all_four_plans(K3-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "yangcheon.changing_k_updates_every_plan",
+   "ok": true,
+   "detail": {
+    "quick": [
+     3,
+     5,
+     10
+    ],
+    "rows": 12
+   }
+  },
+  {
+   "id": "yangcheon.default_is_consensus_at_5",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "count": 5
+   }
+  },
+  {
+   "id": "yangcheon.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 137
+   }
+  },
+  {
+   "id": "yangcheon.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "yangcheon.my_plan_vs_ai_top_n_same_count",
+   "ok": true,
+   "detail": {
+    "mine": 10,
+    "ai": 10
+   }
+  },
+  {
+   "id": "yangcheon.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 3
+   }
+  },
+  {
+   "id": "yangcheon.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0
+   }
+  },
+  {
+   "id": "yangcheon.ai_top_n_is_prefix_of_consensus_order(N1-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "yangcheon.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 45.5,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "yangcheon.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "yangcheon.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "중복 투자 경고: 내 핀 #7과 53m 거리입니다(기준 200m). 두 ",
+    "b": "중복 투자 경고: 내 핀 #8과 53m 거리입니다(기준 200m). 두 "
+   }
+  },
+  {
+   "id": "yangcheon.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "adjust",
+     "reconsider",
+     "reconsider",
+     "adjust"
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -1.04,
+     -1.4,
+     -0.01,
+     -0.38,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "샘플 후보지 001 (양천구)",
+     "사용자 지정 #2 · 양천구",
+     "사용자 지정 #3 · 양천구",
+     "사용자 지정 #4 · 양천구"
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.review_works_without_zone_file",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "yangcheon.key_issues_4_to_5_bubbles(N3-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "gwangjin.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 60,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "gwangjin.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -31.69558327254679
+   }
+  },
+  {
+   "id": "gwangjin.same_k_for_all_four_plans(K3-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "gwangjin.changing_k_updates_every_plan",
+   "ok": true,
+   "detail": {
+    "quick": [
+     3,
+     5,
+     10
+    ],
+    "rows": 12
+   }
+  },
+  {
+   "id": "gwangjin.default_is_consensus_at_5",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "count": 5
+   }
+  },
+  {
+   "id": "gwangjin.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 158
+   }
+  },
+  {
+   "id": "gwangjin.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "gwangjin.my_plan_vs_ai_top_n_same_count",
+   "ok": true,
+   "detail": {
+    "mine": 10,
+    "ai": 10
+   }
+  },
+  {
+   "id": "gwangjin.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 2
+   }
+  },
+  {
+   "id": "gwangjin.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0
+   }
+  },
+  {
+   "id": "gwangjin.ai_top_n_is_prefix_of_consensus_order(N1-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "gwangjin.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 28.8,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "gwangjin.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "gwangjin.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "중복 투자 경고: 기존 대여소 '샘플 대여소 010'에서 189m 거리입",
+    "b": "중복 투자 경고: 내 핀 #8과 53m 거리입니다(기준 200m). 두 "
+   }
+  },
+  {
+   "id": "gwangjin.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider"
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -1.62,
+     0,
+     -0.13,
+     -0.06,
+     -0.01,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "샘플 후보지 001 (광진구)",
+     "사용자 지정 #2 · 광진구",
+     "사용자 지정 #3 · 광진구",
+     "사용자 지정 #4 · 광진구"
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.review_works_without_zone_file",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "gwangjin.key_issues_4_to_5_bubbles(N3-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "songpa.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 60,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "songpa.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -24.636893322626424
+   }
+  },
+  {
+   "id": "songpa.same_k_for_all_four_plans(K3-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "songpa.changing_k_updates_every_plan",
+   "ok": true,
+   "detail": {
+    "quick": [
+     3,
+     5,
+     10
+    ],
+    "rows": 12
+   }
+  },
+  {
+   "id": "songpa.default_is_consensus_at_5",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "count": 5
+   }
+  },
+  {
+   "id": "songpa.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 119
+   }
+  },
+  {
+   "id": "songpa.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "songpa.my_plan_vs_ai_top_n_same_count",
+   "ok": true,
+   "detail": {
+    "mine": 10,
+    "ai": 10
+   }
+  },
+  {
+   "id": "songpa.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 3
+   }
+  },
+  {
+   "id": "songpa.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0
+   }
+  },
+  {
+   "id": "songpa.ai_top_n_is_prefix_of_consensus_order(N1-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "songpa.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 24.7,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "songpa.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "songpa.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "중복 투자 경고: 기존 대여소 '샘플 대여소 063'에서 119m 거리입",
+    "b": "중복 투자 경고: 기존 대여소 '샘플 대여소 063'에서 151m 거리입"
+   }
+  },
+  {
+   "id": "songpa.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider"
+    ]
+   }
+  },
+  {
+   "id": "songpa.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -3.7,
+     0,
+     0,
+     0,
+     0,
+     -7.44,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "songpa.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "샘플 후보지 001 (송파구)",
+     "사용자 지정 #2 · 송파구",
+     "사용자 지정 #3 · 송파구",
+     "사용자 지정 #4 · 송파구"
+    ]
+   }
+  },
+  {
+   "id": "songpa.review_works_without_zone_file",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "songpa.key_issues_4_to_5_bubbles(N3-10)",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  }
+ ]
+}

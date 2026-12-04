@@ -20,7 +20,8 @@
      "dongs.geojson",
      "routes.json",
      "basemap.json",
-     "indoor.json"
+     "indoor.json",
+     "exclusion_masks.geojson"
     ],
     "engine": "통과",
     "consensus_n5": [

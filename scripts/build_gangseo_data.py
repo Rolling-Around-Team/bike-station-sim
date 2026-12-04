@@ -533,7 +533,7 @@ def main() -> None:
         "schema": "bike-siting-sim/summary/v1", "district_id": DISTRICT_ID, "status": "ready",
         "generated_by": "scripts/build_gangseo_data.py (4·5편 파이썬 엔진 호출)",
         # 화면은 여기 적힌 선택 파일만 요청한다. indoor.json(3D 실내 기록)은 scripts/build_indoor_record.mjs 가 따로 만든다.
-        "optional_files": ["dongs.geojson", "routes.json", "basemap.json"] + (["indoor.json"] if (OUT / "indoor.json").exists() else []),
+        "optional_files": ["dongs.geojson", "routes.json", "basemap.json"] + [name for name in ("indoor.json", "exclusion_masks.geojson") if (OUT / name).exists()],
         "counts": {"residents": n, "model_residents": int(ctx["model"].sum()), "car_candidates": int(np.sum(ctx["direct_car"])),
                    "existing_stations": len(stations), "candidates": len(cands)},
         "asis": {k: f(v) for k, v in asis.items()},

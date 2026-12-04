@@ -35,7 +35,8 @@ TT = 2
 STANDARD_FILES = ["boundary.geojson", "residents.json", "existing_stations.json", "candidates.json", "precomputed_summary.json"]
 # 선택 파일. 넣었다면 precomputed_summary.json 의 optional_files 에 이름을 적어야 화면이 읽는다.
 # indoor.json 은 3D 장면이 있는 자치구의 실내 기록이다(scripts/build_indoor_record.mjs).
-OPTIONAL_FILES = ["dongs.geojson", "routes.json", "basemap.json", "indoor.json"]
+# exclusion_masks.geojson 은 설치제한구역 도형이다(수면·공항·공원·군사). 있으면 지도에 직접 찍은 지점이 그 안인지 화면이 알려 준다.
+OPTIONAL_FILES = ["dongs.geojson", "routes.json", "basemap.json", "indoor.json", "exclusion_masks.geojson"]
 SCHEMA = {
     "residents": "bike-siting-sim/residents/v1", "stations": "bike-siting-sim/stations/v1",
     "candidates": "bike-siting-sim/candidates/v1", "summary": "bike-siting-sim/summary/v1",

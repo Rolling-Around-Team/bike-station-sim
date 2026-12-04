@@ -1,12 +1,12 @@
 {
  "passed": true,
- "total": 59,
+ "total": 62,
  "failed": 0,
  "checks": [
   {
    "id": "example.build_succeeds",
    "ok": true,
-   "detail": "mple/gangseo\n  boundary.geojson                 30.2 KB\n  candidates.json                  96.1 KB\n  dongs.geojson                    57.2 KB\n  existing_stations.json           18.8 KB\n  precomputed_summary.json          9.3 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 workspaces/gangseo/build_report.json\n"
+   "detail": "     30.2 KB\n  candidates.json                  96.1 KB\n  dongs.geojson                    57.2 KB\n  exclusion_masks.geojson         221.3 KB\n  existing_stations.json           18.8 KB\n  precomputed_summary.json          9.4 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 workspaces/gangseo/build_report.json\n"
   },
   {
    "id": "example.population_and_model_constants",
@@ -89,6 +89,14 @@
    "id": "example.boundary_and_dongs_byte_identical",
    "ok": true,
    "detail": null
+  },
+  {
+   "id": "example.restricted_zones_copied_and_listed",
+   "ok": true,
+   "detail": [
+    "dongs.geojson",
+    "exclusion_masks.geojson"
+   ]
   },
   {
    "id": "example.strategies_same_sites_as_part5",
@@ -195,7 +203,7 @@
   {
    "id": "formats.poi_folder_of_csv_and_geojson_builds",
    "ok": true,
-   "detail": "seo\n  boundary.geojson                 30.2 KB\n  candidates.json                  96.1 KB\n  dongs.geojson                    57.2 KB\n  existing_stations.json           18.8 KB\n  precomputed_summary.json          9.3 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 <tmp>/poi_folder/build_report.json\n"
+   "detail": " KB\n  candidates.json                  96.1 KB\n  dongs.geojson                    57.2 KB\n  exclusion_masks.geojson         221.3 KB\n  existing_stations.json           18.8 KB\n  precomputed_summary.json          9.4 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 <tmp>/poi_folder/build_report.json\n"
   },
   {
    "id": "formats.poi_folder.population_and_model_constants",
@@ -280,6 +288,14 @@
    "detail": null
   },
   {
+   "id": "formats.poi_folder.restricted_zones_copied_and_listed",
+   "ok": true,
+   "detail": [
+    "dongs.geojson",
+    "exclusion_masks.geojson"
+   ]
+  },
+  {
    "id": "formats.poi_folder.strategies_same_sites_as_part5",
    "ok": true,
    "detail": []
@@ -298,7 +314,7 @@
   {
    "id": "formats.other_column_names_and_mode_words_build",
    "ok": true,
-   "detail": "           18.8 KB\n  precomputed_summary.json          9.3 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n알아 둘 것\n  - 시나리오 CSV에 없는 열을 기본값으로 채웠습니다: straight_distance_m=좌표로 계산 (100명)\n  - 시나리오 CSV에 서술형 페르소나 열이 있습니다(persona 등). 계산에는 쓰지 않으니, 저장소에 올릴 때는 빼는 것을 권합니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 <tmp>/other_columns/build_report.json\n"
+   "detail": "           18.8 KB\n  precomputed_summary.json          9.4 KB\n  residents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n\n④ 무결성 검사\n  자료 검사: 통과\n\n알아 둘 것\n  - 시나리오 CSV에 없는 열을 기본값으로 채웠습니다: straight_distance_m=좌표로 계산 (100명)\n  - 시나리오 CSV에 서술형 페르소나 열이 있습니다(persona 등). 계산에는 쓰지 않으니, 저장소에 올릴 때는 빼는 것을 권합니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 <tmp>/other_columns/build_report.json\n"
   },
   {
    "id": "formats.other_columns.population_and_model_constants",
@@ -381,6 +397,14 @@
    "id": "formats.other_columns.boundary_and_dongs_byte_identical",
    "ok": true,
    "detail": null
+  },
+  {
+   "id": "formats.other_columns.restricted_zones_copied_and_listed",
+   "ok": true,
+   "detail": [
+    "dongs.geojson",
+    "exclusion_masks.geojson"
+   ]
   },
   {
    "id": "formats.other_columns.strategies_same_sites_as_part5",
