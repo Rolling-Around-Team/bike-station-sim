@@ -20,19 +20,19 @@
       "world3d": false
     },
     {
-      "id": "district3",
-      "name": "구3",
-      "sgg_code": "11560",
-      "boundary_of": "영등포구",
+      "id": "gwangjin",
+      "name": "광진구",
+      "sgg_code": "11215",
+      "boundary_of": "광진구",
       "status": "sample",
       "world3d": false
     },
     {
-      "id": "district4",
-      "name": "구4",
-      "sgg_code": "11530",
-      "boundary_of": "구로구",
-      "status": "pending",
+      "id": "songpa",
+      "name": "송파구",
+      "sgg_code": "11710",
+      "boundary_of": "송파구",
+      "status": "sample",
       "world3d": false
     }
   ],

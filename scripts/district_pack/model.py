@@ -222,12 +222,10 @@ def build_context(res: list, priors: dict, ref: dict, policy: dict, profile: dic
     }
 
 
-def base_utilities(ctx: dict, access_weight: float) -> dict:
-    """보정 상수를 뺀 체계적 효용 V(N×7)와 대안 사용 가능 여부."""
-    ref, pol, res, n = ctx["ref"], ctx["policy"], ctx["res"], ctx["n"]
+def travel_times(res: list, ref: dict, pol: dict) -> dict:
+    """수단별 이동 시간(분). 직선거리 × 우회 계수 ÷ 속도 + 고정 시간. 모형 대상이 아닌 주민의 이동 표시에도 쓴다."""
     par = pol["parameters"]
-    kim = ref["kim2021_sp_logit"]
-    design, t8, t9, paper = kim["design_table2"], kim["access_model_table8"], kim["neighborhood_model_table9"], kim["sample_table4"]
+    design = ref["kim2021_sp_logit"]["design_table2"]
     d_km = [r["straight_distance_m"] / 1000.0 for r in res]
 
     def tmin(mode: str) -> list:
@@ -236,6 +234,17 @@ def base_utilities(ctx: dict, access_weight: float) -> dict:
 
     times = {m: tmin(m) for m in ("walk", "bike", "car", "bus", "rail")}
     times["taxi"] = [d * float(par["car"]["circuity"]) / float(par["car"]["speed_kmh"]) * 60.0 + float(design["Taxi"]["access_min"]) for d in d_km]
+    return times
+
+
+def base_utilities(ctx: dict, access_weight: float) -> dict:
+    """보정 상수를 뺀 체계적 효용 V(N×7)와 대안 사용 가능 여부."""
+    ref, pol, res, n = ctx["ref"], ctx["policy"], ctx["res"], ctx["n"]
+    par = pol["parameters"]
+    kim = ref["kim2021_sp_logit"]
+    design, t8, t9, paper = kim["design_table2"], kim["access_model_table8"], kim["neighborhood_model_table9"], kim["sample_table4"]
+    d_km = [r["straight_distance_m"] / 1000.0 for r in res]
+    times = travel_times(res, ref, pol)
     min_per_m = float(pol["walk_access_circuity"]) / (float(pol["walk_access_speed_kmh"]) * 1000.0 / 60.0)
     t_ae = [(r["nb_home_m"] + r["nb_place_m"]) * 1.0 * float(pol["walk_access_circuity"]) / (float(pol["walk_access_speed_kmh"]) * 1000.0 / 60.0) for r in res]
     t_tt_eff = [times["bike"][i] + access_weight * t_ae[i] for i in range(n)]

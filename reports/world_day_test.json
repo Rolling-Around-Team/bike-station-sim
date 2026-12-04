@@ -1,6 +1,6 @@
 {
  "passed": true,
- "total": 38,
+ "total": 46,
  "failed": 0,
  "summaries": {
   "gangseo": {
@@ -28,9 +28,13 @@
    "residents": 24,
    "riders": 4
   },
-  "district3": {
+  "gwangjin": {
    "residents": 24,
    "riders": 5
+  },
+  "songpa": {
+   "residents": 24,
+   "riders": 4
   }
  },
  "checks": [
@@ -227,58 +231,58 @@
    "detail": null
   },
   {
-   "id": "district3.riders.display_rule",
+   "id": "gwangjin.riders.display_rule",
    "ok": true,
    "detail": {
     "riders": [
      [
-      "S002",
-      5.06
+      "S010",
+      42.06
      ],
      [
       "S004",
-      4.64
-     ],
-     [
-      "S014",
-      2.33
-     ],
-     [
-      "S016",
-      1.09
+      29.02
      ],
      [
       "S008",
-      1.08
+      10.85
+     ],
+     [
+      "S005",
+      1.8
+     ],
+     [
+      "S019",
+      1.32
      ]
     ]
    }
   },
   {
-   "id": "district3.riders.only_residents_whose_probability_rises",
+   "id": "gwangjin.riders.only_residents_whose_probability_rises",
    "ok": true,
    "detail": null
   },
   {
-   "id": "district3.riders.walk_rent_ride_return_walk_with_same_clock",
+   "id": "gwangjin.riders.walk_rent_ride_return_walk_with_same_clock",
    "ok": true,
    "detail": []
   },
   {
-   "id": "district3.day.stay_timetable_is_the_same_before_and_after",
+   "id": "gwangjin.day.stay_timetable_is_the_same_before_and_after",
    "ok": true,
    "detail": {
-    "asis": "48:2d352778bced82fe",
-    "tobe": "48:2d352778bced82fe"
+    "asis": "48:2b4a9f68e51af1b5",
+    "tobe": "48:2b4a9f68e51af1b5"
    }
   },
   {
-   "id": "district3.riders.positions_pass_through_both_stations",
+   "id": "gwangjin.riders.positions_pass_through_both_stations",
    "ok": true,
    "detail": []
   },
   {
-   "id": "district3.stations.stock_changes_with_rent_and_return",
+   "id": "gwangjin.stations.stock_changes_with_rent_and_return",
    "ok": true,
    "detail": {
     "events": 20,
@@ -286,15 +290,83 @@
    }
   },
   {
-   "id": "district3.stations.all_existing_and_new_stand",
+   "id": "gwangjin.stations.all_existing_and_new_stand",
    "ok": true,
    "detail": {
-    "asis": 96,
-    "tobe": 101
+    "asis": 70,
+    "tobe": 75
    }
   },
   {
-   "id": "district3.indoor.absent_without_3d_scene",
+   "id": "gwangjin.indoor.absent_without_3d_scene",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "songpa.riders.display_rule",
+   "ok": true,
+   "detail": {
+    "riders": [
+     [
+      "S002",
+      17.47
+     ],
+     [
+      "S005",
+      3.16
+     ],
+     [
+      "S007",
+      2.7
+     ],
+     [
+      "S012",
+      1.62
+     ]
+    ]
+   }
+  },
+  {
+   "id": "songpa.riders.only_residents_whose_probability_rises",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "songpa.riders.walk_rent_ride_return_walk_with_same_clock",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "songpa.day.stay_timetable_is_the_same_before_and_after",
+   "ok": true,
+   "detail": {
+    "asis": "48:82420cd75d1113d1",
+    "tobe": "48:82420cd75d1113d1"
+   }
+  },
+  {
+   "id": "songpa.riders.positions_pass_through_both_stations",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "id": "songpa.stations.stock_changes_with_rent_and_return",
+   "ok": true,
+   "detail": {
+    "events": 16,
+    "riders": 4
+   }
+  },
+  {
+   "id": "songpa.stations.all_existing_and_new_stand",
+   "ok": true,
+   "detail": {
+    "asis": 135,
+    "tobe": 140
+   }
+  },
+  {
+   "id": "songpa.indoor.absent_without_3d_scene",
    "ok": true,
    "detail": null
   },

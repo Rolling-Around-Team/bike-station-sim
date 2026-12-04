@@ -3,9 +3,9 @@
 
     python scripts/new_district.py --id yangcheon --name 양천구            # 경계만(상태: pending, "데이터 연동 준비 중")
     python scripts/new_district.py --id yangcheon --name 양천구 --sample   # 견본 자료까지(상태: sample, "샘플 미리보기")
-    python scripts/new_district.py --id district3 --name 마포구            # 이미 있는 자리의 이름·경계를 바꾼다
+    python scripts/new_district.py --id mapo --name 마포구                 # 이미 있는 id면 그 자리의 이름·경계를 바꾼다
 
---gu 를 주면 탭 이름(--name)과 다른 구의 경계를 쓸 수 있다(예: --name 구3 --gu 영등포구).
+--gu 를 주면 탭 이름(--name)과 다른 구의 경계를 쓸 수 있다(예: --name 시험구 --gu 영등포구).
 견본 자료는 화면이 표준 파일만으로 도는지 보여 주려고 임의로 만든 것이다. 실제 자료가 아니다.
 실제 자료는 scripts/make_district_from_csv.py 로 만든다(TEAM_DISTRICT_GUIDE.md).
 """

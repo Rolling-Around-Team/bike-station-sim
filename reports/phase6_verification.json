@@ -1,7 +1,7 @@
 {
  "title": "Phase 6 검증",
  "passed": true,
- "checks_total": 47,
+ "checks_total": 49,
  "checks_failed": 0,
  "checks_skipped": 0,
  "checks": [
@@ -20,7 +20,11 @@
      "U": 7.105427357601002e-14,
      "P": 3.3306690738754696e-16
     },
-    "info.original.max_abs_diff": {
+    "info.formats.poi_folder.max_abs_diff": {
+     "U": 7.105427357601002e-14,
+     "P": 3.3306690738754696e-16
+    },
+    "info.formats.other_columns.max_abs_diff": {
      "U": 7.105427357601002e-14,
      "P": 3.3306690738754696e-16
     }
@@ -181,7 +185,7 @@
    "id": "validator.unregistered_branch_district_fails_with_hint",
    "ok": true,
    "skipped": false,
-   "detail": "json\"]}\n\n자치구 자료 검사: 실패 (자치구 4곳, 오류 1건, 경고 0건) → reports/district_validation.json\n::error title=설정(app-config.json)::브랜치 이름은 feat/zz_not_registered 인데 app/data/app-config.json 에 'zz_not_registered' 자치구가 없다. python scripts/build_district_pack.py --district zz_not_registered 를 실행했는지, 만든 파일을 커밋했는지 확인한다\n"
+   "detail": " 002\"]}\n\n자치구 자료 검사: 실패 (자치구 4곳, 오류 1건, 경고 0건) → reports/district_validation.json\n::error title=설정(app-config.json)::브랜치 이름은 feat/zz_not_registered 인데 app/data/app-config.json 에 'zz_not_registered' 자치구가 없다. python scripts/build_district_pack.py --district zz_not_registered 를 실행했는지, 만든 파일을 커밋했는지 확인한다\n"
   },
   {
    "id": "validator.other_branch_names_check_everything",
@@ -231,13 +235,19 @@
    "id": "e2e.one_command_builds_standard_files",
    "ok": true,
    "skipped": false,
-   "detail": "esidents.json                   95.1 KB\n  경계: 작업 폴더의 boundary.geojson\n  app/data/app-config.json: '시험구' 탭, 상태 ready\n\n④ 무결성 검사\n  자료 검사: 통과 · 엔진: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 workspaces/zz_e2e/build_report.json\n화면으로 확인:\n  python3 scripts/serve.py\n  http://127.0.0.1:8000/?district=zz_e2e\n"
+   "detail": "험구' 탭, 상태 ready\n\n④ 무결성 검사\n  자료 검사: 통과 · 엔진: 통과\n\n알아 둘 것\n  - 만 13세 미만 주민 1명(GS001)은 따릉이를 혼자 빌릴 수 없는 나이여서 계산에서 빼고 지도에만 보입니다. 인구 가중치는 나머지 99명으로 나눴습니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,041,608건 · 공식 경계 순감축 115.5 tCO2\n\n완료 · 보고서 workspaces/zz_e2e/build_report.json\n화면으로 확인:\n  python3 scripts/serve.py\n  http://127.0.0.1:8000/?district=zz_e2e\n"
   },
   {
    "id": "e2e.all_four_stages_reported",
    "ok": true,
    "skipped": false,
    "detail": null
+  },
+  {
+   "id": "e2e.under13_resident_accepted_and_reported",
+   "ok": true,
+   "skipped": false,
+   "detail": "험구' 탭, 상태 ready\n\n④ 무결성 검사\n  자료 검사: 통과 · 엔진: 통과\n\n알아 둘 것\n  - 만 13세 미만 주민 1명(GS001)은 따릉이를 혼자 빌릴 수 없는 나이여서 계산에서 빼고 지도에만 보입니다. 인구 가중치는 나머지 99명으로 나눴습니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,041,608건 · 공식 경계 순감축 115.5 tCO2\n\n완료 · 보고서 workspaces/zz_e2e/build_report.json\n화면으로 확인:\n  python3 scripts/serve.py\n  http://127.0.0.1:8000/?district=zz_e2e\n"
   },
   {
    "id": "e2e.tab_registered_as_ready_2d_district",
@@ -260,7 +270,7 @@
    "id": "e2e.engine_ran_in_validation",
    "ok": true,
    "skipped": false,
-   "detail": "험구' 탭, 상태 ready\n\n④ 무결성 검사\n  자료 검사: 통과 · 엔진: 통과\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,025,559건 · 공식 경계 순감축 113.7 tCO2\n\n완료 · 보고서 workspaces/zz_e2e/build_report.json\n화면으로 확인:\n  python3 scripts/serve.py\n  http://127.0.0.1:8000/?district=zz_e2e\n"
+   "detail": "여서 계산에서 빼고 지도에만 보입니다. 인구 가중치는 나머지 99명으로 나눴습니다.\n\n미리 본 결과: 합의안 5곳 = 방신전통시장(방화1동), CU 강서파크점(등촌2동), 김포공항역(방화2동), GS25(화곡3동), 선교교회(화곡8동)\n  연간 추가 이용 1,041,608건 · 공식 경계 순감축 115.5 tCO2\n\n완료 · 보고서 workspaces/zz_e2e/build_report.json\n화면으로 확인:\n  python3 scripts/serve.py\n  http://127.0.0.1:8000/?district=zz_e2e\n"
   },
   {
    "id": "e2e.passes_strict_validation",
@@ -306,7 +316,7 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "stat": "+1,025,559",
+    "stat": "+1,041,608",
     "consensus": 5,
     "precomputed": true
    }
@@ -316,6 +326,16 @@
    "ok": true,
    "skipped": false,
    "detail": null
+  },
+  {
+   "id": "browser.p6.zz_e2e.under13_resident_on_map_with_plain_explanation",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "child": "GS001",
+    "onMap": true,
+    "card": "\n          선택한 주민 GS001\n          \n            특성10대 남성 · 기타\n            평소 수단걸어"
+   }
   },
   {
    "id": "browser.p6.no_errors_no_failed_requests",

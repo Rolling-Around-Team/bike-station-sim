@@ -25,7 +25,8 @@ module.exports = async function phase6({ browser, openPage, pageFacts, requestFa
     await shot(page, `p6_pack_district_${d.id}`);
     check(`p6.${d.id}.tab_from_config_and_real_data_state`, f.id === d.id && f.tab === d.name && f.badge === '' && f.banner && f.ready && !f.sample && !f.fatal, { tab: f.tab, badge: f.badge, fatal: f.fatal });
     check(`p6.${d.id}.residents_stations_candidates_loaded`, f.residents > 0 && f.badges === f.residents && f.stations > 0 && f.candidates >= 10 && f.view3dDisabled, { residents: f.residents, badges: f.badges, stations: f.stations, candidates: f.candidates });
-    check(`p6.${d.id}.compare_and_negotiation_work`, /\d/.test(f.stat) && f.consensus >= 3 && Number.isFinite(f.er) && f.precomputed === true, { stat: f.stat, consensus: f.consensus, precomputed: f.precomputed });
+    // 전략을 미리 계산해 두었는지는 필수가 아니다(Node 없이 변환하면 화면이 직접 계산한다)
+    check(`p6.${d.id}.compare_and_negotiation_work`, /\d/.test(f.stat) && f.consensus >= 3 && Number.isFinite(f.er), { stat: f.stat, consensus: f.consensus, precomputed: f.precomputed });
     // 재생하면 캐릭터가 움직인다
     const moved = await page.evaluate(async () => {
       const a = window.__app; a.playback.setTime(485);
@@ -34,6 +35,19 @@ module.exports = async function phase6({ browser, openPage, pageFacts, requestFa
       return before !== snap();
     });
     check(`p6.${d.id}.characters_move`, moved, null);
+    // 만 13세 미만 주민이 있으면: 지도에는 보이고, 카드와 모형 탭이 계산에서 뺀 이유를 말해 준다
+    const child = await page.evaluate(() => window.__app.district.residents.find(r => r.under_min_age)?.id ?? null);
+    if (child) {
+      await page.click('#tab-overview'); await page.waitForTimeout(200);
+      await page.selectOption('#resident-select', child); await page.waitForTimeout(300);
+      const card = await page.evaluate(() => document.getElementById('resident-card')?.textContent ?? '');
+      const onMap = await page.evaluate(id => Boolean(document.querySelector(`#map2d .leaflet-marker-icon[data-resident="${id}"]`)), child);
+      await page.click('#tab-model'); await page.waitForTimeout(300);
+      const modelText = await page.evaluate(() => document.getElementById('panel-body').textContent);
+      await shot(page, `p6_under13_resident_${d.id}`);
+      check(`p6.${d.id}.under13_resident_on_map_with_plain_explanation`, onMap && card.includes('만 13세 미만') && modelText.includes('만 13세 미만이어서') && !modelText.includes('NaN'), { child, onMap, card: card.slice(0, 80) });
+      await page.click('#tab-overview'); await page.waitForTimeout(150);
+    }
   }
   const r = requestFacts(log);
   check('p6.no_errors_no_failed_requests', log.errors.length === 0 && r.failed.length === 0, { errors: log.errors.slice(0, 4), failed: r.failed.slice(0, 4) });

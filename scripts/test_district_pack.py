@@ -139,7 +139,7 @@ def main() -> int:
         if made:
             residents = load(out, "residents.json")
             check("minimal.boundary_from_seoul_25_and_uuid_generated", "서울 자치구 경계 원본" in proc.stdout and residents["residents"][0]["uuid"] == "zz_minimal-GS001" and residents["population"]["weight_per_resident"] == 5000.0)
-            check("minimal.warns_about_defaults", all(word in proc.stdout for word in ("제한구역 도형", "주민 파일이 없어")), proc.stdout[-600:])
+            check("minimal.warns_about_defaults", all(word in proc.stdout for word in ("제한구역 도형", "residents.csv)이 없어")), proc.stdout[-600:])
             labels = [c["name"] for c in load(out, "candidates.json")["candidates"]]
             check("minimal.no_dong_file_means_no_dong_in_labels", "해당없음" not in proc.stdout.split("미리 본 결과")[-1] and len(labels) > 100, proc.stdout.split("미리 본 결과")[-1][:200])
             check("minimal.passes_validation", "자료 검사: 통과" in proc.stdout)
@@ -180,10 +180,129 @@ def main() -> int:
         def no_stations(rows, cols):
             return [r for r in rows if r["category"] != "기존 따릉이 대여소"], cols
 
+        def distance_in_km(rows, cols):
+            for r in rows:
+                r["straight_distance_m"] = f"{float(r['straight_distance_m']) / 1000:.5f}"
+            return rows, cols
+
+        def drop_distance(rows, cols):
+            cols = [c for c in cols if c != "straight_distance_m"]
+            return [{c: r[c] for c in cols} for r in rows], cols
+
         broken("lat_lon_swapped", lambda d: edit_csv(d / "poi.csv", swap), "위도·경도")
         broken("unknown_travel_mode", lambda d: edit_csv(d / "weekday_scenarios.csv", bad_mode), "baseline_travel_mode")
         broken("missing_return_time_column", lambda d: edit_csv(d / "weekday_scenarios.csv", drop_column), "return_departure_time")
         broken("no_existing_stations", lambda d: edit_csv(d / "poi.csv", no_stations), "기존 따릉이 대여소가 없습니다")
+        broken("distance_column_disagrees_with_coordinates", lambda d: edit_csv(d / "weekday_scenarios.csv", distance_in_km), "straight_distance_m 열을 지웁니다")
+        check("rejects.distance_mismatch_before_writing_anything", not (tmp / "broken_distance_column_disagrees_with_coordinates_out").exists())
+
+        # 직선거리 열이 없으면 좌표로 계산한다(값이 같으므로 결과도 예시 입력과 같다)
+        no_distance = tmp / "no_distance" / "inputs"
+        no_distance.mkdir(parents=True)
+        for name in ("weekday_scenarios.csv", "poi.csv"):
+            shutil.copyfile(EXAMPLE / name, no_distance / name)
+        edit_csv(no_distance / "weekday_scenarios.csv", drop_distance)
+        out = tmp / "no_distance_out" / "zz_nodist"
+        p = run(["--district", "zz_nodist", "--name", "강서구", "--population-13plus", "500000", "--inputs", str(no_distance), "--out", str(out)])
+        built = p.returncode == 0 and (out / "residents.json").exists()
+        check("no_distance_column.builds_and_passes_validation", built and "자료 검사: 통과" in p.stdout, (p.stdout + p.stderr)[-400:])
+        if built:
+            with open(EXAMPLE / "weekday_scenarios.csv", encoding="utf-8-sig", newline="") as f:
+                given = {r["resident_id"]: float(r["straight_distance_m"]) for r in csv.DictReader(f)}
+            made = {r["id"]: r["straight_m"] for r in load(out, "residents.json")["residents"]}
+            worst = max(abs(made[k] - given[k]) for k in given)
+            check("no_distance_column.computed_distance_matches_the_given_one", set(made) == set(given) and worst < 0.01, worst)
+        # (마) 다른 팀원의 파일 형식: 같은 자료를 형식만 바꿔 넣어도 결과가 강서구 자료와 같아야 한다
+        with open(EXAMPLE / "poi.csv", encoding="utf-8-sig", newline="") as f:
+            poi_rows = list(csv.DictReader(f))
+
+        def write_csv(path: Path, cols: list, rows: list) -> None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with open(path, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(cols)
+                w.writerows(rows)
+
+        def write_geojson(path: Path, rows: list, props) -> None:
+            feats = [{"type": "Feature", "properties": props(r), "geometry": {"type": "Point", "coordinates": [float(r["lon"]), float(r["lat"])]}} for r in rows]
+            path.write_text(json.dumps({"type": "FeatureCollection", "features": feats}, ensure_ascii=False), encoding="utf-8")
+
+        def of(category: str) -> list:
+            return [r for r in poi_rows if r["category"] == category]
+
+        folder = tmp / "poi_folder" / "inputs"
+        shutil.copytree(EXAMPLE, folder)
+        (folder / "poi.csv").unlink()
+        poi_dir = folder / "poi"
+        # 종류별 CSV, 영문 종류 값, facility_id·latitude·longitude 열(양천구 방식)
+        write_csv(poi_dir / "bus.csv", ["facility_id", "name", "category", "subcategory", "latitude", "longitude"], [[r["id"], r["name"], "bus", "bus_stop", r["lat"], r["lon"]] for r in of("버스정류장")])
+        write_csv(poi_dir / "shopping.csv", ["facility_id", "name", "category", "subcategory", "latitude", "longitude"], [[r["id"], r["name"], "shopping", "other_retail", r["lat"], r["lon"]] for r in of("쇼핑시설")])
+        write_csv(poi_dir / "school.csv", ["facility_id", "name", "category", "subcategory", "latitude", "longitude"], [[r["id"], r["name"], "school_work", "middle_school", r["lat"], r["lon"]] for r in of("학교")])
+        write_csv(poi_dir / "office.csv", ["facility_id", "name", "category", "subcategory", "latitude", "longitude"], [[r["id"], r["name"], "school_work", "office", r["lat"], r["lon"]] for r in of("오피스_업무시설")])
+        write_csv(poi_dir / "park.csv", ["id", "name", "category", "lat", "lon"], [[r["id"], r["name"], "leisure", r["lat"], r["lon"]] for r in of("공원_여가시설")])
+        # 종류 열이 없는 GeoJSON: 파일 이름으로 종류를 읽는다(광진구·송파구 방식)
+        write_geojson(poi_dir / "subway.geojson", of("지하철역"), lambda r: {"id": r["id"], "name": r["name"]})
+        write_geojson(poi_dir / "bike_stations.geojson", of("기존 따릉이 대여소"), lambda r: {"대여소번호": r["id"], "대여소명": r["name"], "자치구": "강서구"})
+        write_geojson(poi_dir / "roads.geojson", [], lambda r: {})                                      # POI가 아닌 파일이 섞여 있어도 건너뛴다
+        (poi_dir / "workers_by_dong.csv").write_text("동,종사자수\n가양1동,100\n", encoding="utf-8-sig")
+        out = tmp / "poi_folder_out" / "gangseo"
+        p = run(["--district", "gangseo", "--inputs", str(folder), "--out", str(out)])
+        if check("formats.poi_folder_of_csv_and_geojson_builds", p.returncode == 0 and "poi/ 폴더의 파일" in p.stdout and "workers_by_dong.csv: 좌표 열이 없어 건너뜀" in p.stdout, (p.stdout + p.stderr)[-500:]):
+            compare("formats.poi_folder", out)
+
+        folder = tmp / "other_columns" / "inputs"
+        shutil.copytree(EXAMPLE, folder)
+        short = {"걸어서": "도보", "자전거": "자전거", "승용차,승합차(벤)": "자차", "시내,좌석,마을버스": "버스류", "전철,지하철": "철도류", "복합수단": "복합수단", "통근,통학차량": "통근버스", "트럭": "트럭", "기타": "기타류"}
+        rename = {"baseline_travel_mode": "transport", "home_x_lon": "lon", "home_y_lat": "lat", "place_x_lon": "dest_lon", "place_y_lat": "dest_lat", "place_name": "목적지", "sex": "성별", "age": "나이"}
+
+        def other_team_columns(rows, cols):
+            cols = [rename.get(c, c) for c in cols if c != "straight_distance_m"] + ["직선거리_km", "persona"]
+            made = []
+            for r in rows:
+                row = {rename.get(k, k): v for k, v in r.items() if k != "straight_distance_m"}
+                row["transport"] = short[r["baseline_travel_mode"]]
+                row["baseline_access_mode"] = short.get(r["baseline_access_mode"], r["baseline_access_mode"])
+                row["직선거리_km"] = f"{float(r['straight_distance_m']) / 1000:.2f}"
+                row["persona"] = "(서술형 글)"
+                made.append(row)
+            return made, cols
+
+        edit_csv(folder / "weekday_scenarios.csv", other_team_columns)
+        out = tmp / "other_columns_out" / "gangseo"
+        p = run(["--district", "gangseo", "--inputs", str(folder), "--out", str(out)])
+        if check("formats.other_column_names_and_mode_words_build", p.returncode == 0 and "서술형 페르소나 열" in p.stdout, (p.stdout + p.stderr)[-500:]):
+            compare("formats.other_columns", out)
+
+        # (바) 만 13세 미만 주민: 받아들이되 계산에서는 빼고, uuid만 있는 파일에는 짧은 번호를 붙인다
+        folder = tmp / "under13" / "inputs"
+        folder.mkdir(parents=True)
+        shutil.copyfile(EXAMPLE / "poi.csv", folder / "poi.csv")
+
+        def two_children_and_uuid_only(rows, cols):
+            cols = ["uuid"] + [c for c in cols if c != "resident_id"]
+            made = []
+            for n, r in enumerate(rows):
+                row = {k: v for k, v in r.items() if k != "resident_id"}
+                row["uuid"] = f"{n + 1:032x}"
+                if n < 2:
+                    row["age"] = "12"
+                made.append(row)
+            return made, cols
+
+        shutil.copyfile(EXAMPLE / "weekday_scenarios.csv", folder / "weekday_scenarios.csv")
+        edit_csv(folder / "weekday_scenarios.csv", two_children_and_uuid_only)
+        out = tmp / "under13_out" / "zz_under"
+        p = run(["--district", "zz_under", "--name", "강서구", "--population-13plus", "490000", "--inputs", str(folder), "--out", str(out)])
+        built = p.returncode == 0 and (out / "residents.json").exists()
+        check("under13.builds_and_passes_validation", built and "자료 검사: 통과" in p.stdout and "만 13세 미만 주민 2명" in p.stdout, (p.stdout + p.stderr)[-500:])
+        if built:
+            made = load(out, "residents.json")
+            kids = [r for r in made["residents"] if r.get("under_min_age")]
+            check("under13.shown_on_map_but_not_in_model", len(kids) == 2 and all(r["model"] is False and r["U"] is None and "check_p_asis" not in r and r["travel_min"]["walk"] > 0 for r in kids), [[r["id"], r["model"]] for r in kids])
+            check("under13.weight_uses_residents_aged_13_or_over", made["population"]["weight_per_resident"] == 490000 / 98 and made["population"]["sample_under_min_age"] == 2, made["population"])
+            check("uuid_only.short_ids_in_file_order_and_uuid_kept", [r["id"] for r in made["residents"][:3]] == ["ZZ001", "ZZ002", "ZZ003"] and made["residents"][0]["uuid"] == f"{1:032x}",
+                  [[r["id"], r["uuid"]] for r in made["residents"][:2]])
+
         p = run(["--district", "zz_nopop", "--name", "양천구", "--inputs", str(minimal), "--out", str(tmp / "nopop" / "zz_nopop")])        # 기초 통계가 등록되지 않은 구
         check("rejects.missing_population", p.returncode == 2 and "만 13세 이상 인구" in p.stdout, p.stdout[-300:])
         p = run(["--district", "gangseo"])
@@ -197,6 +316,32 @@ def main() -> int:
     check("occupation.keyword_rules", got == cases, got)
     check("occupation.override_file_wins", inp.classify_occupation("카페 바리스타", {"카페 바리스타": {"dq3_13": "판매", "group4": "화이트칼라"}}, seed) == ({"dq3_13": "판매", "group4": "화이트칼라"}, "대응표"))
     check("occupation.seed_dictionary_used", inp.classify_occupation("간호조무사", {}, seed) == ({"dq3_13": "서비스", "group4": "블루칼라"}, "사전"))
+    # 표준직업분류식 직업명(팀원들이 쓰는 페르소나 자료)
+    ksco = {"전화 상담원": "사무", "행사 및 홍보 도우미": "판매", "신용카드 모집인": "판매", "소규모 상점 경영자": "판매", "조명기사": "전문가", "입학 사정관": "전문가",
+            "경·소형 화물차 운전원": "장치·기계", "전직 밀링기 조작원, 현재 구직중": "무직", "양식 조리사": "서비스", "법무 사무원": "사무", "시설 경비원": "단순노무"}
+    got = {text: inp.classify_occupation(text, {}, seed)[0]["dq3_13"] for text in ksco}
+    check("occupation.standard_classification_job_titles", got == ksco, {k: v for k, v in got.items() if v != ksco[k]})
+
+    # POI 읽기: 종류 표기, 숫자뿐인 id, 좌표계
+    check("poi.category_words", [inp.canonical_category(*a) for a in (("subway",), ("Bus",), ("bike",), ("shopping",), ("leisure",), ("school_work", "high_school"), ("school_work", "office"), ("따릉이",))]
+          == ["지하철역", "버스정류장", "기존 따릉이 대여소", "쇼핑시설", "공원_여가시설", "학교", "오피스_업무시설", "기존 따릉이 대여소"])
+    with tempfile.TemporaryDirectory() as tmp2:
+        d = Path(tmp2)
+        (d / "bike_stations.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {"대여소번호": "500", "대여소명": "역 앞"}, "geometry": {"type": "Point", "coordinates": [126.85, 37.55]}},
+            {"type": "Feature", "properties": {"대여소명": "번호 없는 곳"}, "geometry": {"type": "Polygon", "coordinates": [[[126.84, 37.54], [126.86, 37.54], [126.86, 37.56], [126.84, 37.56], [126.84, 37.54]]]}}]}, ensure_ascii=False), encoding="utf-8")
+        (d / "bus_stops.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {"id": "500", "name": None}, "geometry": {"type": "Point", "coordinates": [126.851, 37.551]}}]}), encoding="utf-8")
+        rows, unknown, _ = inp.load_poi(sorted(d.iterdir()))
+        check("poi.numeric_or_missing_ids_get_the_file_name", [r["id"] for r in rows] == ["bike_stations:500", "bike_stations:2", "bus_stops:500"] and not unknown, [r["id"] for r in rows])
+        check("poi.polygon_becomes_its_centre_and_missing_name_is_filled", abs(rows[1]["lon"] - 126.85) < 1e-9 and abs(rows[1]["lat"] - 37.55) < 1e-9 and rows[2]["name"] == "버스정류장(500)", rows[1:])
+        (d / "subway.geojson").write_text(json.dumps({"type": "FeatureCollection", "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::5179"}}, "features": [
+            {"type": "Feature", "properties": {"name": "역"}, "geometry": {"type": "Point", "coordinates": [964195.8, 1948498.7]}}]}), encoding="utf-8")
+        try:
+            inp.load_poi(sorted(d.iterdir()))
+            check("poi.rejects_projected_coordinates_with_a_fix", False, "오류가 나지 않음")
+        except inp.InputError as exc:
+            check("poi.rejects_projected_coordinates_with_a_fix", "to_crs(4326)" in str(exc), str(exc))
     for stray in (EXAMPLE.parent / "build_report.json", EXAMPLE.parent / "candidate_filter.csv"):
         stray.unlink(missing_ok=True)                 # 예시 폴더에 시험이 남긴 보고서는 지운다
 

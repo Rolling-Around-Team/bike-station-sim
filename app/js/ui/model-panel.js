@@ -46,7 +46,9 @@ export function modelPanel({ scenario, store }) {
             <dt>따릉이 선택 확률</dt><dd>${fmt(d.pAsis[TT] * 100, 2)}% → <b>${fmt(d.pPost[TT] * 100, 2)}%</b> (${d.dp > 0 ? '+' + fmt(d.dp * 100, 2) + '%p' : '변화 없음'})</dd>
             <dt>하루 기대 증분 통행</dt><dd>${fmt(d.deltaTripsPerDay, 3)}건 (왕복 2구간 × 확률 증가)</dd>
             <dt>공식 경계 감축 기여</dt><dd>${d.resident.direct_car ? `하루 ${fmt(d.erOfficialDirectG, 1)} g (승용차 전환 후보)` : `하루 ${fmt(d.erOfficialDirectG, 1)} g (승용차 전환 후보가 아니라 재배치 배출만 늘림)`}</dd>
-          </dl>` : '<p>기준수단이 트럭·기타여서 모형에서 수단을 고정한 주민입니다. 확률이 변하지 않습니다.</p>'}
+          </dl>` : d.resident.under_min_age
+            ? '<p>만 13세 미만이어서 따릉이를 혼자 빌릴 수 없는 주민입니다. 지도에는 평소 수단으로 움직이는 모습만 보이고, 선택 확률 계산에는 넣지 않습니다.</p>'
+            : '<p>기준수단이 트럭·기타여서 모형에서 수단을 고정한 주민입니다. 확률이 변하지 않습니다.</p>'}
         </div>` : ''}
 
         <div class="card">

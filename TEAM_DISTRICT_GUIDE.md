@@ -28,15 +28,27 @@ git config --global user.email "me@example.com"
 ## 1단계. 저장소 받기
 
 ```bash
-git clone <저장소 주소>
-cd <저장소 폴더 이름>
+git clone https://github.com/Rolling-Around-Team/bike-station-sim.git
 ```
 
-`<저장소 주소>`는 GitHub 저장소 화면의 초록색 Code 단추를 누르면 나옵니다.
+```bash
+cd bike-station-sim
+```
+
+받을 때 로그인 창이 뜨면 GitHub 계정으로 로그인합니다. 권한이 없다고 나오면 저장소 초대를 아직 수락하지 않은 것이니, 메일로 온 초대를 먼저 수락합니다.
 
 ## 2단계. 브랜치와 작업 폴더 만들기
 
-브랜치 이름은 꼭 `feat/<자치구 id>` 꼴로 짓습니다. 자동 검사가 이 이름에서 어느 구인지 읽습니다. id는 영문 소문자로 씁니다(예: `yangcheon`, `mapo`).
+브랜치 이름은 꼭 `feat/<자치구 id>` 꼴로 짓습니다. 자동 검사가 이 이름에서 어느 구인지 읽습니다. 우리 팀의 id는 이렇게 정해 두었습니다.
+
+| 자치구 | id | 브랜치 |
+|---|---|---|
+| 강서구 | `gangseo` | (실제 자료가 이미 들어 있음) |
+| 양천구 | `yangcheon` | `feat/yangcheon` |
+| 광진구 | `gwangjin` | `feat/gwangjin` |
+| 송파구 | `songpa` | `feat/songpa` |
+
+세 구의 탭에는 지금 "샘플 미리보기"(임의로 만든 견본 자료)가 들어 있습니다. 아래 순서로 실제 자료를 올리면 그 자리를 대신합니다.
 
 ```bash
 git checkout -b feat/yangcheon
@@ -52,7 +64,7 @@ python scripts/build_district_pack.py --district yangcheon --name 양천구 --in
 | 파일 | 꼭 필요한가 | 내용 |
 |---|---|---|
 | `weekday_scenarios.csv` | 예 | 주민 100명의 평일 왕복 통행. 한 줄에 한 명 |
-| `poi.csv` | 예 | 구 안의 POI. 기존 따릉이 대여소도 여기에 같이 넣습니다 |
+| `poi.csv` 또는 `poi/` 폴더 | 예 | 구 안의 POI. 기존 따릉이 대여소도 여기에 같이 넣습니다. 종류별 파일이 여러 개면 `poi/` 폴더에 모아 넣습니다(아래 "이미 만든 파일이 있다면") |
 | `district_profile.json` | 예(인구) | 만 13세 이상 인구와 서울서베이 자치구 값 |
 | `residents.csv` | 권장 | 주민 고유 번호와 학력 |
 
@@ -62,11 +74,11 @@ CSV는 UTF-8로 저장합니다. 엑셀에서는 "다른 이름으로 저장 →
 
 | 열 | 필수 | 값과 뜻 |
 |---|---|---|
-| `resident_id` | 예 | 주민 번호(예: YC001). 실명이나 별명을 쓰지 않습니다 |
+| `resident_id` | 예 | 주민 번호(예: YC001). 실명이나 별명을 쓰지 않습니다. 이 열 없이 `uuid`만 있으면 파일 순서대로 번호를 붙여 줍니다 |
 | `sex` | 예 | `남자` 또는 `여자` |
-| `age` | 예 | 만 나이. 13 이상 |
+| `age` | 예 | 만 나이. 12세 이하도 넣을 수 있습니다. 따릉이는 만 13세부터 혼자 빌릴 수 있어, 그 주민은 지도에만 보이고 계산에서는 뺍니다 |
 | `occupation` | 예 | 직업 이름(예: 경영 기획 사무원, 무직, 고등학교 재학생) |
-| `commute_status` | 예 | 통근·통학을 하면 `함`, 아니면 `안함` |
+| `commute_status` | 권장 | 통근·통학을 하면 `함`, 아니면 `안함`. 열이 없으면 모두 `함`으로 봅니다 |
 | `baseline_travel_mode` | 예 | 평소 수단. 아래 "평소 수단 값" 가운데 하나 |
 | `home_lon`, `home_lat` | 예 | 집 좌표(경도, 위도). 3편처럼 `home_x_lon`, `home_y_lat`라고 써도 됩니다 |
 | `place_lon`, `place_lat` | 예 | 목적지 좌표. `place_x_lon`, `place_y_lat`도 됩니다 |
@@ -77,9 +89,9 @@ CSV는 UTF-8로 저장합니다. 엑셀에서는 "다른 이름으로 저장 →
 | `scope` | 아니오 | 구 안에서 끝나는 이동이면 `internal`(기본), 역·정류장까지 가서 구 밖으로 나가면 `external` |
 | `baseline_access_mode` | 아니오 | `scope`가 `external`일 때 역·정류장까지 가는 수단. 없으면 버스로 봅니다 |
 | `carbon_reduction_excluded` | 아니오 | 승용차 이용자인데 전환 후보에서 빼려면 `True`. 기본은 `False` |
-| `straight_distance_m` | 아니오 | 집과 목적지의 직선거리(m). 없으면 좌표로 계산합니다 |
+| `straight_distance_m` | 아니오 | 집과 목적지의 직선거리(m). 없으면 좌표로 계산합니다. 넣는다면 좌표로 잰 값과 1% 안에서 맞아야 하니, 확실하지 않으면 이 열을 빼는 편이 쉽습니다 |
 
-평소 수단 값(쉼표까지 그대로): `걸어서`, `자전거`, `승용차,승합차(벤)`, `시내,좌석,마을버스`, `전철,지하철`, `복합수단`, `통근,통학차량`, `트럭`, `기타`. 값에 쉼표가 있으니 CSV에서는 큰따옴표로 감쌉니다(엑셀로 저장하면 알아서 감쌉니다). `도보`, `버스`, `지하철`, `승용차`처럼 짧게 써도 알아듣습니다. `트럭`과 `기타`는 수단을 고정한 주민으로 보아 계산에서 변하지 않습니다.
+평소 수단 값(쉼표까지 그대로): `걸어서`, `자전거`, `승용차,승합차(벤)`, `시내,좌석,마을버스`, `전철,지하철`, `복합수단`, `통근,통학차량`, `트럭`, `기타`. 값에 쉼표가 있으니 CSV에서는 큰따옴표로 감쌉니다(엑셀로 저장하면 알아서 감쌉니다). `도보`, `버스`, `지하철`, `승용차`, `자차`, `버스류`, `철도류`, `승용차·승합차`, `기타류`처럼 써도 알아듣습니다. `트럭`과 `기타`는 수단을 고정한 주민으로 보아 계산에서 변하지 않습니다.
 
 ### poi.csv (POI 한 곳이 한 줄)
 
@@ -94,6 +106,43 @@ POI 종류 값: `지하철역`, `버스정류장`, `쇼핑시설`, `오피스_�
 
 - 앞의 다섯 가지가 신규 대여소 후보가 됩니다. `공원_여가시설`은 목적지로만 쓰고 후보에서는 뺍니다.
 - `기존 따릉이 대여소`는 꼭 있어야 합니다. 대여소를 `stations.csv`(열: `id`, `name`, `lat`, `lon`)로 따로 줘도 됩니다.
+
+### 이미 만든 파일이 있다면 (열 이름이나 값이 달라도 읽습니다)
+
+각자 1~3편에서 만든 파일을 위 표에 맞춰 새로 만들 필요는 없습니다. 아래 범위 안이면 그대로 넣어도 됩니다.
+
+주민 파일(`weekday_scenarios.csv`)에서 같은 뜻으로 읽는 열 이름입니다.
+
+| 표준 이름 | 이렇게 써도 됩니다 |
+|---|---|
+| `resident_id` | `id`. 둘 다 없고 `uuid`만 있으면 번호를 붙여 줍니다 |
+| `sex`, `age` | `성별`, `나이` |
+| `baseline_travel_mode` | `transport`, `transport_group`, `교통수단` |
+| `home_lon`, `home_lat` | `lon`, `lat` |
+| `place_lon`, `place_lat` | `dest_lon`, `dest_lat` |
+| `place_name` | `목적지` |
+| `occupation`, `education_level` | `직업`, `학력` |
+
+- 파일 이름은 `weekday_scenarios.csv`로 바꿔 넣습니다. 집·목적지 좌표와 출발·귀가 시각(`departure_time`, `return_departure_time`)이 한 파일에 같이 있어야 합니다.
+- 직업은 페르소나 자료의 직업 이름(예: `경영 기획 사무원`, `전직 주방장, 현재 구직중`) 그대로 두면 됩니다. 낱말을 보고 서울서베이 구분으로 나눕니다.
+- `persona` 같은 서술형 열은 계산에 쓰지 않습니다. 저장소에 올릴 때는 빼는 것을 권합니다(있으면 알려만 줍니다).
+
+POI가 종류별 파일로 나뉘어 있으면 `workspaces/<id>/inputs/poi/` 폴더를 만들고 그 안에 모두 넣습니다. CSV와 GeoJSON을 섞어 넣어도 됩니다.
+
+```text
+workspaces/yangcheon/inputs/poi/
+  bike.csv        bus.csv        subway.csv
+  shopping.csv    school.csv     park.csv
+```
+
+| 항목 | 읽는 방법 |
+|---|---|
+| 열 이름 | `id` 대신 `facility_id`, `lat`·`lon` 대신 `latitude`·`longitude`(또는 `위도`·`경도`)도 됩니다 |
+| 종류 값 | 영문도 됩니다: `subway`, `bus`, `bike`, `shopping`, `office`, `school`, `park`, `leisure`. `school_work`는 세부 유형(`subcategory`)에 `school`이 있으면 학교, `office`가 있으면 오피스로 봅니다 |
+| 종류 열이 없는 파일 | 파일 이름으로 읽습니다: `bike_stations` → 기존 따릉이 대여소, `bus_stops` → 버스정류장, `subway` → 지하철역, `shopping` → 쇼핑시설, `offices` → 오피스, `schools` → 학교, `parks`·`leisure` → 공원·여가 |
+| GeoJSON | 점은 그대로, 선·면은 가운데 점 하나로 읽습니다. 좌표계는 위경도(EPSG:4326)여야 합니다. geopandas라면 `gdf.to_crs(4326)` 뒤에 저장합니다 |
+| id가 없거나 숫자뿐일 때 | 파일 이름을 앞에 붙여 겹치지 않게 합니다(예: `bike_stations:500`) |
+| POI가 아닌 파일 | 도로망(`roads.geojson`)처럼 종류를 알 수 없는 파일은 건너뛰고, 건너뛴 사실을 알려 줍니다 |
 
 ### district_profile.json (자치구 기초 통계)
 
@@ -173,9 +222,12 @@ python scripts/serve.py
 | 메시지 | 고치는 법 |
 |---|---|
 | 좌표가 한국 범위를 벗어납니다 | `lat`과 `lon` 열이 서로 바뀌었는지 봅니다 |
-| baseline_travel_mode '…'를 알 수 없습니다 | 위의 "평소 수단 값" 가운데 하나로 바꿉니다 |
+| 평소 수단 '…'를 알 수 없습니다 | 위의 "평소 수단 값" 가운데 하나로 바꿉니다 |
+| POI 파일을 찾지 못했습니다 | `poi.csv` 하나를 넣거나, 종류별 파일을 `poi/` 폴더에 모아 넣습니다 |
+| 좌표계가 위도·경도(EPSG:4326)가 아닙니다 | GeoJSON을 `gdf.to_crs(4326)`로 바꿔 다시 저장합니다 |
 | 기존 따릉이 대여소가 없습니다 | `poi.csv`의 `category`에 `기존 따릉이 대여소` 행을 넣거나 `stations.csv`를 줍니다 |
 | 만 13세 이상 인구가 없습니다 | `district_profile.json`의 `population_13_plus`에 숫자를 넣습니다 |
+| straight_distance_m 이 … 직선거리와 다른 주민이 …명입니다 | `weekday_scenarios.csv`에서 `straight_distance_m` 열을 지웁니다(좌표로 계산합니다). 값을 남기려면 단위가 km가 아니라 m인지 봅니다 |
 | 최종 후보가 몇 곳뿐입니다 | POI가 자기 구 좌표인지, `category` 값이 위 일곱 가지와 같은지 봅니다 |
 | 대여소 …곳이 경계 밖이다 | 다른 구의 좌표이거나 `district_name`이 다른 구입니다 |
 
@@ -192,16 +244,22 @@ git add workspaces/yangcheon app/data/districts/yangcheon app/data/app-config.js
 ```
 
 ```bash
-git commit -m "양천구 자료 추가"
+git commit -m "Feat: 양천구 자료 추가"
 ```
 
 ```bash
 git push -u origin feat/yangcheon
 ```
 
-그다음 GitHub 저장소 화면에 뜨는 `Compare & pull request` 단추를 눌러 PR을 엽니다. PR을 열면 자동 검사가 돌고, 몇 분 뒤 PR 화면 아래에 결과가 나옵니다.
+그다음 GitHub 저장소 화면에 뜨는 `Compare & pull request` 단추를 눌러 PR을 엽니다.
 
-- 초록색 체크: 통과입니다. 팀원에게 확인을 부탁하고 합칩니다. `main`에 합쳐지면 사이트에 자동으로 배포됩니다.
+- 제목은 `[양천구] Feat: 실제 자료 추가`처럼 씁니다.
+- 본문에는 양식이 자동으로 뜹니다. 빈칸을 채우고 확인한 항목에 체크합니다.
+- 커밋 메시지와 PR 제목을 쓰는 법은 [협업 규칙](CONTRIBUTING.md)에 표로 정리해 두었습니다.
+
+PR을 열면 자동 검사가 돌고, 몇 분 뒤 PR 화면 아래에 결과가 나옵니다.
+
+- 초록색 체크: 통과입니다. 단톡에 알려 확인을 받은 뒤 `Merge pull request`로 합칩니다. `main`에 합쳐지면 사이트에 자동으로 배포됩니다.
 - 빨간색 X: `Details`를 누르면 무엇이 잘못됐는지 한국어 요약이 나옵니다. 내 컴퓨터에서 고치고 4단계 명령을 다시 실행한 뒤, 위의 `git add` → `git commit` → `git push`를 한 번 더 하면 검사가 다시 돕니다(`git push`는 두 번째부터 `git push`만 쳐도 됩니다).
 
 지킬 것은 세 가지입니다.
@@ -254,7 +312,7 @@ PR마다 `.github/workflows/validate-pr.yml`이 아래를 실행합니다. 내 �
 4편에 해당하는 계산을 따로 해서 주민별 대안 7개의 선택 확률을 이미 갖고 있다면, 확률을 그대로 넣는 변환 도구를 쓸 수 있습니다. 견본은 `templates/district_csv/`에 있습니다.
 
 ```bash
-python scripts/make_district_from_csv.py --id district3 --name 마포구 --residents my/residents.csv --stations my/stations.csv --candidates my/candidates.csv --population-13plus 330000
+python scripts/make_district_from_csv.py --id mapo --name 마포구 --residents my/residents.csv --stations my/stations.csv --candidates my/candidates.csv --population-13plus 330000
 ```
 
 `residents.csv`의 열은 이렇습니다.

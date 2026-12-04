@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _district_lib import (ALTS, DISTRICTS, OPTIONAL_FILES, REPO, SCHEMA, STANDARD_FILES, TT, bbox_of, haversine_m, load_config, nearest, point_in_polygons,  # noqa: E402
+from _district_lib import (ALTS, DISTRICTS, OPTIONAL_FILES, REPO, SCHEMA, STANDARD_FILES, TT, bbox_of, district_of_branch, haversine_m, load_config, nearest, point_in_polygons,  # noqa: E402
                            polygons_of, read_json, softmax)
 
 STATUSES = {"ready", "sample", "pending"}
@@ -326,15 +326,13 @@ def main() -> int:
     config = load_config()
     problems = []
     seen = set()
-    # PR 브랜치 이름이 feat/<district_id> 이면 그 자치구만 본다(다른 이름이면 등록된 자치구 전부)
-    branch_district = None
-    m = re.fullmatch(r"feat/([a-z0-9_-]+)", branch or "")
-    if m:
-        branch_district = m.group(1)
+    # PR 브랜치 이름이 feat/<district_id>(feature/<district_id> 도 받는다)이면 그 자치구만 본다. 다른 이름이면 등록된 자치구 전부
+    branch_district = district_of_branch(branch)
+    if branch_district:
         if branch_district in {d.get("id") for d in config.get("districts", [])}:
             args = [branch_district]
         else:
-            problems.append(f"브랜치 이름은 feat/{branch_district} 인데 app/data/app-config.json 에 '{branch_district}' 자치구가 없다. "
+            problems.append(f"브랜치 이름은 {branch} 인데 app/data/app-config.json 에 '{branch_district}' 자치구가 없다. "
                             f"python scripts/build_district_pack.py --district {branch_district} 를 실행했는지, 만든 파일을 커밋했는지 확인한다")
     for d in config.get("districts", []):
         if not re.fullmatch(r"[a-z0-9_-]+", str(d.get("id", ""))):
