@@ -1,6 +1,7 @@
 {
   "title": "따릉이 입지 시뮬레이터",
   "subtitle": "멀티 AI 에이전트 기반 공공자전거 대여소 입지 최적화 · 탄소 감축",
+  "site_url": "https://rolling-around-team.github.io/bike-station-sim/",
   "default_district": "gangseo",
   "districts": [
     {

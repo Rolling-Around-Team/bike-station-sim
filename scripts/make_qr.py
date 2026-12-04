@@ -32,7 +32,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("url", help="배포 주소(예: https://my-team.github.io/bike-station-sim/)")
     ap.add_argument("--district", help="처음 열 자치구 id(예: gangseo)")
-    ap.add_argument("--tab", choices=["overview", "compare", "agents", "model", "sources"], help="처음 열 탭")
+    ap.add_argument("--tab", choices=["compare", "agents", "overview"], help="처음 열 탭")
     ap.add_argument("--all-districts", action="store_true", help="설정에 등록된 자치구마다 한 장씩 만든다")
     ap.add_argument("--name", help="파일 이름에 붙일 말(기본: 자치구 id 또는 site)")
     ap.add_argument("--out", default=str(REPO / "qr"))

@@ -1,24 +1,35 @@
-// 부팅과 화면 연결. 데스크톱(WebGL2 지원)에서는 3D 생활세계를 뒤에서 불러와 전환해 주고,
-// 폭 768px 이하이거나 WebGL2가 없으면 2D 지도와 지표만으로 동작한다(3D 모듈·자료를 요청하지 않는다).
+// 부팅과 화면 연결.
+// 첫 화면은 언제나 2D 지도(구 전체, 08:00)다. 3D 생활세계는 3D 장면 자료가 있는 자치구의 넓은 화면에서만
+// 지도 위 오른쪽의 보조 전환 단추로 연다(그 전에는 3D 모듈·자료를 요청하지 않는다).
 import { createStore } from './store.js';
 import { loadConfig, loadDistrict } from './data.js';
-import { buildDay, movingCount, formatClock, toMinutes, dayRange, MODE_LABEL } from './world/day-builder.js';
-import { createMap2D, MODE_COLOR, residentBadge } from './ui/map2d.js';
+import { buildDay, movingCount, formatClock, toMinutes, dayRange } from './world/day-builder.js';
+import { createMap2D, MAP_COLOR, residentBadge, stationBadge } from './ui/map2d.js';
 import { createPlayback, SPEEDS, DEFAULT_SPEED } from './ui/playback.js';
-import { createPanels, overviewPanel, sourcesPanel, esc } from './ui/panels.js';
+import { createPanels, overviewPanel, esc, fmt } from './ui/panels.js';
+import { createInfoModal, createQrModal } from './ui/info-modal.js';
 import { webgl2Available } from './world/world-host.js';
 import { installFeatures } from './features.js';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
+const OPTIONS = globalThis.__APP_OPTIONS ?? {};            // 끼워 넣는 쪽에서 주는 설정(예: 온라인 배경지도 끄기)
 const MOBILE = matchMedia('(max-width: 768px)');
+const START_TIME = 480;                                     // 08:00 · 아침 출근 시간대
+const SITE_URL = 'https://rolling-around-team.github.io/bike-station-sim/';
+const TABS = ['compare', 'agents', 'overview'];
 
-const store = createStore({ view: '2d', policy: 'asis', selectedResident: null });
+const store = createStore({
+  view: '2d', policy: 'asis', selectedResident: null,
+  basis: query.get('basis') === 'survey' ? 'survey' : 'direct',
+  boundary: query.get('boundary') === 'lca' ? 'lca' : 'official',
+  pinMode: false, showCandidates: false, selectedPin: null,
+});
 const app = {
   config: null, params: null, district: null,
-  days: { asis: null, tobe: null },      // 하루 기록(설치 전·후)
+  days: { asis: null, tobe: null },      // 하루 기록(설치 전 · 후)
   map: null, host: null, hostPromise: null, playback: null, panels: null,
-  can3d: false, autoSwitch3d: false, features: null,
+  can3d: false, features: null, tiles: OPTIONS.tiles !== false && query.get('tiles') !== '0',
 };
 
 function fatal(error) {
@@ -31,27 +42,44 @@ function fatal(error) {
 const currentDay = () => (store.get().policy === 'tobe' && app.days.tobe) ? app.days.tobe : app.days.asis;
 const ctx = () => ({ ...store.get(), district: app.district, params: app.params, config: app.config, days: app.days, app });
 
+// --- 지도 위 짧은 알림 ----------------------------------------------------------
+let toastTimer = 0;
+function toast(text, tone = '') {
+  const box = $('toast');
+  box.textContent = text;
+  box.dataset.tone = tone;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.hidden = true; }, 4200);
+}
+
 // --- 한 프레임 그리기 ---------------------------------------------------------
-let lastMapDraw = 0;
+let lastMapDraw = 0, wasPlaying = null;
 function renderFrame({ force = false } = {}) {
   const day = currentDay();
   if (!day) return;
-  const time = app.playback.time;
+  const time = app.playback.time, playing = app.playback.playing;
   $('clock').value = formatClock(time);
   if (document.activeElement !== $('time')) $('time').value = String(time);
   $('moving-count').textContent = `이동 중 ${movingCount(day, app.district.residents, time)}명`;
-  $('play').textContent = app.playback.playing ? '정지' : '재생';
-  const { view, selectedResident } = store.get();
+  if (playing !== wasPlaying) {
+    wasPlaying = playing;
+    $('play').dataset.playing = String(playing);
+    $('play-label').textContent = playing ? '정지' : '재생';
+    app.map?.setPlaying(playing);
+  }
+  const { view, selectedResident, policy } = store.get();
   if (view === '3d' && app.host) {
     try {
-      app.host.setFrame({ days: app.days, policy: store.get().policy, time, selected: selectedResident, playing: app.playback.playing });
+      app.host.setFrame({ days: app.days, policy, time, selected: selectedResident, playing });
+      app.features?.onFrame?.();
     } catch (error) {
       console.error(error);
       leave3d(`3D 화면을 그리다 문제가 생겨 2D 지도로 바꿨습니다(${error.message}).`);
     }
   } else if (app.map) {
     const now = performance.now();
-    if (force || !app.playback.playing || now - lastMapDraw > 50) { app.map.setTime(time); lastMapDraw = now; }
+    if (force || !playing || now - lastMapDraw > 50) { app.map.setTime(time); lastMapDraw = now; }
   }
 }
 
@@ -70,25 +98,26 @@ function applyView() {
   $('world-hud').hidden = !is3d;
   $('world-tools').hidden = !is3d;
   $('map-legend').hidden = is3d || !app.district?.ready;
-  $('tiles-toggle').hidden = is3d;
+  $('stage').dataset.view = is3d ? '3d' : '2d';
   $('view-3d').setAttribute('aria-pressed', String(view === '3d'));
   $('view-2d').setAttribute('aria-pressed', String(view !== '3d'));
-  if (is3d) { app.host.resize(); } else { app.map?.invalidate(); }
+  if (is3d) app.host.resize(); else app.map?.invalidate();
   renderFrame({ force: true });
 }
 
 function leave3d(message) {
   store.set({ view: '2d' });
-  if (message) $('stage-note').textContent = message;
+  if (message) toast(message, 'warn');
 }
 
 async function ensureHost() {
   if (app.host) return app.host;
   if (!app.hostPromise) {
     const { createWorldHost } = await import('./world/world-host.js');
+    const district = app.district;
     showStatus('<p>3D 생활세계를 준비하는 중</p><progress max="1" value="0"></progress>');
     app.hostPromise = createWorldHost({
-      canvas: $('world-canvas'), district: app.district,
+      canvas: $('world-canvas'), district,
       onStatus(text, fraction) { showStatus(`<p>${esc(text)}</p><progress max="1" value="${fraction ?? 0}"></progress>`); },
       onSelect: id => store.set({ selectedResident: id }),
       // 실내 장면(방 안의 주민)은 3D가 뜬 뒤에 따로 받아 붙인다
@@ -98,39 +127,50 @@ async function ensureHost() {
         else if (state === 'ready') {
           hint.textContent = '';
           renderFrame({ force: true });
-          if (app.host?.cameraMode === 'follow') { app.host.view('follow', store.get().selectedResident); renderFrame({ force: true }); }   // 따라가는 중이면 방 안이 보이는 시점으로 다시 잡는다
+          if (app.host?.cameraMode === 'follow') { app.host.view('follow', store.get().selectedResident); renderFrame({ force: true }); }
         } else if (state === 'skipped') { hint.textContent = ''; if (detail) console.info('[3D]', detail); }
       },
-    }).then(host => { app.host = host; showStatus(null); return host; })
-      .catch(error => { app.hostPromise = null; showStatus(null); throw error; });
+    }).then(host => {
+      if (app.district !== district) { host.dispose(); throw new Error('자치구가 바뀌었습니다'); }    // 준비되는 동안 다른 자치구로 옮겼다
+      app.host = host; showStatus(null); return host;
+    }).catch(error => { app.hostPromise = null; showStatus(null); throw error; });
   }
   return app.hostPromise;
 }
 
-async function open3d({ auto = false } = {}) {
+async function open3d() {
   if (!app.can3d) return;
-  if (!auto) app.autoSwitch3d = false;
+  const district = app.district;
   try {
+    store.set({ pinMode: false });
     $('world-canvas').hidden = false;                 // 3D 모듈이 캔버스 크기를 잴 수 있게 먼저 드러낸다(지도 아래에 있다)
     await ensureHost();
-    if (auto && !app.autoSwitch3d) { applyView(); return; }   // 준비되는 동안 사용자가 2D를 골랐다
     store.set({ view: '3d' });
     applyView();
-    // 처음에는 고른 주민을 가까이서 따라간다(사람 모습이 바로 보인다). 주민이 없으면 구 전체를 보여 준다.
+    // 고른 주민이 있으면 가까이서 따라가고, 없으면 구 전체를 보여 준다
     if (!(store.get().selectedResident && app.host.view('follow', store.get().selectedResident))) app.host.view('overview');
     renderFrame({ force: true });
   } catch (error) {
+    if (app.district !== district) return;
     console.error(error);
     $('world-canvas').hidden = true;
-    $('stage-note').textContent = `3D 생활세계를 열지 못해 2D 지도로 보여 줍니다(${error.message}).`;
+    toast(`3D 생활세계를 열지 못해 2D 지도로 보여 줍니다(${error.message}).`, 'warn');
     app.can3d = false;
-    $('view-3d').disabled = true;
+    $('view-switch').hidden = true;
     store.set({ view: '2d' });
     applyView();
   }
 }
 
-// --- 자치구 불러오기 -----------------------------------------------------------
+// 3D를 쓸 수 있는지: 이 자치구에 3D 장면 자료가 있고, 화면이 넓고, WebGL2가 될 때만 전환 단추를 보여 준다
+function update3dAvailability() {
+  const entry = app.district?.entry;
+  app.can3d = Boolean(entry?.world3d) && Boolean(app.district?.ready) && !MOBILE.matches && webgl2Available();
+  $('view-switch').hidden = !app.can3d;
+  if (!app.can3d && store.get().view === '3d') leave3d(MOBILE.matches ? '화면이 좁아져 2D 지도로 바꿨습니다.' : '');
+}
+
+// --- 자치구 탭 · 범례 -----------------------------------------------------------
 function renderDistrictTabs() {
   const nav = $('district-tabs');
   nav.replaceChildren(...app.config.districts.map(entry => {
@@ -142,20 +182,37 @@ function renderDistrictTabs() {
     b.addEventListener('click', () => { if (entry.id !== app.district?.id) switchDistrict(entry.id).catch(fatal); });
     return b;
   }));
+  nav.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function renderLegend() {
-  const dots = [['#5d6b66', '기존 대여소', '#ffffff'], ['#ffffff', '신규 후보지', '#3d6f8f'], ['#b0126f', '선택한 신규 대여소', '#ffffff']];
-  const people = [
-    ...['car', 'public_transport', 'walk', 'private_bicycle', 'shared_bicycle'].map(m => [residentBadge(m, { cls: 'is-moving' }), `${MODE_LABEL[m]}로 이동 중`]),
-    [residentBadge('stationary', { cls: 'is-staying' }), '집·목적지에 머무는 주민'],
-    [residentBadge('stationary', { cls: 'is-staying is-boost' }), '대여소가 가까워진 주민(초록 테두리)'],
+  const dot = (fill, stroke) => `<i class="lg-dot" style="background:${fill};border-color:${stroke}"></i>`;
+  const rows = [
+    [dot(MAP_COLOR.station, '#fff'), '기존 대여소'],
+    [`<b class="lg-mark">${stationBadge({ order: 1, pin: false })}</b>`, '신규 대여소(AI 입지안)'],
+    [`<b class="lg-mark lg-pin">${stationBadge({ order: 1, pin: true })}</b>`, '내가 찍은 핀'],
+    [dot('#fff', MAP_COLOR.candidate), '후보 거점(「후보 거점 보기」를 켰을 때)'],
+    [`<b class="lg-res">${residentBadge('shared_bicycle', { cls: 'is-moving' })}</b>`, '따릉이로 이동 중(초록 경로선)'],
+    [`<b class="lg-res">${residentBadge('car', { cls: 'is-moving' })}${residentBadge('public_transport', { cls: 'is-moving' })}${residentBadge('walk', { cls: 'is-moving' })}${residentBadge('private_bicycle', { cls: 'is-moving' })}</b>`, '승용차 · 대중교통 · 걷기 · 개인 자전거로 이동 중'],
+    [`<b class="lg-res">${residentBadge('stationary', { cls: 'is-staying' })}</b>`, '집 · 목적지에 머무는 주민'],
+    [`<b class="lg-res">${residentBadge('stationary', { cls: 'is-staying is-boost' })}</b>`, '대여소가 가까워진 주민(초록 테두리)'],
   ];
-  $('map-legend').open = !MOBILE.matches;
-  $('map-legend-rows').innerHTML = dots.map(([fill, label, stroke]) => `<div class="row"><i style="background:${fill};border-color:${stroke === '#ffffff' ? 'rgba(0,0,0,.25)' : stroke}"></i>${esc(label)}</div>`).join('')
-    + people.map(([badge, label]) => `<div class="row"><b class="legend-res">${badge}</b>${esc(label)}</div>`).join('');
+  $('map-legend-rows').innerHTML = rows.map(([mark, label]) => `<div class="row">${mark}<span>${esc(label)}</span></div>`).join('');
 }
 
+// 지도 위에 얹힌 상자들: 구 전체 보기에서 구가 이 상자에 가리지 않게 지도가 피한다
+function mapOverlays() {
+  const host = $('map2d').getBoundingClientRect(), out = [];
+  const add = (el, side) => {
+    const r = el?.getBoundingClientRect();
+    if (r && r.width && r.height) out.push({ side, box: { left: r.left - host.left, top: r.top - host.top, right: r.right - host.left, bottom: r.bottom - host.top } });
+  };
+  add($('stage-note'), 'top');
+  add($('map-legend').querySelector('summary'), 'bottom');
+  return out;
+}
+
+// --- 자치구 불러오기 -----------------------------------------------------------
 async function switchDistrict(id) {
   const entry = app.config.districts.find(d => d.id === id) ?? app.config.districts[0];
   const firstLoad = !app.district, previousTab = app.panels.active;
@@ -165,74 +222,74 @@ async function switchDistrict(id) {
   app.panels.clear();                 // 이전 자치구의 패널이 새 자치구 자료로 그려지지 않게 먼저 비운다
   if (app.host) { try { app.host.dispose(); } catch (error) { console.warn(error); } }
   app.host = null; app.hostPromise = null;
+  showStatus(null);
   app.map?.destroy(); app.map = null;
-  $('stage-note').textContent = '';
+  $('toast').hidden = true;
   const district = await loadDistrict(entry);
   app.district = district;
   // 주소에 자치구를 남겨 그대로 공유할 수 있게 한다(처음 열 때는 건드리지 않는다)
-  if (!firstLoad) { const url = new URL(location.href); url.searchParams.set('district', district.id); history.replaceState(null, '', url); }
-  // 자치구 상태 안내: 견본 자료(샘플 미리보기)이거나 경계만 있을 때(데이터 연동 준비 중)
+  if (!firstLoad) { try { const url = new URL(location.href); url.searchParams.set('district', district.id); history.replaceState(null, '', url); } catch { /* 주소를 바꿀 수 없는 환경에서는 그대로 둔다 */ } }
+  // 자치구 상태 안내: 견본 자료(샘플 미리보기)이거나 경계만 있을 때
   document.documentElement.dataset.sample = String(Boolean(district.sample));      // 견본 자료일 때 수치 카드에 '샘플' 표시를 단다
   const banner = $('district-banner');
   const borrowed = entry.boundary_of && entry.boundary_of !== entry.name ? ` 경계는 임시로 ${entry.boundary_of} 것을 넣어 두었습니다.` : '';
   banner.hidden = district.ready && !district.sample;
   banner.innerHTML = !district.ready
-    ? `<b>${esc(district.name)} · 데이터 연동 준비 중.</b> 지금은 경계 지도만 보여 줍니다. 표준 자료 파일을 넣으면 강서구와 같은 화면이 그대로 동작합니다.${esc(borrowed)}`
-    : district.sample ? `<b>${esc(district.name)} · 샘플 미리보기.</b> 임의로 만든 견본 자료로 화면만 미리 보여 줍니다. 수치는 실제와 무관합니다.${esc(borrowed)}` : '';
+    ? `<b>${esc(district.name)} · 자료 연결 준비 중.</b> 지금은 경계 지도만 보여 줍니다.${esc(borrowed)}`
+    : district.sample ? `<b>${esc(district.name)} · 샘플 미리보기.</b> 견본 자료로 화면을 미리 보여 줍니다. 수치는 실제와 다릅니다.${esc(borrowed)}` : '';
   app.days = { asis: district.residents.length ? buildDay(district, { label: 'asis' }) : null, tobe: null };
   renderDistrictTabs();
 
-  // 주민 선택 목록
-  const select = $('resident-select');
-  select.replaceChildren(...district.residents.map(r => {
-    const o = document.createElement('option');
-    o.value = r.id; o.textContent = `${r.id} · ${r.age_band} ${r.sex} · ${r.baseline_mode.split(',')[0]}`;
-    return o;
-  }));
-  select.disabled = !district.residents.length;
-  // 처음 보여 줄 주민: 시작 시각 무렵에 집을 나서는 승용차 이용 주민(재생하면 곧 움직인다)
-  const startAt = query.get('t') ? toMinutes(query.get('t')) : 490;
-  const first = query.get('resident') && district.residentById.get(query.get('resident'))
-    || [...district.residents].filter(r => r.direct_car && toMinutes(r.depart) >= startAt - 5).sort((a, b) => toMinutes(a.depart) - toMinutes(b.depart))[0]
-    || district.residents[0];
-  store.set({ view: '2d', policy: 'asis', selectedResident: first?.id ?? null });
+  // 처음 상태: 2D 지도, 고른 주민 없음. 자료가 있는 자치구는 AI 에이전트 합의안이 놓인 '설치 후'로 시작한다.
+  store.set({ view: '2d', policy: district.ready ? 'tobe' : 'asis', selectedResident: null, pinMode: false, showCandidates: false, selectedPin: null });
 
-  // 2D 지도
+  // 2D 지도. 기능 모듈이 붙은 뒤에 그쪽 처리기로 넘긴다.
+  const feat = name => (...args) => app.features?.mapHandlers[name]?.(...args);
   app.map = createMap2D($('map2d'), district, {
     onSelectResident: rid => store.set({ selectedResident: rid }),
-    onToggleCandidate: cid => app.features?.toggleCandidate?.(cid),
+    residentInfo: feat('residentInfo'), pinInfo: feat('pinInfo'), siteInfo: feat('siteInfo'),
+    onMapClick: feat('onMapClick'), onCandidateClick: feat('onCandidateClick'),
+    onPinSelect: feat('onPinSelect'), onPinMove: feat('onPinMove'), onPopupAction: feat('onPopupAction'),
+    onTilesUnavailable() { app.tiles = false; $('tiles-toggle').checked = false; },
+    overlays: mapOverlays,
   });
-  app.map.setTiles($('tiles-toggle').getAttribute('aria-pressed') === 'true');
-  if (app.days.asis) { app.map.setDay(app.days.asis); app.map.setSelectedResident(store.get().selectedResident); }
+  app.map.setTiles(app.tiles);
+  $('tiles-toggle').checked = app.tiles;
+  if (app.days.asis) app.map.setDay(app.days.asis);
 
-  // 재생 범위
+  // 재생 범위와 시작 시각
   const range = app.days.asis ? dayRange(app.days.asis) : { first: 360, last: 1320 };
   $('time').min = String(Math.max(0, Math.floor(range.first / 30) * 30 - 30));
   $('time').max = String(Math.min(1439, Math.ceil(range.last / 30) * 30 + 30));
-  app.playback.setTime(startAt);
+  app.playback.setTime(firstLoad && query.get('t') ? toMinutes(query.get('t')) : START_TIME);
   for (const el of [$('play'), $('time'), $('play-speed')]) el.disabled = !app.days.asis;
 
-  // 패널
-  app.panels.register(overviewPanel());
-  app.panels.register(sourcesPanel());
-  app.features = district.ready ? await installFeatures({ app, store, ctx, renderFrame, rebuildDays }) : null;
-  if (!app.features) $('policy-tobe').disabled = true;
-  $('policy-asis').disabled = !district.ready;
-  app.panels.update(ctx(), 'district');
-  app.panels.select([firstLoad ? query.get('tab') : previousTab, app.features ? 'compare' : 'overview', 'overview'].find(tab => tab && app.panels.has(tab)));
+  // 탭: 구 현황은 언제나, 입지 실험 · 비교와 AI 에이전트 협상은 자료가 있는 자치구에서
+  app.panels.register(overviewPanel({ scenario: () => app.scenario ?? null }));
+  app.features = district.ready
+    ? await installFeatures({ app, store, ctx, renderFrame, rebuildDays, currentDay, toast, openInfo: section => infoModal.open(section), query, firstLoad })
+    : null;
+  for (const b of [$('policy-asis'), $('policy-tobe'), $('pin-mode'), $('candidates-toggle')]) b.disabled = !app.features;
+  if (app.features) app.features.sync('district');
+  else {
+    $('policy-asis').setAttribute('aria-pressed', 'true'); $('policy-tobe').setAttribute('aria-pressed', 'false');
+    $('pin-mode').setAttribute('aria-pressed', 'false'); $('candidates-toggle').setAttribute('aria-pressed', 'false');
+    $('stage-note').innerHTML = `<b>${esc(district.name)} · 경계 지도만 준비되어 있습니다</b>`;
+    $('stage-note').dataset.state = 'asis';
+    app.panels.update(ctx(), 'district');
+  }
+  const wantedTab = firstLoad ? query.get('tab') : previousTab;
+  app.panels.select([TABS.includes(wantedTab) ? wantedTab : null, app.features ? 'compare' : 'overview', 'overview'].find(tab => tab && app.panels.has(tab)));
+  if (firstLoad && query.get('resident') && district.residentById.get(query.get('resident'))) store.set({ selectedResident: query.get('resident') });
 
-  // 3D 가능 여부: 이 자치구에 3D 장면이 있고, 화면이 넓고, WebGL2가 될 때만
-  const forced = query.get('view');
-  app.can3d = Boolean(entry.world3d) && district.ready && (forced === '3d' || !MOBILE.matches) && webgl2Available();
-  $('view-3d').disabled = !app.can3d;
-  $('view-3d').title = app.can3d ? '' : (entry.world3d ? '이 기기에서는 2D 지도로 보여 줍니다(작은 화면이거나 WebGL2 미지원)' : '이 자치구는 3D 장면 자료가 없습니다');
-  if (!app.can3d && district.ready && !MOBILE.matches && entry.world3d) $('stage-note').textContent = '이 브라우저에서는 WebGL2를 쓸 수 없어 2D 지도로 보여 줍니다.';
+  update3dAvailability();
   applyView();
-  app.autoSwitch3d = app.can3d && forced !== '2d';
-  if (app.autoSwitch3d) open3d({ auto: true });
+  // 배치가 끝난 뒤의 크기로 구 전체가 한눈에 들어오게 다시 맞춘다
+  requestAnimationFrame(() => { if (app.district === district) { app.map?.invalidate(); app.map?.fit(); } });
+  if (firstLoad && app.can3d && query.get('view') === '3d') open3d();
 }
 
-// 선택 집합이 바뀌면 설치 후 하루 기록을 다시 만든다(기능 모듈이 부른다)
+// 입지안이 바뀌면 하루 기록(설치 전 · 후)을 바꿔 끼운다(기능 모듈이 부른다)
 function rebuildDays({ asis, tobe }) {
   if (asis) app.days.asis = asis;
   app.days.tobe = tobe ?? null;
@@ -241,6 +298,7 @@ function rebuildDays({ asis, tobe }) {
 }
 
 // --- 시작 ----------------------------------------------------------------------
+let infoModal = null, qrModal = null;
 async function boot() {
   const { config, params } = await loadConfig();
   app.config = config; app.params = params;
@@ -249,56 +307,58 @@ async function boot() {
   document.title = `${config.title ?? '따릉이 입지 시뮬레이터'} · ${config.subtitle ?? ''}`.trim();
   app.panels = createPanels(document.querySelector('.panel-tabs'), $('panel-body'));
   app.playback = createPlayback({
-    start: 490, speed: DEFAULT_SPEED,
+    start: START_TIME, speed: DEFAULT_SPEED,
     range: () => (currentDay() ? dayRange(currentDay()) : { first: 360, last: 1320 }),
     onTick: () => renderFrame(),
   });
-  $('play-speed').replaceChildren(...SPEEDS.map(s => { const o = document.createElement('option'); o.value = s.value; o.textContent = s.label; return o; }));
+  $('play-speed').replaceChildren(...SPEEDS.map(s => { const o = document.createElement('option'); o.value = s.value; o.textContent = `${fmt(s.value)}배`; o.title = s.label; return o; }));
   $('play-speed').value = String(DEFAULT_SPEED);
   renderLegend();
 
+  infoModal = createInfoModal({
+    store,
+    getApp: () => ({ district: app.district, params: app.params, scenario: app.scenario ?? null }),
+    onLlmChange: () => app.features?.refreshPanels('llm'),
+  });
+  const siteUrl = config.site_url ?? SITE_URL;
+  qrModal = createQrModal({ url: siteUrl, image: new URL('../assets/qr-site.svg', import.meta.url).href });
+
   // 조작 연결
+  $('open-info').addEventListener('click', () => infoModal.open());
+  $('open-qr').addEventListener('click', () => qrModal.open());
   $('play').addEventListener('click', () => app.playback.toggle());
   $('play-speed').addEventListener('change', e => app.playback.setSpeed(e.target.value));
   $('time').addEventListener('input', e => app.playback.setTime(e.target.value));
-  $('view-2d').addEventListener('click', () => { app.autoSwitch3d = false; store.set({ view: '2d' }); });
+  $('view-2d').addEventListener('click', () => store.set({ view: '2d' }));
   $('view-3d').addEventListener('click', () => open3d());
-  $('policy-asis').addEventListener('click', () => store.set({ policy: 'asis' }));
-  $('policy-tobe').addEventListener('click', () => store.set({ policy: 'tobe' }));
-  $('resident-select').addEventListener('change', e => store.set({ selectedResident: e.target.value }));
-  $('tiles-toggle').addEventListener('click', e => {
-    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-    e.currentTarget.setAttribute('aria-pressed', String(on));
-    app.map?.setTiles(on);
-  });
+  $('tiles-toggle').addEventListener('change', e => { app.tiles = e.target.checked; app.map?.setTiles(app.tiles); });
   for (const b of document.querySelectorAll('[data-world-view]')) {
     b.addEventListener('click', () => { app.host?.view(b.dataset.worldView, b.dataset.worldView === 'follow' ? store.get().selectedResident : undefined); renderFrame({ force: true }); });
   }
   document.addEventListener('keydown', e => {
-    if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement?.tagName)) { e.preventDefault(); app.playback.toggle(); }
+    const tag = document.activeElement?.tagName;
+    if (document.querySelector('dialog[open]')) return;
+    if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SUMMARY', 'A'].includes(tag)) { e.preventDefault(); app.playback.toggle(); }
+    if (e.code === 'Escape' && store.get().pinMode) app.features?.actions.setPinMode(false);
   });
-  MOBILE.addEventListener('change', () => { if (MOBILE.matches && store.get().view === '3d') leave3d('화면이 좁아져 2D 지도로 바꿨습니다.'); app.map?.invalidate(); });
+  MOBILE.addEventListener('change', () => {
+    update3dAvailability();
+    app.map?.invalidate();
+    app.features?.refreshPanels('resize');
+  });
   window.addEventListener('resize', () => { if (store.get().view === '3d') app.host?.resize(); else app.map?.invalidate(); });
 
   store.subscribe((state, changed) => {
     if (changed.includes('view')) applyView();
-    if (changed.includes('policy')) {
-      $('policy-asis').setAttribute('aria-pressed', String(state.policy === 'asis'));
-      $('policy-tobe').setAttribute('aria-pressed', String(state.policy === 'tobe'));
-      app.map?.setDay(currentDay());
-      app.panels.update(ctx(), 'policy');
-      renderFrame({ force: true });
-    }
     if (changed.includes('selectedResident')) {
-      $('resident-select').value = state.selectedResident ?? '';
       app.map?.setSelectedResident(state.selectedResident);
-      app.panels.update(ctx(), 'resident');
       renderFrame({ force: true });
     }
   });
 
   await switchDistrict(query.get('district') ?? config.default_district ?? config.districts[0].id);
   window.__app = app;          // 검증 스크립트가 상태를 읽는 창구
+  window.__store = store;
   document.documentElement.dataset.ready = 'true';
 }
 

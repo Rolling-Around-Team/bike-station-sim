@@ -1,219 +1,219 @@
 {
- "district": "songpa",
+ "district": "gangseo",
  "passed": true,
- "total": 37,
+ "total": 39,
  "failed": 0,
  "per_n": [
   {
    "n": 3,
-   "ms": 42.3,
+   "ms": 50.3,
    "valid": true,
-   "min": 0.29093138846231925,
-   "soloMin": 0.08600351592160445,
-   "swaps": 72,
+   "min": 0.6376743626378382,
+   "soloMin": 0.6376743626378382,
+   "swaps": 555,
    "better": 0,
    "dominating": 0,
-   "messages": 23,
+   "messages": 19,
    "badText": 0,
    "missingLabel": 0,
    "satisfaction": {
-    "carbon": 0.2909,
-    "welfare": 0.3587,
-    "budget": 0.8497
+    "carbon": 1,
+    "welfare": 0.6377,
+    "budget": 0.7707
    },
    "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 002"
+    "방신전통시장(방화1동)",
+    "김포공항역(방화2동)",
+    "CU 강서파크점(등촌2동)"
    ]
   },
   {
    "n": 4,
-   "ms": 12.4,
+   "ms": 50.2,
    "valid": true,
-   "min": 0.2869270105557066,
-   "soloMin": 0.06831080515300925,
-   "swaps": 92,
+   "min": 0.6820331140125355,
+   "soloMin": 0.6059844519486189,
+   "swaps": 723,
    "better": 0,
    "dominating": 0,
    "messages": 23,
    "badText": 0,
    "missingLabel": 0,
    "satisfaction": {
-    "carbon": 0.3844,
-    "welfare": 0.2869,
-    "budget": 0.9603
+    "carbon": 0.6995,
+    "welfare": 0.682,
+    "budget": 0.7993
    },
    "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 013",
-    "샘플 후보지 002"
+    "방신전통시장(방화1동)",
+    "CU 강서파크점(등촌2동)",
+    "선교교회(화곡8동)",
+    "GS25(화곡3동)"
    ]
   },
   {
    "n": 5,
-   "ms": 16.5,
+   "ms": 78.4,
    "valid": true,
-   "min": 0.30031724106807867,
-   "soloMin": 0.06403945478513583,
-   "swaps": 106,
+   "min": 0.6855285074572206,
+   "soloMin": 0.5484361516543407,
+   "swaps": 879,
+   "better": 0,
+   "dominating": 0,
+   "messages": 23,
+   "badText": 0,
+   "missingLabel": 0,
+   "satisfaction": {
+    "carbon": 0.787,
+    "welfare": 0.6855,
+    "budget": 0.777
+   },
+   "consensus": [
+    "방신전통시장(방화1동)",
+    "CU 강서파크점(등촌2동)",
+    "김포공항역(방화2동)",
+    "GS25(화곡3동)",
+    "선교교회(화곡8동)"
+   ]
+  },
+  {
+   "n": 6,
+   "ms": 73,
+   "valid": true,
+   "min": 0.6924189421441371,
+   "soloMin": 0.5193051770978366,
+   "swaps": 1035,
    "better": 0,
    "dominating": 0,
    "messages": 27,
    "badText": 0,
    "missingLabel": 0,
    "satisfaction": {
-    "carbon": 0.3289,
-    "welfare": 0.3003,
-    "budget": 0.938
+    "carbon": 0.7094,
+    "welfare": 0.7086,
+    "budget": 0.6924
    },
    "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 013",
-    "샘플 후보지 007",
-    "샘플 후보지 002"
-   ]
-  },
-  {
-   "n": 6,
-   "ms": 17.5,
-   "valid": true,
-   "min": 0.28365326277305375,
-   "soloMin": 0.06025817584371584,
-   "swaps": 121,
-   "better": 0,
-   "dominating": 0,
-   "messages": 23,
-   "badText": 0,
-   "missingLabel": 0,
-   "satisfaction": {
-    "carbon": 0.3445,
-    "welfare": 0.2837,
-    "budget": 0.9583
-   },
-   "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 013",
-    "샘플 후보지 017",
-    "샘플 후보지 007",
-    "샘플 후보지 002"
+    "방신전통시장(방화1동)",
+    "CU 강서파크점(등촌2동)",
+    "김포공항역(방화2동)",
+    "GS25(화곡3동)",
+    "방원중학교(방화3동)",
+    "선교교회(화곡8동)"
    ]
   },
   {
    "n": 7,
-   "ms": 15.4,
+   "ms": 81.1,
    "valid": true,
-   "min": 0.27866889953563284,
-   "soloMin": 0.057747903099100946,
-   "swaps": 128,
+   "min": 0.6959412444415342,
+   "soloMin": 0.4924405387494266,
+   "swaps": 1173,
    "better": 0,
    "dominating": 0,
-   "messages": 23,
+   "messages": 35,
    "badText": 0,
    "missingLabel": 0,
    "satisfaction": {
-    "carbon": 0.3039,
-    "welfare": 0.2787,
-    "budget": 0.952
+    "carbon": 0.7244,
+    "welfare": 0.6959,
+    "budget": 0.8101
    },
    "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 013",
-    "샘플 후보지 017",
-    "샘플 후보지 052",
-    "샘플 후보지 002",
-    "샘플 후보지 007"
+    "방신전통시장(방화1동)",
+    "GS25(화곡3동)",
+    "곰달래아파트(화곡2동 1번)",
+    "까치산시장(화곡8동)",
+    "CU 강서파크점(등촌2동)",
+    "등현초등학교(등촌3동)",
+    "김포공항역(방화2동)"
    ]
   },
   {
    "n": 8,
-   "ms": 11.8,
+   "ms": 92.5,
    "valid": true,
-   "min": 0.27009497514988706,
-   "soloMin": 0.05587538813327139,
-   "swaps": 145,
+   "min": 0.7091227578661398,
+   "soloMin": 0.4706554945420328,
+   "swaps": 1266,
    "better": 0,
    "dominating": 0,
-   "messages": 20,
+   "messages": 27,
    "badText": 0,
    "missingLabel": 0,
    "satisfaction": {
-    "carbon": 0.2701,
-    "welfare": 0.2856,
-    "budget": 0.9422
+    "carbon": 0.7091,
+    "welfare": 0.7152,
+    "budget": 0.8712
    },
    "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 013",
-    "샘플 후보지 017",
-    "샘플 후보지 010",
-    "샘플 후보지 002",
-    "샘플 후보지 007",
-    "샘플 후보지 009"
+    "방신전통시장(방화1동)",
+    "CU 강서파크점(등촌2동)",
+    "김포공항역(방화2동)",
+    "GS25(화곡3동)",
+    "등현초등학교(등촌3동)",
+    "뉴강서성심병원(방화1동)",
+    "선교교회(화곡8동)",
+    "성석교회(화곡2동)"
    ]
   },
   {
    "n": 9,
-   "ms": 13.9,
+   "ms": 112.2,
    "valid": true,
-   "min": 0.26027316920130356,
-   "soloMin": 0.054367782797151404,
-   "swaps": 162,
+   "min": 0.6980434701104169,
+   "soloMin": 0.45149841451106315,
+   "swaps": 1347,
    "better": 0,
    "dominating": 0,
-   "messages": 20,
+   "messages": 31,
    "badText": 0,
    "missingLabel": 0,
    "satisfaction": {
-    "carbon": 0.2603,
-    "welfare": 0.2683,
-    "budget": 0.9614
+    "carbon": 0.6981,
+    "welfare": 0.698,
+    "budget": 0.8546
    },
    "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 013",
-    "샘플 후보지 017",
-    "샘플 후보지 010",
-    "샘플 후보지 002",
-    "샘플 후보지 001",
-    "샘플 후보지 025",
-    "샘플 후보지 021"
+    "방신전통시장(방화1동)",
+    "CU 강서파크점(등촌2동)",
+    "김포공항역(방화2동)",
+    "GS25(화곡3동)",
+    "등현초등학교(등촌3동)",
+    "뉴강서성심병원(방화1동)",
+    "선교교회(화곡8동)",
+    "성석교회(화곡2동)",
+    "한광고(화곡4동)"
    ]
   },
   {
    "n": 10,
-   "ms": 15.4,
+   "ms": 129.3,
    "valid": true,
-   "min": 0.25953586595151557,
-   "soloMin": 0.05300322175695637,
-   "swaps": 170,
+   "min": 0.6910602800378368,
+   "soloMin": 0.4322444208977939,
+   "swaps": 1579,
    "better": 0,
    "dominating": 0,
-   "messages": 20,
+   "messages": 34,
    "badText": 0,
    "missingLabel": 0,
    "satisfaction": {
-    "carbon": 0.2595,
-    "welfare": 0.2619,
-    "budget": 0.9611
+    "carbon": 0.6939,
+    "welfare": 0.6911,
+    "budget": 0.885
    },
    "consensus": [
-    "샘플 후보지 004",
-    "샘플 후보지 012",
-    "샘플 후보지 013",
-    "샘플 후보지 017",
-    "샘플 후보지 010",
-    "샘플 후보지 002",
-    "샘플 후보지 001",
-    "샘플 후보지 025",
-    "샘플 후보지 021",
-    "샘플 후보지 016"
+    "CU 강서파크점(등촌2동)",
+    "GS25(화곡3동)",
+    "김포공항역(방화2동)",
+    "등현초등학교(등촌3동)",
+    "방신전통시장(방화1동)",
+    "뉴강서성심병원(방화1동)",
+    "곰달래아파트(화곡2동 1번)",
+    "화곡탑건진선미아파트(화곡8동)",
+    "CU(염창동)",
+    "열린미용실(화곡8동)"
    ]
   }
  ],
@@ -223,7 +223,22 @@
    "ok": true,
    "detail": {
     "sets": 300,
-    "max_rel_diff": 9.728329253277934e-15
+    "max_rel_diff": 3.79928098905387e-14
+   }
+  },
+  {
+   "id": "search_reproduces_part5_strategies",
+   "ok": true,
+   "detail": {
+    "n": "3~10",
+    "mismatched": []
+   }
+  },
+  {
+   "id": "in_browser_strategies_match_part5(A_B_C,K3-15)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
    }
   },
   {
@@ -237,15 +252,15 @@
    "id": "n3.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.2909,
-    "best_solo_min": 0.086
+    "consensus_min": 0.6377,
+    "best_solo_min": 0.6377
    }
   },
   {
    "id": "n3.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 72,
+    "swaps_checked": 555,
     "better": 0,
     "dominating": 0
    }
@@ -254,7 +269,7 @@
    "id": "n3.dialogue_wellformed",
    "ok": true,
    "detail": {
-    "messages": 23,
+    "messages": 19,
     "bad": 0,
     "labels_missing": 0
    }
@@ -270,15 +285,15 @@
    "id": "n4.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.2869,
-    "best_solo_min": 0.0683
+    "consensus_min": 0.682,
+    "best_solo_min": 0.606
    }
   },
   {
    "id": "n4.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 92,
+    "swaps_checked": 723,
     "better": 0,
     "dominating": 0
    }
@@ -303,15 +318,15 @@
    "id": "n5.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.3003,
-    "best_solo_min": 0.064
+    "consensus_min": 0.6855,
+    "best_solo_min": 0.5484
    }
   },
   {
    "id": "n5.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 106,
+    "swaps_checked": 879,
     "better": 0,
     "dominating": 0
    }
@@ -320,7 +335,7 @@
    "id": "n5.dialogue_wellformed",
    "ok": true,
    "detail": {
-    "messages": 27,
+    "messages": 23,
     "bad": 0,
     "labels_missing": 0
    }
@@ -336,15 +351,15 @@
    "id": "n6.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.2837,
-    "best_solo_min": 0.0603
+    "consensus_min": 0.6924,
+    "best_solo_min": 0.5193
    }
   },
   {
    "id": "n6.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 121,
+    "swaps_checked": 1035,
     "better": 0,
     "dominating": 0
    }
@@ -353,7 +368,7 @@
    "id": "n6.dialogue_wellformed",
    "ok": true,
    "detail": {
-    "messages": 23,
+    "messages": 27,
     "bad": 0,
     "labels_missing": 0
    }
@@ -369,15 +384,15 @@
    "id": "n7.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.2787,
-    "best_solo_min": 0.0577
+    "consensus_min": 0.6959,
+    "best_solo_min": 0.4924
    }
   },
   {
    "id": "n7.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 128,
+    "swaps_checked": 1173,
     "better": 0,
     "dominating": 0
    }
@@ -386,7 +401,7 @@
    "id": "n7.dialogue_wellformed",
    "ok": true,
    "detail": {
-    "messages": 23,
+    "messages": 35,
     "bad": 0,
     "labels_missing": 0
    }
@@ -402,15 +417,15 @@
    "id": "n8.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.2701,
-    "best_solo_min": 0.0559
+    "consensus_min": 0.7091,
+    "best_solo_min": 0.4707
    }
   },
   {
    "id": "n8.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 145,
+    "swaps_checked": 1266,
     "better": 0,
     "dominating": 0
    }
@@ -419,7 +434,7 @@
    "id": "n8.dialogue_wellformed",
    "ok": true,
    "detail": {
-    "messages": 20,
+    "messages": 27,
     "bad": 0,
     "labels_missing": 0
    }
@@ -435,15 +450,15 @@
    "id": "n9.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.2603,
-    "best_solo_min": 0.0544
+    "consensus_min": 0.698,
+    "best_solo_min": 0.4515
    }
   },
   {
    "id": "n9.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 162,
+    "swaps_checked": 1347,
     "better": 0,
     "dominating": 0
    }
@@ -452,7 +467,7 @@
    "id": "n9.dialogue_wellformed",
    "ok": true,
    "detail": {
-    "messages": 20,
+    "messages": 31,
     "bad": 0,
     "labels_missing": 0
    }
@@ -468,15 +483,15 @@
    "id": "n10.min_satisfaction_not_below_solo_plans",
    "ok": true,
    "detail": {
-    "consensus_min": 0.2595,
-    "best_solo_min": 0.053
+    "consensus_min": 0.6911,
+    "best_solo_min": 0.4322
    }
   },
   {
    "id": "n10.no_better_single_swap(engine_recheck)",
    "ok": true,
    "detail": {
-    "swaps_checked": 170,
+    "swaps_checked": 1579,
     "better": 0,
     "dominating": 0
    }
@@ -485,7 +500,7 @@
    "id": "n10.dialogue_wellformed",
    "ok": true,
    "detail": {
-    "messages": 20,
+    "messages": 34,
     "bad": 0,
     "labels_missing": 0
    }
@@ -503,7 +518,7 @@
    "id": "negotiation_under_500ms_each",
    "ok": true,
    "detail": {
-    "slowest_ms": 42.3
+    "slowest_ms": 129.3
    }
   },
   {
@@ -511,11 +526,11 @@
    "ok": true,
    "detail": {
     "consensus": [
-     "샘플 후보지 004",
-     "샘플 후보지 012",
-     "샘플 후보지 013",
-     "샘플 후보지 007",
-     "샘플 후보지 002"
+     "방신전통시장(방화1동)",
+     "CU 강서파크점(등촌2동)",
+     "김포공항역(방화2동)",
+     "GS25(화곡3동)",
+     "선교교회(화곡8동)"
     ]
    }
   },
