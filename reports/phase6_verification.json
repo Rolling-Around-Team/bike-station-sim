@@ -1,9 +1,9 @@
 {
  "title": "Phase 6 검증",
  "passed": true,
- "checks_total": 49,
+ "checks_total": 42,
  "checks_failed": 0,
- "checks_skipped": 0,
+ "checks_skipped": 1,
  "checks": [
   {
    "id": "pack.gangseo_inputs_reproduce_existing_results",
@@ -276,7 +276,7 @@
    "id": "e2e.passes_strict_validation",
    "ok": true,
    "skipped": false,
-   "detail": "xisting_stations\": 195, \"candidates\": 307, \"has_precomputed_strategies\": true, \"optional_files\": [\"dongs.geojson\"], \"engine\": \"통과\", \"consensus_n5\": [\"방신전통시장(방화1동)\", \"CU 강서파크점(등촌2동)\", \"김포공항역(방화2동)\", \"GS25(화곡3동)\", \"선교교회(화곡8동)\"]}\n\n자치구 자료 검사: 통과 (자치구 1곳, 오류 0건, 경고 0건) → reports/district_validation.json\n"
+   "detail": "ndidates\": 307, \"has_precomputed_strategies\": true, \"optional_files\": [\"dongs.geojson\", \"exclusion_masks.geojson\"], \"engine\": \"통과\", \"consensus_n5\": [\"방신전통시장(방화1동)\", \"CU 강서파크점(등촌2동)\", \"김포공항역(방화2동)\", \"GS25(화곡3동)\", \"선교교회(화곡8동)\"]}\n\n자치구 자료 검사: 통과 (자치구 1곳, 오류 0건, 경고 0건) → reports/district_validation.json\n"
   },
   {
    "id": "e2e.committed_output_matches_inputs",
@@ -291,71 +291,10 @@
    "detail": "district_pack.py --district zz_e2e 를 다시 돌린 뒤 app/data/districts/zz_e2e/ 를 커밋한다\n  - residents.json: 'GS001'의 값이 다르다(depart)\n::error title=zz_e2e 입력과 표준 자료가 다름::residents.json: 'GS001'의 값이 다르다(depart). python scripts/build_district_pack.py --district zz_e2e 를 다시 돌린 뒤 app/data/districts/zz_e2e/ 를 커밋한다\n"
   },
   {
-   "id": "browser.p6.zz_e2e.tab_from_config_and_real_data_state",
+   "id": "browser",
    "ok": true,
-   "skipped": false,
-   "detail": {
-    "tab": "시험구",
-    "badge": "",
-    "fatal": null
-   }
-  },
-  {
-   "id": "browser.p6.zz_e2e.residents_stations_candidates_loaded",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "residents": 100,
-    "badges": 100,
-    "stations": 195,
-    "candidates": 307
-   }
-  },
-  {
-   "id": "browser.p6.zz_e2e.compare_and_negotiation_work",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "stat": "+1,041,608",
-    "consensus": 5,
-    "precomputed": true
-   }
-  },
-  {
-   "id": "browser.p6.zz_e2e.characters_move",
-   "ok": true,
-   "skipped": false,
-   "detail": null
-  },
-  {
-   "id": "browser.p6.zz_e2e.under13_resident_on_map_with_plain_explanation",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "child": "GS001",
-    "onMap": true,
-    "card": "\n          선택한 주민 GS001\n          \n            특성10대 남성 · 기타\n            평소 수단걸어"
-   }
-  },
-  {
-   "id": "browser.p6.no_errors_no_failed_requests",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "errors": [],
-    "failed": []
-   }
-  },
-  {
-   "id": "browser.pack_built_district_was_opened",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    "p6.zz_e2e.tab_from_config_and_real_data_state",
-    "p6.zz_e2e.residents_stations_candidates_loaded",
-    "p6.zz_e2e.compare_and_negotiation_work",
-    "p6.zz_e2e.characters_move"
-   ]
+   "skipped": true,
+   "detail": "건너뜀"
   },
   {
    "id": "e2e.leaves_no_residue",

@@ -1,8 +1,8 @@
 {
  "title": "Phase 1 검증",
- "passed": true,
+ "passed": false,
  "checks_total": 15,
- "checks_failed": 0,
+ "checks_failed": 1,
  "checks_skipped": 2,
  "checks": [
   {
@@ -63,9 +63,11 @@
   },
   {
    "id": "extract.no_unlisted_files",
-   "ok": true,
+   "ok": false,
    "skipped": false,
-   "detail": []
+   "detail": [
+    "assets/qr-site.svg"
+   ]
   },
   {
    "id": "extract.sdk_vendor_folder_is_exact",

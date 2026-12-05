@@ -34,6 +34,13 @@ const SCORE = { O: 2, '△': 1, X: 0 };
 
 const num = (v, d = 0) => (Number.isFinite(v) ? Math.abs(v).toLocaleString('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: d }) : '–');
 const sgn = (v, d = 1) => `${v < 0 ? '−' : ''}${num(v, d)}`;
+// 문장에 넣는 탄소량: 0.1톤이 안 되면 kg으로 적는다("0.0 t"로 보이지 않게). signed면 순배출(음수)에 − 를 붙인다.
+const mass = (v, signed = false) => {
+  const a = Math.abs(v), neg = signed && v < 0 ? '−' : '';
+  if (!(a > 0)) return '0 t';
+  if (a >= 0.095) return `${neg}${num(a, 1)} t`;
+  return a * 1000 < 1 ? `${neg}1 kg 미만` : `${neg}${num(a * 1000)} kg`;
+};
 const man = v => v / 1e4;
 const won = v => (Math.abs(v) >= 1e8 ? `${num(v / 1e8, 2)}억 원` : `${num(man(v))}만 원`);
 
@@ -131,14 +138,14 @@ export function createReviewer(engine, district, options = {}) {
     const facts = { lca_t: s.lca_t, car_share_pct: s.car_share_pct, breakeven_pct: s.breakeven_lca_pct, lca_lo: s.lca_lo, lca_hi: s.lca_hi };
     if (s.lca_t <= 0) {
       return { ...MARK.X, warn: '도보·대중교통 쏠림',
-        reason: `승용차 대체 비중이 ${num(s.car_share_pct, 1)}%로 손익분기 ${num(s.breakeven_lca_pct, 1)}%에 못 미쳐, 제조·수리까지 넣은 전 과정으로는 연 ${num(-s.lca_t, 1)} t 순배출입니다. 늘어나는 이용의 ${num(s.other_share_pct)}%가 걷거나 대중교통을 타던 사람입니다.`, facts };
+        reason: `승용차 대체 비중이 ${num(s.car_share_pct, 1)}%로 손익분기 ${num(s.breakeven_lca_pct, 1)}%에 못 미쳐, 제조·수리까지 넣은 전 과정으로는 연 ${mass(s.lca_t)} 순배출입니다. 늘어나는 이용의 ${num(s.other_share_pct)}%가 걷거나 대중교통을 타던 사람입니다.`, facts };
     }
     if (s.lca_lo < 0) {
       return { ...MARK.T,
-        reason: `전 과정 순감축은 연 ${sgn(s.lca_t)} t이지만 주민 표본을 다시 뽑으면 ${sgn(s.lca_lo)} ~ ${sgn(s.lca_hi)} t로 0 아래까지 내려갑니다. 승용차 대체 비중 ${num(s.car_share_pct, 1)}%, 손익분기 ${num(s.breakeven_lca_pct, 1)}%입니다.`, facts };
+        reason: `전 과정 순감축은 연 ${mass(s.lca_t, true)}이지만 주민 표본을 다시 뽑으면 0 아래까지 내려갑니다(${mass(s.lca_lo, true)} ~ ${mass(s.lca_hi, true)}). 승용차 대체 비중 ${num(s.car_share_pct, 1)}%, 손익분기 ${num(s.breakeven_lca_pct, 1)}%입니다.`, facts };
     }
     return { ...MARK.O,
-      reason: `승용차 대체 비중이 ${num(s.car_share_pct, 1)}%로 손익분기 ${num(s.breakeven_lca_pct, 1)}%를 넘습니다. 제조·수리까지 뺀 전 과정 순감축이 연 ${sgn(s.lca_t)} t입니다.`, facts };
+      reason: `승용차 대체 비중이 ${num(s.car_share_pct, 1)}%로 손익분기 ${num(s.breakeven_lca_pct, 1)}%를 넘습니다. 제조·수리까지 뺀 전 과정 순감축이 연 ${mass(s.lca_t, true)}입니다.`, facts };
   }
 
   function judgeWelfare(s, place) {
@@ -162,7 +169,11 @@ export function createReviewer(engine, district, options = {}) {
 
   function judgeBudget(s, place, nearestPin) {
     const facts = { unit_cost_krw: unitCost, capped_t: s.capped_t, cost_per_t: s.cost_per_capped_t, load_per_day: s.load_per_day, load_ratio: s.load_ratio, nearest_station_m: place.station?.dist ?? null, nearest_pin_m: nearestPin?.dist ?? null };
-    if (place.zone) return { ...MARK.X, hard: 'zone', warn: '설치제한구역', reason: `설치제한구역(${place.zone.label}) 안이라 대여소를 놓을 수 없는 자리입니다.`, facts };
+    if (place.zone) {
+      // 놓을 수 없는 자리에도 근거가 되는 숫자를 붙인다: 가장 가까운 기존 대여소까지의 거리
+      const nearby = place.station ? ` 가장 가까운 기존 대여소는 ${num(place.station.dist)}m 거리의 '${place.station.name}'입니다.` : '';
+      return { ...MARK.X, hard: 'zone', warn: '설치제한구역', reason: `설치제한구역(${place.zone.label}) 안이라 대여소를 놓을 수 없는 자리입니다.${nearby}`, facts };
+    }
     if (place.station && place.station.dist < opt.duplicate_m) {
       return { ...MARK.X, hard: 'duplicate', warn: '중복 투자 경고', reason: `중복 투자 경고: 기존 대여소 '${place.station.name}'에서 ${num(place.station.dist)}m 거리입니다(기준 ${num(opt.duplicate_m)}m). 연 ${won(unitCost)}을 들여 같은 수요를 나눠 갖게 됩니다.`, facts };
     }
@@ -170,13 +181,13 @@ export function createReviewer(engine, district, options = {}) {
       return { ...MARK.X, hard: 'duplicate', warn: '중복 투자 경고', reason: `중복 투자 경고: 내 핀 #${nearestPin.order}과 ${num(nearestPin.dist)}m 거리입니다(기준 ${num(opt.duplicate_m)}m). 두 곳 가운데 한 곳만 두는 편이 낫습니다.`, facts };
     }
     if (!(s.capped_t > 0)) {
-      const why = s.trips > 0 ? `공식 인정 순감축이 연 ${sgn(s.official_t)} t로 0 이하입니다` : '표본에서는 순감축이 잡히지 않습니다';
+      const why = s.trips > 0 ? `공식 인정 순감축이 0 이하(연 ${mass(s.official_t, true)})입니다` : '표본에서는 순감축이 잡히지 않습니다';
       return { ...MARK.X, reason: `한 곳에 연 ${won(unitCost)}이 드는데 ${why}. 감축 1톤당 비용을 낼 수 없습니다.`, facts };
     }
     const loadText = s.load_ratio > 1
       ? `하루 대여·반납이 ${num(s.load_per_day)}건으로 처리 상한 ${num(capPerStation)}건의 ${num(s.load_ratio, 1)}배라, 넘치는 수요는 빼고 셌습니다.`
       : `하루 대여·반납 ${num(s.load_per_day, s.load_per_day < 10 ? 1 : 0)}건으로 처리 상한 ${num(capPerStation)}건의 ${num(s.load_ratio * 100)}%입니다.`;
-    const cost = `감축 1톤당 ${won(s.cost_per_capped_t)}입니다(연 ${won(unitCost)} ÷ 순감축 ${num(s.capped_t, 1)} t).`;
+    const cost = `감축 1톤당 ${won(s.cost_per_capped_t)}입니다(연 ${won(unitCost)} ÷ 순감축 ${mass(s.capped_t)}).`;
     if (s.cost_per_capped_t <= opt.cost_ok_krw_per_t) return { ...MARK.O, reason: `${cost} ${loadText}`, facts };
     if (s.cost_per_capped_t <= opt.cost_warn_krw_per_t) return { ...MARK.T, reason: `${cost} 추천 기준 ${won(opt.cost_ok_krw_per_t)}보다 비쌉니다. ${loadText}`, facts };
     return { ...MARK.X, reason: `${cost} 기준 ${won(opt.cost_warn_krw_per_t)}을 넘습니다. ${loadText}`, facts };

@@ -451,7 +451,7 @@ export function createNegotiator(engine, district, options = {}) {
     }
 
     // ===== 2라운드: 서로의 안 평가 =====
-    const r2 = { id: 'r2', title: '2라운드 · 서로의 안 검증', lead: '각자 자기 잣대로 다른 안을 재고 반박합니다.', messages: [] };
+    const r2 = { id: 'r2', title: '2라운드 · 서로의 안 따져 보기', lead: '각자 자기 잣대로 다른 안을 재고 반박합니다.', messages: [] };
     rounds.push(r2);
     const matrix = {};
     for (const k of ADVOCATES) matrix[k] = U(solo[k]);

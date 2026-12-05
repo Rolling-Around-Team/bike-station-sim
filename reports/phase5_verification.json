@@ -116,7 +116,7 @@
    "id": "std.info.site_megabytes",
    "ok": true,
    "skipped": false,
-   "detail": 1.1
+   "detail": 1.22
   },
   {
    "id": "std.validator_accepts_four_files",

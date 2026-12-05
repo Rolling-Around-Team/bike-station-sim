@@ -1,8 +1,8 @@
 {
  "title": "Phase 4 검증",
- "passed": true,
+ "passed": false,
  "checks_total": 41,
- "checks_failed": 0,
+ "checks_failed": 1,
  "checks_skipped": 1,
  "checks": [
   {
@@ -188,7 +188,7 @@
   },
   {
    "id": "boundaries.attribution_on_page",
-   "ok": true,
+   "ok": false,
    "skipped": false,
    "detail": null
   },

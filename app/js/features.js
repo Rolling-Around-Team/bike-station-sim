@@ -5,6 +5,7 @@ import { comparePanel } from './ui/compare-panel.js';
 import { agentsPanel } from './ui/agents-panel.js';
 import { DECISION_MARK, marksInline, decisionBadge } from './ui/review-cards.js';
 import { esc, fmt } from './ui/panels.js';
+import { tons } from './ui/shared.js';
 import { residentAt, MODE_LABEL } from './world/day-builder.js';
 import { TT } from './engine/index.js';
 
@@ -96,7 +97,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     return `<div class="pop pop-pin">
       <p class="pop-title">핀 #${rv.order} <small>${esc(rv.label)}</small></p>
       <p class="pop-marks">${marksInline(rv.marks)}${decisionBadge(rv.mediator)}</p>
-      <p class="pop-sub">이 자리 한 곳만 놓으면 추가 이용 연 ${fmt(s.trips)}건, 전 과정 순감축 ${s.lca_t < 0 ? '−' : '+'}${fmt(Math.abs(s.lca_t), 1)} t</p>
+      <p class="pop-sub">이 자리 한 곳만 놓으면 추가 이용 연 ${fmt(s.trips)}건, 전 과정 순감축 ${tons(s.lca_t)}</p>
       <p class="pop-actions"><button type="button" data-pop="pin-detail" data-id="${esc(id)}">심사 보기</button><button type="button" class="ghost" data-pop="pin-remove" data-id="${esc(id)}">삭제</button></p>
     </div>`;
   }

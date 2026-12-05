@@ -18,6 +18,13 @@ export const man = krw => krw / 1e4;
 export const signed = (v, d = 1) => `${v < 0 ? '−' : ''}${fmt(Math.abs(v), d)}`;
 export const plus = (v, d = 1) => `${v < 0 ? '−' : '+'}${fmt(Math.abs(v), d)}`;
 export const range = (iv, d = 1) => `${signed(iv.p2_5, d)} ~ ${signed(iv.p97_5, d)}`;
+// 한 자리의 탄소량처럼 작은 값: 0.1톤이 안 되면 kg으로 적는다("0.0 t"로 보이지 않게)
+export const tons = v => {
+  const a = Math.abs(v), sign = v < 0 ? '−' : '+';
+  if (!(a > 0)) return '0 t';
+  if (a >= 0.095) return `${sign}${fmt(a, 1)} t`;
+  return a * 1000 < 1 ? `${sign}1 kg 미만` : `${sign}${fmt(a * 1000)} kg`;
+};
 export const won = v => (Math.abs(v) >= 1e8 ? `${fmt(v / 1e8, 2)}억 원` : `${fmt(man(v))}만 원`);
 export const isNarrow = () => matchMedia('(max-width: 768px)').matches;
 

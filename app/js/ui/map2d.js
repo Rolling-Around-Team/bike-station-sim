@@ -140,7 +140,8 @@ export function createMap2D(container, district, handlers = {}) {
     if (changed) apply();
   };
   fit();
-  map.setMaxBounds(bounds.pad(0.6));
+  const roam = bounds.pad(0.6);          // 평소에 지도를 밀 수 있는 범위
+  map.setMaxBounds(roam);
   map.setMinZoom(Math.max(9, map.getZoom() - 1.5));
 
   // 축척이 작을 때(구 전체가 보일 때)는 점을 작게 그려 지도가 덮이지 않게 한다.
@@ -213,7 +214,7 @@ export function createMap2D(container, district, handlers = {}) {
         const data = () => newMarkers.get(id)?.data ?? s;
         const marker = L.marker([s.lat, s.lon], { icon: stationIcon(s), draggable: Boolean(s.pin), autoPan: true, keyboard: true, title: '', zIndexOffset: s.selected ? 2300 : 1900 });
         marker.bindTooltip(() => (data().pin ? `내 핀 #${esc(data().order)} · ${esc(data().name)}` : `신규 대여소 ${esc(data().order)} · ${esc(data().name)}`), { direction: 'top', offset: [0, s.pin ? -40 : -15] });
-        marker.bindPopup(() => (data().pin ? handlers.pinInfo?.(id) : handlers.siteInfo?.(id)) || esc(data().name), { className: 'pop-box', maxWidth: 270, minWidth: 190, offset: [0, s.pin ? -34 : -10], autoPanPadding: [18, 18] });
+        marker.bindPopup(() => (data().pin ? handlers.pinInfo?.(id) : handlers.siteInfo?.(id)) || esc(data().name), { className: 'pop-box', maxWidth: 270, minWidth: 190, offset: [0, s.pin ? -34 : -10], autoPan: false });
         marker.on('popupopen', () => marker.closeTooltip());
         if (s.pin) {
           marker.on('click', () => handlers.onPinSelect?.(id));
@@ -255,14 +256,7 @@ export function createMap2D(container, district, handlers = {}) {
     marker.bindTooltip(() => `주민 ${esc(r.id)} · ${esc(stateText(r))}`, { direction: 'top', offset: [0, -12] });
     // 말풍선 여닫기는 Leaflet이 먼저 처리한다. 열렸으면 고른 주민으로, 닫혔으면 고르지 않은 상태로 맞춘다.
     marker.on('click', () => { if (marker.isPopupOpen()) handlers.onSelectResident?.(r.id); });
-    marker.on('popupopen', () => {
-      marker.closeTooltip();
-      // 말풍선이 지도 위쪽(안내 띠 아래)에 다 보이도록 주민을 그만큼 아래로 옮긴다. 작은 지도에서는 말풍선 높이가 지도의 절반을 넘는다.
-      const size = map.getSize(), bubble = (marker.getPopup().getElement()?.offsetHeight ?? 170) + 28;
-      const noteBottom = Math.max(0, ...(handlers.overlays?.() ?? []).filter(o => o.side === 'top').map(o => o.box.bottom));
-      const padX = Math.max(10, Math.min(130, size.x / 2 - 20)), padTop = Math.max(10, Math.min(size.y - 40, bubble + noteBottom + 4));
-      map.panInside(marker.getLatLng(), { paddingTopLeft: [padX, padTop], paddingBottomRight: [padX, 24] });
-    });
+    marker.on('popupopen', () => marker.closeTooltip());
     marker.on('popupclose', () => { if (selectedResident === r.id) handlers.onSelectResident?.(null); });
     marker.on('tooltipopen', () => { if (marker.isPopupOpen()) marker.closeTooltip(); });
     marker.addTo(residentLayer);
@@ -321,6 +315,7 @@ export function createMap2D(container, district, handlers = {}) {
         if (marker.isPopupOpen()) marker.getPopup().update();
       }
     }
+    if (openPopup) markPopupCover(false);       // 말풍선이 주민을 따라 움직인다
     drawRiders(riding);
   }
 
@@ -355,8 +350,46 @@ export function createMap2D(container, district, handlers = {}) {
 
   // --- 지도 누르기 · 말풍선 안의 단추 ------------------------------------------------
   map.on('click', e => { if (pinMode) handlers.onMapClick?.(e.latlng.lng, e.latlng.lat); });
+  // 말풍선이 지도 안에 다 보이게 지도를 민다. 왼쪽 위 안내 띠와 겹치면 띠 아래로 내리고,
+  // 지도가 작아(휴대폰) 띠 아래에 다 들어가지 않으면 말풍선이 떠 있는 동안 띠를 잠깐 숨긴다(CSS가 data-popup-covers를 본다).
+  function keepPopupInView(popup) {
+    const el = popup.getElement();
+    if (!el) return;
+    const host = container.getBoundingClientRect(), r = el.getBoundingClientRect(), size = map.getSize(), edge = 8, tail = 14;
+    const box = { left: r.left - host.left, right: r.right - host.left, top: r.top - host.top, bottom: r.bottom - host.top + tail };
+    let dx = 0;
+    if (box.left < edge) dx = box.left - edge; else if (box.right > size.x - edge) dx = box.right - (size.x - edge);
+    const note = (handlers.overlays?.() ?? []).find(o => o.side === 'top')?.box ?? null;
+    const under = Boolean(note) && box.left - dx < note.right + 6 && box.right - dx > note.left - 6;      // 가로로 안내 띠와 걸치는가
+    const fitsBelow = under && (box.bottom - box.top) + note.bottom + 6 <= size.y - edge;
+    const top = fitsBelow ? note.bottom + 6 : edge;
+    let dy = 0;
+    if (box.top < top) dy = box.top - top; else if (box.bottom > size.y - edge) dy = Math.max(box.bottom - (size.y - edge), box.top - top);
+    container.dataset.popupCovers = String(under && !fitsBelow && box.top - dy < note.bottom);
+    if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) map.panBy([dx, dy], { animate: true, duration: 0.22 });
+  }
+  // 지도가 멈춘 뒤, 내용이 바뀐 뒤, 주민이 움직이는 동안에는 실제로 겹쳤는지를 다시 잰다(예측과 달라질 수 있다).
+  let alive = true, coverAt = 0;
+  function markPopupCover(force = true) {
+    const el = openPopup?.getElement();
+    if (!el) return;
+    const now = performance.now();
+    if (!force && now - coverAt < 180) return;
+    coverAt = now;
+    const note = (handlers.overlays?.() ?? []).find(o => o.side === 'top')?.box ?? null;
+    let over = false;
+    if (note) {
+      const host = container.getBoundingClientRect(), r = el.getBoundingClientRect();
+      over = r.left - host.left < note.right && r.right - host.left > note.left && r.top - host.top < note.bottom && r.bottom - host.top > note.top;
+    }
+    if (container.dataset.popupCovers !== String(over)) container.dataset.popupCovers = String(over);
+  }
+  map.on('moveend zoomend', () => markPopupCover());
   map.on('popupopen', e => {
     openPopup = e.popup;
+    // 말풍선이 떠 있는 동안에는 구 밖으로도 밀 수 있게 풀어 둔다(구 가장자리의 말풍선이 지도 틀에 잘리지 않게). 닫히면 다시 묶는다.
+    map.setMaxBounds(null);
+    keepPopupInView(e.popup);
     const el = e.popup.getElement();
     if (!el || el._wired) return;
     el._wired = true;       // 말풍선 틀은 Leaflet이 눌림을 지도에 넘기지 않으므로 틀에 직접 붙인다
@@ -365,7 +398,13 @@ export function createMap2D(container, district, handlers = {}) {
       if (b) handlers.onPopupAction?.(b.dataset.pop, b.dataset.id);
     });
   });
-  map.on('popupclose', e => { if (openPopup === e.popup) openPopup = null; });
+  map.on('popupclose', e => {
+    if (openPopup !== e.popup) return;
+    openPopup = null;
+    container.dataset.popupCovers = 'false';
+    // 다른 말풍선으로 바로 넘어가는 경우에는 묶지 않는다(새 말풍선이 열린 뒤에 확인)
+    setTimeout(() => { if (alive && !openPopup) map.setMaxBounds(roam); }, 0);
+  });
 
   return {
     map,
@@ -405,7 +444,7 @@ export function createMap2D(container, district, handlers = {}) {
       if (pinMode) map.closePopup();
     },
     // 말풍선이 열려 있으면 내용을 다시 그린다(입지안·설치 전후가 바뀌었을 때)
-    refreshPopup() { openPopup?.update(); },
+    refreshPopup() { openPopup?.update(); markPopupCover(); },
     closePopup() { map.closePopup(); },
     /** 자리 강조: points = [{lon, lat, label}] */
     setHighlight(points = []) {
@@ -425,6 +464,6 @@ export function createMap2D(container, district, handlers = {}) {
       const r = district.residentById.get(id);
       if (r) map.fitBounds(L.latLngBounds([latlng(r.home), latlng(r.place)]).pad(0.45), { maxZoom: 16 });
     },
-    destroy() { map.remove(); },
+    destroy() { alive = false; map.remove(); },
   };
 }

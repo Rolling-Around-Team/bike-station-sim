@@ -1,15 +1,22 @@
 {
- "generated_at": "2026-11-30T18:29:47",
- "passed": true,
- "failures": [],
- "skipped": [],
+ "generated_at": "2026-12-04T13:51:00",
+ "passed": false,
+ "failures": [
+  "Phase 1: extract.no_unlisted_files",
+  "Phase 4: boundaries.attribution_on_page"
+ ],
+ "skipped": [
+  "브라우저 점검(--quick 이거나 Node·Playwright 없음)"
+ ],
  "phases": [
   {
    "phase": 1,
    "total": 15,
-   "failed": 0,
+   "failed": 1,
    "skipped": 2,
-   "failures": []
+   "failures": [
+    "extract.no_unlisted_files"
+   ]
   },
   {
    "phase": 2,
@@ -28,9 +35,11 @@
   {
    "phase": 4,
    "total": 41,
-   "failed": 0,
+   "failed": 1,
    "skipped": 1,
-   "failures": []
+   "failures": [
+    "boundaries.attribution_on_page"
+   ]
   },
   {
    "phase": 5,
@@ -41,40 +50,30 @@
   },
   {
    "phase": 6,
-   "total": 49,
+   "total": 42,
    "failed": 0,
-   "skipped": 0,
+   "skipped": 1,
    "failures": []
   }
  ],
  "static": {
-  "files": 164,
-  "total_mb": 30.0,
-  "references_checked": 489,
+  "files": 171,
+  "total_mb": 30.35,
+  "references_checked": 534,
   "broken_references": 0,
   "root_absolute_references": 0
  },
  "http_server": {
-  "files": 164,
-  "megabytes": 30.0,
+  "files": 171,
+  "megabytes": 30.35,
   "index_ok": true,
   "not_200": 0
  },
  "browser_root": {
-  "ran": true,
-  "total": 159,
-  "failed": [],
-  "pages_opened": 17,
-  "requests_total": 1076,
-  "failed_requests": []
+  "ran": false
  },
  "browser_subpath": {
-  "ran": true,
-  "total": 100,
-  "failed": [],
-  "pages_opened": 11,
-  "requests_total": 659,
-  "failed_requests": []
+  "ran": false
  },
  "engine_parity": {
   "passed": true,
@@ -83,8 +82,8 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 16.186384,
-   "evaluate_median_with_bootstrap": 1.6391360000000077,
+   "engine_setup": 20.604838,
+   "evaluate_median_with_bootstrap": 2.011919999999975,
    "under_100ms": true
   }
  },
@@ -93,7 +92,7 @@
   "checks": 39,
   "n5": {
    "n": 5,
-   "ms": 42.9,
+   "ms": 54.4,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -135,7 +134,8 @@
      "dongs.geojson",
      "routes.json",
      "basemap.json",
-     "indoor.json"
+     "indoor.json",
+     "exclusion_masks.geojson"
     ],
     "engine": "통과",
     "consensus_n5": [
@@ -221,17 +221,8 @@
   }
  ],
  "first_load": {
-  "desktop": {
-   "count": 134,
-   "megabytes": 29.42,
-   "external_hosts": [
-    "tile.openstreetmap.org"
-   ]
-  },
-  "mobile": {
-   "count": 37,
-   "megabytes": 0.91
-  }
+  "desktop": null,
+  "mobile": null
  },
  "world_day": {
   "passed": true,
@@ -274,7 +265,7 @@
  },
  "district_pack": {
   "passed": true,
-  "checks": 59,
+  "checks": 62,
   "max_abs_diff": {
    "info.example.max_abs_diff": {
     "U": 7.105427357601002e-14,

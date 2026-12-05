@@ -5,7 +5,7 @@
  "summary": {
   "gangseo": {
    "pins": 8,
-   "review_ms": 115.4,
+   "review_ms": 67.2,
    "marks": [
     "X△X",
     "△XX",
@@ -19,7 +19,7 @@
   },
   "yangcheon": {
    "pins": 8,
-   "review_ms": 35.9,
+   "review_ms": 28.6,
    "marks": [
     "XOX",
     "XOX",
@@ -33,7 +33,7 @@
   },
   "gwangjin": {
    "pins": 8,
-   "review_ms": 23.2,
+   "review_ms": 20.1,
    "marks": [
     "XOX",
     "△XX",
@@ -47,7 +47,7 @@
   },
   "songpa": {
    "pins": 8,
-   "review_ms": 22.3,
+   "review_ms": 14.8,
    "marks": [
     "XOX",
     "△XX",
@@ -154,7 +154,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 115.4,
+    "ms": 67.2,
     "bad_text": []
    }
   },
@@ -170,8 +170,8 @@
    "id": "gangseo.review_duplicate_between_pins_is_X",
    "ok": true,
    "detail": {
-    "a": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다.",
-    "b": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다."
+    "a": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다. ",
+    "b": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다. "
    }
   },
   {
@@ -333,7 +333,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 35.9,
+    "ms": 28.6,
     "bad_text": []
    }
   },
@@ -502,7 +502,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 23.2,
+    "ms": 20.1,
     "bad_text": []
    }
   },
@@ -671,7 +671,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 22.3,
+    "ms": 14.8,
     "bad_text": []
    }
   },
