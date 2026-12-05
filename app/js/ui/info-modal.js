@@ -23,8 +23,10 @@ function makeDialog(id, className) {
 /**
  * @param getApp () → {district, params, scenario}  지금 선택된 자치구의 자료
  * @param onLlmChange LLM 설정이 바뀌었을 때
+ * @param llm false면 LLM 연결 탭을 두지 않는다(바깥 주소로 나갈 수 없는 곳에 끼워 넣을 때)
  */
-export function createInfoModal({ store, getApp, onLlmChange }) {
+export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
+  const tabs = llm ? TABS : TABS.filter(([k]) => k !== 'llm');
   let dialog = null, tab = 'basis', llmNote = '';
 
   const seg = (name, options, value, notes) => `<div class="opt-set" role="radiogroup" aria-label="${esc(name)}">${Object.entries(options).map(([k, label]) =>
@@ -126,7 +128,7 @@ export function createInfoModal({ store, getApp, onLlmChange }) {
     const body = { basis: basisHtml, model: modelHtml, review: reviewHtml, sources: sourcesHtml, llm: llmHtml }[tab]();
     dialog.innerHTML = `<div class="dialog-box">
       <header class="dialog-head"><h2>모형 · 기준</h2><button type="button" class="dialog-close" data-close aria-label="닫기">×</button></header>
-      <nav class="dialog-tabs" role="tablist" aria-label="모형·기준">${TABS.map(([k, label, short]) => `<button type="button" role="tab" data-info-tab="${k}" aria-selected="${k === tab}" aria-label="${esc(label)}">${short === label ? esc(label) : `<span class="w-wide">${esc(label)}</span><span class="w-narrow">${esc(short)}</span>`}</button>`).join('')}</nav>
+      <nav class="dialog-tabs" role="tablist" aria-label="모형·기준">${tabs.map(([k, label, short]) => `<button type="button" role="tab" data-info-tab="${k}" aria-selected="${k === tab}" aria-label="${esc(label)}">${short === label ? esc(label) : `<span class="w-wide">${esc(label)}</span><span class="w-narrow">${esc(short)}</span>`}</button>`).join('')}</nav>
       <div class="dialog-body" data-tab="${tab}">${body}</div>
     </div>`;
     if (tab === 'llm') syncLlmFields();
@@ -158,7 +160,7 @@ export function createInfoModal({ store, getApp, onLlmChange }) {
   return {
     open(section = null) {
       if (!dialog) build();
-      if (section && TABS.some(([k]) => k === section)) tab = section;
+      if (section && tabs.some(([k]) => k === section)) tab = section;
       llmNote = '';
       render();
       if (!dialog.open) dialog.showModal();

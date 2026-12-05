@@ -12,8 +12,12 @@ import { webgl2Available } from './world/world-host.js';
 import { installFeatures } from './features.js';
 
 const $ = id => document.getElementById(id);
-const query = new URLSearchParams(location.search);
-const OPTIONS = globalThis.__APP_OPTIONS ?? {};            // 끼워 넣는 쪽에서 주는 설정(예: 온라인 배경지도 끄기)
+// 끼워 넣는 쪽에서 주는 설정. 바깥 주소로 나갈 수 없는 곳에서 쓴다.
+//   tiles: false  온라인 배경지도를 쓰지 않고 스위치도 감춘다 · llm: false  LLM 연결 탭을 두지 않는다
+//   address: false  주소(?district= 같은 인자)를 읽지도 고치지도 않는다
+const OPTIONS = globalThis.__APP_OPTIONS ?? {};
+const USE_ADDRESS = OPTIONS.address !== false;
+const query = new URLSearchParams(USE_ADDRESS ? location.search : '');
 const MOBILE = matchMedia('(max-width: 768px)');
 const START_TIME = 480;                                     // 08:00 · 아침 출근 시간대
 const SITE_URL = 'https://rolling-around-team.github.io/bike-station-sim/';
@@ -228,7 +232,7 @@ async function switchDistrict(id) {
   const district = await loadDistrict(entry);
   app.district = district;
   // 주소에 자치구를 남겨 그대로 공유할 수 있게 한다(처음 열 때는 건드리지 않는다)
-  if (!firstLoad) { try { const url = new URL(location.href); url.searchParams.set('district', district.id); history.replaceState(null, '', url); } catch { /* 주소를 바꿀 수 없는 환경에서는 그대로 둔다 */ } }
+  if (!firstLoad && USE_ADDRESS) { try { const url = new URL(location.href); url.searchParams.set('district', district.id); history.replaceState(null, '', url); } catch { /* 주소를 바꿀 수 없는 환경에서는 그대로 둔다 */ } }
   // 자치구 상태 안내: 견본 자료(샘플 미리보기)이거나 경계만 있을 때
   document.documentElement.dataset.sample = String(Boolean(district.sample));      // 견본 자료일 때 수치 카드에 '샘플' 표시를 단다
   const banner = $('district-banner');
@@ -319,6 +323,7 @@ async function boot() {
     store,
     getApp: () => ({ district: app.district, params: app.params, scenario: app.scenario ?? null }),
     onLlmChange: () => app.features?.refreshPanels('llm'),
+    llm: OPTIONS.llm !== false,
   });
   const siteUrl = config.site_url ?? SITE_URL;
   qrModal = createQrModal({ url: siteUrl, image: new URL('../assets/qr-site.svg', import.meta.url).href });
@@ -332,6 +337,7 @@ async function boot() {
   $('view-2d').addEventListener('click', () => store.set({ view: '2d' }));
   $('view-3d').addEventListener('click', () => open3d());
   $('tiles-toggle').addEventListener('change', e => { app.tiles = e.target.checked; app.map?.setTiles(app.tiles); });
+  if (OPTIONS.tiles === false) $('tiles-toggle').closest('label').hidden = true;
   for (const b of document.querySelectorAll('[data-world-view]')) {
     b.addEventListener('click', () => { app.host?.view(b.dataset.worldView, b.dataset.worldView === 'follow' ? store.get().selectedResident : undefined); renderFrame({ force: true }); });
   }
