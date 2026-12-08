@@ -1,5 +1,5 @@
 // 여러 탭과 창이 같이 쓰는 표기와 작은 부품: 산정 기준의 이름, 숫자 표기, 신규 대여소 수(K) 조절기.
-import { esc, fmt } from './panels.js';
+import { esc, fmt, fmtFine } from './panels.js';
 import { K_MIN, K_MAX, K_QUICK } from '../scenario.js';
 
 // 산정 기준(ⓘ 모형·기준 창에서 바꾼다)
@@ -15,8 +15,10 @@ export const BOUNDARY_NOTE = {
 };
 
 export const man = krw => krw / 1e4;
-export const signed = (v, d = 1) => `${v < 0 ? '−' : ''}${fmt(Math.abs(v), d)}`;
-export const plus = (v, d = 1) => `${v < 0 ? '−' : '+'}${fmt(Math.abs(v), d)}`;
+// 부호가 붙는 값. 아주 작은 값은 자릿수를 늘려 적고("−0.04"), 그래도 0으로 보이면 − 를 붙이지 않는다.
+const shows = text => /[1-9]/.test(text);
+export const signed = (v, d = 1) => { const s = fmtFine(Math.abs(v), d); return `${v < 0 && shows(s) ? '−' : ''}${s}`; };
+export const plus = (v, d = 1) => { const s = fmtFine(Math.abs(v), d); return `${v < 0 && shows(s) ? '−' : '+'}${s}`; };
 export const range = (iv, d = 1) => `${signed(iv.p2_5, d)} ~ ${signed(iv.p97_5, d)}`;
 // 한 자리의 탄소량처럼 작은 값: 0.1톤이 안 되면 kg으로 적는다("0.0 t"로 보이지 않게)
 export const tons = v => {

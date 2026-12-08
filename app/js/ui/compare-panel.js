@@ -4,7 +4,7 @@
 //   ③ 내 배치안(N곳)과 AI 합의안(상위 N곳)의 1:1 비교
 //   ④ 핵심 숫자 네 개, 탄소 감축 5단계, 같은 조건 비교표
 // 지도의 [설치 전 | 설치 후]가 유일한 전후 상태다. 설치 전일 때 이 탭은 "현재 운영 기준"만 보여 준다.
-import { esc, fmt, touches } from './panels.js';
+import { esc, fmt, fmtFine, touches } from './panels.js';
 import { waterfallChart, breakevenChart, installChartTips, TONE } from './charts.js';
 import { reviewCards, marksInline, decisionBadge } from './review-cards.js';
 import { BASIS, BOUNDARY, man, signed, plus, range, isNarrow, kControl, wireKControl, syncKControl } from './shared.js';
@@ -245,14 +245,24 @@ export function comparePanel({ scenario, store, actions }) {
     ];
     const stepColor = s => (s.kind === 'gain' ? TONE.gain : s.kind === 'loss' ? TONE.loss : s.value < 0 ? TONE.totalNeg : TONE.totalPos);
     const stepSign = s => (s.kind === 'gain' ? '+' : s.kind === 'loss' ? '−' : '=');
+    // 두 값을 견주는 문장: 한 자리로 적으면 같아 보일 때는 자릿수를 늘린다(0.97과 1.01이 둘 다 "1.0"이 되지 않게)
+    const apart = (x, y) => { let d = 1; while (d < 3 && fmt(x, d) === fmt(y, d)) d += 1; return [fmt(x, d), fmt(y, d)]; };
+    const deficit = () => {
+      const tail = `전 과정으로 보면 연 ${fmtFine(-lca, 1)} t 순배출입니다. 승용차 대체 비중 ${fmt(carShare, 1)}%가 LCA 손익분기 ${fmt(beLca, 1)}%에 못 미칩니다.`;
+      if (official > 0) {
+        const [left, made] = apart(official, lcaOnly);
+        return `승용차 대체로 줄인 양에서 재배치 연료를 빼면 연 ${left} t(③)이 남지만, 자전거 · 거치대를 만들고 고치는 배출(④ ${made} t)이 그보다 큽니다. ${tail}`;
+      }
+      const [saved, fuel] = apart(be, a.pe_relocation_t);
+      return `승용차 대체로 줄인 양(① ${saved} t)이 재배치 트럭 연료(② ${fuel} t)를 넘지 못하고, 자전거 · 거치대를 만들고 고치는 배출(④ ${fmtFine(lcaOnly, 1)} t)이 더해집니다. ${tail}`;
+    };
     const insight = !hasTrips ? '이 배치로는 표본 주민 가운데 대여소가 가까워지는 사람이 없어 감축이 잡히지 않습니다.'
-      : lca < 0
-        ? `승용차 대체로 줄인 양(① ${fmt(be, 1)} t)보다 자전거 · 거치대를 만들고 고치는 배출(④ ${fmt(lcaOnly, 1)} t)이 더 큽니다. ${official > 0 ? `공식 경계로는 연 ${fmt(official, 1)} t 순감축이지만 ` : ''}전 과정으로 보면 연 ${fmt(-lca, 1)} t 순배출입니다. 승용차 대체 비중 ${fmt(carShare, 1)}%가 LCA 손익분기 ${fmt(beLca, 1)}%에 못 미칩니다.`
-        : `승용차 대체 비중 ${fmt(carShare, 1)}%가 LCA 손익분기 ${fmt(beLca, 1)}%를 넘어, 제조 · 수리 배출까지 빼고도 연 ${fmt(lca, 1)} t이 남습니다.`;
+      : lca < 0 ? deficit()
+        : `승용차 대체 비중 ${fmt(carShare, 1)}%가 LCA 손익분기 ${fmt(beLca, 1)}%를 넘어, 제조 · 수리 배출까지 빼고도 연 ${fmtFine(lca, 1)} t이 남습니다.`;
     const waterfall = `<div class="card" id="waterfall-card">
       <h3>탄소 감축 5단계 <span class="muted">· ${esc(BASIS[basis])} · tCO₂/년</span>${lca < 0 ? '<span class="flag flag-bad">순배출 · 탄소 적자</span>' : hasTrips ? '<span class="flag flag-good">전 과정 순감축</span>' : ''}</h3>
       ${waterfallChart(steps, { unit: 't/년', compact, title: '승용차 대체 감축에서 재배치 연료와 제조·수리 배출을 차례로 뺀 순감축' })}
-      <ol class="wf-steps">${steps.map(s => `<li class="${s.kind === 'total' ? 'is-total' : ''}${s.final ? ' is-final' : ''}${s.kind === 'total' && s.value < 0 ? ' is-neg' : ''}"><i style="background:${stepColor(s)}"></i><b>${s.no}</b><span>${esc(s.name)}</span><em>${stepSign(s)} ${s.kind === 'total' && s.value < 0 ? '−' : ''}${fmt(Math.abs(s.value), 1)} t</em></li>`).join('')}</ol>
+      <ol class="wf-steps">${steps.map(s => `<li class="${s.kind === 'total' ? 'is-total' : ''}${s.final ? ' is-final' : ''}${s.kind === 'total' && s.value < 0 ? ' is-neg' : ''}"><i style="background:${stepColor(s)}"></i><b>${s.no}</b><span>${esc(s.name)}</span><em>${stepSign(s)} ${signed(s.kind === 'total' ? s.value : Math.abs(s.value))} t</em></li>`).join('')}</ol>
       <p class="insight ${lca < 0 ? 'bad' : 'good'}">${esc(insight)}</p>
     </div>`;
 

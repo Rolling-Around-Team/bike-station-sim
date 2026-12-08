@@ -3,6 +3,13 @@ import { MODE_COLOR } from './map2d.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = (value, digits = 0) => Number.isFinite(value) ? value.toLocaleString('ko-KR', { maximumFractionDigits: digits, minimumFractionDigits: digits }) : '–';
+/** 0은 아닌데 그 자릿수로 반올림하면 0으로 보이는 작은 값은 자릿수를 두 자리까지 늘려 적는다(−0.04 t가 "−0.0 t"로 보이지 않게). */
+export const fmtFine = (value, digits = 1) => {
+  if (!Number.isFinite(value)) return '–';
+  let d = digits;
+  while (d < digits + 2 && value !== 0 && Math.abs(value) < 0.5 * 10 ** -d) d += 1;
+  return fmt(value, d);
+};
 /** reason(바뀐 것의 이름 또는 그 목록)에 keys 가운데 하나라도 있으면 참. reason이 없으면(처음 그릴 때) 언제나 참. */
 export const touches = (reason, keys) => !reason || [].concat(reason).some(r => keys.includes(r));
 

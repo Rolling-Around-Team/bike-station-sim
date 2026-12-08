@@ -1,6 +1,6 @@
 // 작은 SVG 차트 도구. 외부 라이브러리 없이 그린다.
 // 원칙: 얇은 막대, 값은 막대 옆에 직접 표기, 색만으로 구분하지 않기(부호·이름을 글자로 적는다), 표로 보기 제공.
-import { esc, fmt } from './panels.js';
+import { esc, fmt, fmtFine } from './panels.js';
 
 const INK = '#16211d', INK2 = '#47544f', GRID = '#e3e8e4';
 // 워터폴의 색: 더하는 것(파랑) · 빼는 것(황토) · 합계(초록, 0 아래면 빨강). 색만으로 읽지 않게 번호와 부호를 글자로 같이 적는다.
@@ -55,7 +55,12 @@ export function waterfallChart(steps, { unit = 't', title = '', compact = false 
   lo -= lo < 0 ? pad : 0; hi += pad;
   const y = v => top + (hi - v) / (hi - lo) * (H - top - bottom);
   const slot = (W - left - right) / bars.length, bw = Math.min(58, slot * 0.6);
-  const ticks = niceTicks(lo, hi, 4), digits = tickDigits(ticks);
+  // 눈금선은 막대가 닿는 범위 안에만 긋는다. 맨 위·맨 아래 여백은 값 라벨이 놓이는 자리다.
+  const all = niceTicks(lo, hi, 4), digits = tickDigits(all);
+  const dataLo = Math.min(...values), dataHi = Math.max(...values);
+  const ticks = all.filter(t => t === 0 || (t >= dataLo && t <= dataHi));
+  const zeroY = y(0);
+  const crossesZero = at => zeroY >= at - 12 && zeroY <= at + 3;   // 기준선(0)이 라벨 글자를 가로지르는가
   let out = '';
   for (const t of ticks) out += `<line x1="${left}" x2="${W - right}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? '#75817c' : GRID}" stroke-width="${t === 0 ? 1.2 : 1}"/><text x="${left - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="${INK2}">${tickText(t, digits)}</text>`;
   bars.forEach((b, i) => {
@@ -64,10 +69,13 @@ export function waterfallChart(steps, { unit = 't', title = '', compact = false 
     const isTotal = b.kind === 'total', shown = isTotal ? b.to : b.value, deficit = isTotal && b.to < 0;
     const color = isTotal ? (deficit ? TONE.totalNeg : TONE.totalPos) : b.kind === 'gain' ? TONE.gain : TONE.loss;
     const sign = isTotal ? '=' : b.kind === 'gain' ? '+' : '−';
-    const text = `${sign} ${isTotal && shown < 0 ? '−' : ''}${fmt(Math.abs(shown), 1)}`;
-    const labelY = (isTotal ? shown >= 0 : true) ? y0 - 6 : y1 + 15;
+    const amount = fmtFine(Math.abs(shown), 1);
+    const text = `${sign} ${isTotal && shown < 0 && /[1-9]/.test(amount) ? '−' : ''}${amount}`;
+    // 값 라벨은 막대 위에 적는다. 0 아래 합계는 막대 끝(아래)에, 0 바로 밑에서 시작하는 막대는 기준선과 겹치지 않게 아래에 적는다.
+    const above = y0 - 6, below = y1 + 15;
+    const labelY = deficit || (!isTotal && crossesZero(above) && !crossesZero(below)) ? below : above;
     out += `<rect x="${x0}" y="${y0}" width="${bw}" height="${Math.max(2, y1 - y0)}" rx="4" fill="${color}"${isTotal && !b.final ? ' fill-opacity="0.72"' : ''}${tip(`${b.no ?? ''} ${b.label.replace(/\n/g, ' ')}: ${sign === '−' || shown < 0 ? '−' : ''}${fmt(Math.abs(shown), 2)} ${unit}`)}/>`;
-    out += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="${b.final ? 14 : 12.5}" font-weight="${b.final ? 750 : 650}" fill="${deficit ? TONE.totalNeg : INK}">${esc(text)}</text>`;
+    out += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="${b.final ? 14 : 12.5}" font-weight="${b.final ? 750 : 650}" fill="${deficit ? TONE.totalNeg : INK}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${esc(text)}</text>`;
     if (i < bars.length - 1) out += `<line x1="${x0 + bw}" x2="${cx + slot - bw / 2}" y1="${y(b.to)}" y2="${y(b.to)}" stroke="#aab3ae" stroke-width="1" stroke-dasharray="2 2"/>`;
     const names = b.label.split('\n');
     out += `<text x="${cx}" y="${H - bottom + 17}" text-anchor="middle" font-size="12" font-weight="750" fill="${color}">${esc(b.no ?? '')}</text>`;
