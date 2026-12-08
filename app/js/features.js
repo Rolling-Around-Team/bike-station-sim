@@ -72,7 +72,12 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     const who = [r.age_band, r.sex].filter(Boolean).join(' ');
     const trip = `${esc(r.depart ?? '')} 출발 → ${esc(r.place_name ?? '목적지')}`;
     let prob = '';
-    if (!r.model) prob = '<p class="pop-note">수단이 고정된 통행이라 따릉이 선택 확률을 계산하지 않습니다.</p>';
+    if (!r.model) {
+      // 만 13세 미만은 따릉이를 혼자 빌릴 수 없어 계산에서 뺀다(변환 도구가 under_min_age로 표시해 둔다)
+      prob = `<p class="pop-note">${r.under_min_age
+        ? '만 13세 미만이어서 따릉이를 혼자 빌릴 수 없는 주민입니다. 지도에는 평소 수단으로 움직이는 모습만 보이고, 선택 확률 계산에는 넣지 않습니다.'
+        : '수단이 고정된 통행이라 따릉이 선택 확률을 계산하지 않습니다.'}</p>`;
+    }
     else {
       const p0 = d.pAsis[TT] * 100, p1 = d.pPost[TT] * 100, up = post && d.dp > 0;
       const near = (a, b) => (post && b < a ? `${fmt(a)} → <b>${fmt(b)} m</b>` : `${fmt(a)} m`);
