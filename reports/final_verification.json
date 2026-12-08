@@ -1,65 +1,72 @@
 {
- "generated_at": "2026-12-04T13:51:00",
+ "generated_at": "2026-12-05T18:36:24",
  "passed": false,
  "failures": [
-  "Phase 1: extract.no_unlisted_files",
-  "Phase 4: boundaries.attribution_on_page"
+  "Phase 6: browser.m.zz_e2e.under13_resident_on_map_with_plain_explanation"
  ],
- "skipped": [
-  "브라우저 점검(--quick 이거나 Node·Playwright 없음)"
- ],
+ "skipped": [],
  "phases": [
   {
    "phase": 1,
+   "own_browser": false,
    "total": 15,
-   "failed": 1,
+   "failed": 0,
    "skipped": 2,
-   "failures": [
-    "extract.no_unlisted_files"
-   ]
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 2,
+   "own_browser": false,
    "total": 15,
    "failed": 0,
    "skipped": 1,
-   "failures": []
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 3,
+   "own_browser": false,
    "total": 7,
    "failed": 0,
    "skipped": 1,
-   "failures": []
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 4,
-   "total": 41,
-   "failed": 1,
+   "own_browser": false,
+   "total": 43,
+   "failed": 0,
    "skipped": 1,
-   "failures": [
-    "boundaries.attribution_on_page"
-   ]
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 5,
-   "total": 13,
+   "own_browser": true,
+   "total": 181,
    "failed": 0,
-   "skipped": 1,
-   "failures": []
+   "skipped": 0,
+   "failures": [],
+   "browser_checks": 181
   },
   {
    "phase": 6,
-   "total": 42,
-   "failed": 0,
-   "skipped": 1,
-   "failures": []
+   "own_browser": true,
+   "total": 168,
+   "failed": 1,
+   "skipped": 0,
+   "failures": [
+    "browser.m.zz_e2e.under13_resident_on_map_with_plain_explanation"
+   ],
+   "browser_checks": 133
   }
  ],
  "static": {
   "files": 171,
   "total_mb": 30.35,
-  "references_checked": 534,
+  "references_checked": 536,
   "broken_references": 0,
   "root_absolute_references": 0
  },
@@ -70,10 +77,65 @@
   "not_200": 0
  },
  "browser_root": {
-  "ran": false
+  "ran": true,
+  "total": 519,
+  "failed": [],
+  "districts": [
+   "gangseo",
+   "yangcheon",
+   "gwangjin",
+   "songpa"
+  ],
+  "sections": [
+   "first",
+   "dialogs",
+   "flow",
+   "parity",
+   "3d",
+   "sizes",
+   "url",
+   "llm"
+  ],
+  "pages_opened": 23,
+  "requests_total": 1244,
+  "failed_requests": [],
+  "problems": 0,
+  "phrases": {
+   "strings": 6654,
+   "characters": 948189,
+   "hits": 0,
+   "storeNames": 0
+  },
+  "seconds": 242
  },
  "browser_subpath": {
-  "ran": false
+  "ran": true,
+  "total": 208,
+  "failed": [],
+  "districts": [
+   "gangseo"
+  ],
+  "sections": [
+   "first",
+   "dialogs",
+   "flow",
+   "parity",
+   "3d",
+   "sizes",
+   "url",
+   "llm"
+  ],
+  "pages_opened": 23,
+  "requests_total": 1181,
+  "failed_requests": [],
+  "problems": 0,
+  "phrases": {
+   "strings": 2928,
+   "characters": 339864,
+   "hits": 0,
+   "storeNames": 0
+  },
+  "seconds": 126
  },
  "engine_parity": {
   "passed": true,
@@ -82,17 +144,17 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 20.604838,
-   "evaluate_median_with_bootstrap": 2.011919999999975,
+   "engine_setup": 16.877471,
+   "evaluate_median_with_bootstrap": 1.6520829999999904,
    "under_100ms": true
   }
  },
  "negotiation": {
   "passed": true,
-  "checks": 39,
+  "checks": 40,
   "n5": {
    "n": 5,
-   "ms": 54.4,
+   "ms": 50.5,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -115,6 +177,10 @@
     "선교교회(화곡8동)"
    ]
   }
+ },
+ "pins_review": {
+  "passed": true,
+  "checks": 77
  },
  "districts": [
   {
@@ -189,9 +255,9 @@
     "consensus_n5": [
      "샘플 후보지 009",
      "샘플 후보지 006",
-     "샘플 후보지 019",
+     "샘플 후보지 002",
      "샘플 후보지 016",
-     "샘플 후보지 002"
+     "샘플 후보지 019"
     ]
    }
   },
@@ -221,8 +287,14 @@
   }
  ],
  "first_load": {
-  "desktop": null,
-  "mobile": null
+  "phone": {
+   "requests": 43,
+   "megabytes": 1.26
+  },
+  "wide": {
+   "requests": 43,
+   "megabytes": 1.26
+  }
  },
  "world_day": {
   "passed": true,

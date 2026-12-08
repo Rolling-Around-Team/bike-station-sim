@@ -7,7 +7,8 @@
     "serve": "python scripts/serve.py",
     "check": "python scripts/check_site.py",
     "validate": "python scripts/validate_district_data.py",
-    "test": "node scripts/test_engine_parity.mjs && node scripts/test_negotiation.mjs && node scripts/test_world_day.mjs && python scripts/test_district_pack.py",
+    "test": "node scripts/test_engine_parity.mjs && node scripts/test_negotiation.mjs && node scripts/test_pins_review.mjs && node scripts/test_world_day.mjs && python scripts/test_district_pack.py",
+    "browser": "node scripts/browser_check.cjs",
     "pack": "python scripts/build_district_pack.py",
     "indoor": "node scripts/build_indoor_record.mjs",
     "verify": "python scripts/verify_all.py"

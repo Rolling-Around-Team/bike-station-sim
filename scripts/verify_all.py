@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """전체 검증을 한 번에 돌리고 요약 보고서를 낸다.
 
-    python scripts/verify_all.py            # 브라우저 포함(몇 분 걸린다)
+    python scripts/verify_all.py            # 브라우저 포함(10분 안팎)
     python scripts/verify_all.py --quick    # 브라우저 없이 정적 점검과 Node 시험만
 
 순서
-1. Phase 1~6 점검(정적 부분과 Node 시험. Phase 6은 새 자치구를 실제로 만들어 브라우저로 여는 것까지 한다)
-2. 파이썬 기본 서버(python -m http.server)로 app/ 을 띄워 모든 파일을 실제로 요청하고(전부 200인지), 같은 서버에서 브라우저 점검 전체(Phase 1~5)를 돌린다.
-   Phase 5의 일부는 3D 자산이 하나도 없고 표준 자료 네 파일만 든 사본 사이트를 따로 띄워 확인한다
-3. GitHub Pages처럼 하위 경로에 띄워 브라우저 점검(Phase 1·4·5)을 한 번 더 돌린다
+1. Phase 1~6 점검(정적 부분과 Node 시험). Phase 5·6은 그 스크립트만 할 수 있는 브라우저 점검도 여기서 한다.
+   Phase 5: 3D 자산 없이 표준 자료 네 파일만 든 사본 사이트를 따로 띄워, 같은 자료의 원래 사이트와 같은 입지 · 같은 수치가 나오는지 본다
+   Phase 6: 새 자치구를 실제로 만들어 화면에서 여는 것까지 한다
+2. 파이썬 기본 서버(python -m http.server)로 app/ 을 띄워 모든 파일을 실제로 요청하고(전부 200인지),
+   같은 서버에서 화면 전수 점검(scripts/browser_check.cjs)을 모든 구간 · 모든 자치구로 돌린다
+3. GitHub Pages처럼 하위 경로에 띄워 화면 전수 점검을 한 번 더 돌린다(모든 구간, 자치구는 기본 자치구 하나)
 4. reports/FINAL_VERIFICATION.md 와 reports/final_verification.json 을 쓰고 요약을 출력한다
 """
 from __future__ import annotations
@@ -16,7 +18,6 @@ from __future__ import annotations
 import datetime
 import json
 import os
-import shutil
 import socket
 import subprocess
 import sys
@@ -27,29 +28,31 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import tempfile  # noqa: E402
 
 import check_site  # noqa: E402
 from _verify_common import APP, REPO, REPORTS, LocalServer, browser_available, free_port, run_browser_checks  # noqa: E402
-from verify_phase5 import build_standard_only_site  # noqa: E402
 
 PHASES = (1, 2, 3, 4, 5, 6)
+# 이 두 단계의 브라우저 점검은 그 스크립트만 할 수 있다(사본 사이트를 만들어 띄우기, 새 자치구를 만들어 열기).
+# 나머지 단계의 브라우저 점검은 아래 2 · 3번의 화면 전수 점검에 모두 들어 있어 여기서는 다시 돌리지 않는다.
+OWN_BROWSER = (5, 6)
+OWN_BROWSER_NOTE = {5: "표준 자료 네 파일만 든 사본 사이트", 6: "새 자치구 만들어 열기"}
 
 
 def run_phase_scripts(quick: bool) -> list:
     rows = []
-    env = {**os.environ, "VERIFY_SKIP_BROWSER": "1"}
+    skip_env = {**os.environ, "VERIFY_SKIP_BROWSER": "1"}
     for n in PHASES:
-        # Phase 6은 시험용 자치구를 만들어 둔 동안에만 브라우저로 열 수 있어, 그 스크립트가 직접 브라우저 점검을 한다
-        own_browser = n == 6 and not quick
+        own_browser = n in OWN_BROWSER and not quick
         print(f"\n=== Phase {n} 점검({'정적·Node·브라우저' if own_browser else '정적·Node'}) ===")
-        proc = subprocess.run([sys.executable, str(REPO / "scripts" / f"verify_phase{n}.py")], capture_output=True, text=True, cwd=REPO, env=os.environ if own_browser else env)
+        proc = subprocess.run([sys.executable, str(REPO / "scripts" / f"verify_phase{n}.py")], capture_output=True, text=True, cwd=REPO, env=os.environ if own_browser else skip_env)
         for line in proc.stdout.splitlines():
             if "[실패]" in line or "검증:" in line:
                 print(line)
         rep = json.loads((REPORTS / f"phase{n}_verification.json").read_text(encoding="utf-8"))
-        rows.append({"phase": n, "total": rep["checks_total"], "failed": rep["checks_failed"], "skipped": rep["checks_skipped"],
-                     "failures": [c["id"] for c in rep["checks"] if not c["ok"] and not c["skipped"]]})
+        rows.append({"phase": n, "own_browser": own_browser, "total": rep["checks_total"], "failed": rep["checks_failed"], "skipped": rep["checks_skipped"],
+                     "failures": [c["id"] for c in rep["checks"] if not c["ok"] and not c["skipped"]],
+                     "browser_checks": sum(c["id"].startswith("browser.") and not c["skipped"] and ".info." not in c["id"] for c in rep["checks"])})
     return rows
 
 
@@ -104,15 +107,55 @@ def crawl(base: str) -> dict:
 
 
 def browser_summary(result: dict | None) -> dict:
+    """화면 전수 점검 결과에서 보고서에 쓸 것만 추린다. 이름이 info. 로 시작하는 것은 참고 값이라 점검 수에 넣지 않는다."""
     if result is None:
         return {"ran": False}
     real = [c for c in result["checks"] if not c["id"].startswith("info.")]
-    return {"ran": True, "total": len(real), "failed": [c["id"] for c in real if not c["ok"]], "pages_opened": result.get("pages_opened"),
-            "requests_total": result.get("requests_total"), "failed_requests": result.get("failed_requests", []), "checks": result["checks"]}
+    return {"ran": True, "total": len(real), "failed": [c["id"] for c in real if not c["ok"]], "districts": result.get("districts", []), "sections": result.get("sections", []),
+            "pages_opened": result.get("pages_opened"), "requests_total": result.get("requests_total"), "failed_requests": result.get("failed_requests", []),
+            "problems": len(result.get("problems", [])), "phrases": result.get("phrases"), "seconds": result.get("seconds"), "checks": result["checks"]}
 
 
 def info(checks: list, key: str):
     return next((c.get("detail") for c in checks if c["id"] == key), None)
+
+
+def count(checks: list, test) -> tuple:
+    """조건에 맞는 점검의 (개수, 실패 수). 참고 값은 세지 않는다."""
+    hit = [c for c in checks if not c["id"].startswith("info.") and test(c["id"])]
+    return len(hit), sum(not c["ok"] for c in hit)
+
+
+def flow_name(check_id: str) -> str | None:
+    """자치구별 화면 조작 점검(d.<자치구>.<이름>, m.<자치구>.<이름>)의 이름 부분. 그 꼴이 아니면 None."""
+    parts = check_id.split(".", 2)
+    return parts[2] if len(parts) == 3 and parts[0] in ("d", "m") else None
+
+
+# 보고서에서 항목별로 묶어 세기 위한 이름들(scripts/browser_check.cjs 의 점검 이름)
+BEFORE_FLOW = {"before_hides_new_stations_and_rings", "before_banner_is_current_operation", "before_panel_follows_single_state", "after_restores_plan", "before_hides_my_pins_too"}
+BEFORE_OTHER = {"first.single_before_after_control", "url.policy=asis", "3d.before_after_works_in_3d", "3d.same_resident_before_install_uses_usual_mode"}
+SAME_K_FLOW = {"same_k_for_all_four_plans_at_3_5_10", "slider_sets_same_k_for_all_four", "solo_plan_applies_with_same_k", "my_plan_vs_ai_top_n_same_count", "pin_delete_updates_fair_comparison"}
+SAME_K_OTHER = {"first.k_control_quick_3_5_10_and_slider", "first.plan_chooser_is_four_ai_plans", "first.starts_with_consensus_k5"}
+PIN_FLOW_EXTRA = {"outside_boundary_blocked_with_toast", "four_agents_review_with_o_triangle_x", "agents_tab_leads_with_my_pin_verdicts"}
+
+
+def is_before(i: str) -> bool:
+    return flow_name(i) in BEFORE_FLOW or i in BEFORE_OTHER
+
+
+def is_same_k(i: str) -> bool:
+    return flow_name(i) in SAME_K_FLOW or i in SAME_K_OTHER
+
+
+def is_pin(i: str) -> bool:
+    name = flow_name(i)
+    return name is not None and name not in BEFORE_FLOW and name not in SAME_K_FLOW and ("pin" in name or name in PIN_FLOW_EXTRA)
+
+
+def phase_report(n: int) -> list:
+    path = REPORTS / f"phase{n}_verification.json"
+    return json.loads(path.read_text(encoding="utf-8"))["checks"] if path.exists() else []
 
 
 def main() -> int:
@@ -122,32 +165,31 @@ def main() -> int:
 
     print("\n=== 정적 점검과 자료 ===")
     site = check_site.check(APP)
-    parity = json.loads((REPORTS / "engine_parity.json").read_text(encoding="utf-8")) if (REPORTS / "engine_parity.json").exists() else None
-    world_day = json.loads((REPORTS / "world_day_test.json").read_text(encoding="utf-8")) if (REPORTS / "world_day_test.json").exists() else None
-    pack = json.loads((REPORTS / "district_pack_test.json").read_text(encoding="utf-8")) if (REPORTS / "district_pack_test.json").exists() else None
-    nego = json.loads((REPORTS / "negotiation_test.json").read_text(encoding="utf-8")) if (REPORTS / "negotiation_test.json").exists() else None
-    districts = json.loads((REPORTS / "district_validation.json").read_text(encoding="utf-8")) if (REPORTS / "district_validation.json").exists() else None
+    load = lambda name: json.loads((REPORTS / name).read_text(encoding="utf-8")) if (REPORTS / name).exists() else None  # noqa: E731
+    parity, world_day, pack = load("engine_parity.json"), load("world_day_test.json"), load("district_pack_test.json")
+    nego, pins, districts = load("negotiation_test.json"), load("pins_review_test.json"), load("district_validation.json")
+    config = json.loads((APP / "data" / "app-config.json").read_text(encoding="utf-8"))
+    default = config["default_district"]
     print(f"파일 {site['files']}개 · {site['total_mb']}MB · 확인한 참조 {site['references_checked']}건 · 깨진 참조 {len(site['broken_references'])}건")
 
     print("\n=== python -m http.server 로 전수 요청 ===")
     root_browser = sub_browser = None
-    with tempfile.TemporaryDirectory() as tmp:
-        standard_site = build_standard_only_site(Path(tmp))["root"]        # 3D 자산 없이 표준 자료 네 파일만 든 사본
-        with StockServer() as srv:
-            crawled = crawl(srv.url)
-            print(f"파일 {crawled['files']}개 요청 · 200이 아닌 응답 {len(crawled['not_200'])}건 · index.html {'정상' if crawled['index_ok'] else '이상'}")
-            if not quick:
-                ok, why = browser_available()
-                if ok:
-                    print("브라우저 점검 전체(Phase 1~5)를 같은 서버에서 돌리는 중…")
-                    with LocalServer("/", root=standard_site) as std:
-                        root_browser = run_browser_checks(srv.url, 5, "final_root", timeout=3600, url2=std.url)
-                else:
-                    print(f"(브라우저 점검 건너뜀: {why})")
-        if not quick and root_browser is not None:
-            print("\n=== 하위 경로(/bike-station-sim/)에서 브라우저 점검(Phase 1·4·5) ===")
-            with LocalServer("/bike-station-sim/") as srv, LocalServer("/standard-only/", root=standard_site) as std:
-                sub_browser = run_browser_checks(srv.url, 5, "final_subpath", timeout=3000, only="1,4,5", url2=std.url)
+    why_no_browser = "--quick" if quick else None
+    with StockServer() as srv:
+        crawled = crawl(srv.url)
+        print(f"파일 {crawled['files']}개 요청 · 200이 아닌 응답 {len(crawled['not_200'])}건 · index.html {'정상' if crawled['index_ok'] else '이상'}")
+        if not quick:
+            ok, why = browser_available()
+            if ok:
+                print("화면 전수 점검(모든 구간 · 모든 자치구)을 같은 서버에서 돌리는 중…")
+                root_browser = run_browser_checks(srv.url, "final_root", timeout=3600)
+            else:
+                why_no_browser = why
+                print(f"(브라우저 점검 건너뜀: {why})")
+    if not quick and root_browser is not None:
+        print(f"\n=== 하위 경로(/bike-station-sim/)에서 화면 전수 점검(모든 구간 · {default}) ===")
+        with LocalServer("/bike-station-sim/") as srv:
+            sub_browser = run_browser_checks(srv.url, "final_subpath", timeout=3000, districts=default)
     rb, sb = browser_summary(root_browser), browser_summary(sub_browser)
 
     # --- 종합 ---
@@ -159,15 +201,15 @@ def main() -> int:
         failures.append("정적 점검 실패")
     for name, b in (("브라우저(루트)", rb), ("브라우저(하위 경로)", sb)):
         if b["ran"]:
-            failures += [f"{name}: {x}" for x in b["failed"]] + [f"{name} 요청 실패: {x}" for x in b["failed_requests"]]
+            failures += [f"{name}: {x}" for x in b["failed"]]
     skipped = []
     if not rb["ran"]:
-        skipped.append("브라우저 점검(--quick 이거나 Node·Playwright 없음)")
+        skipped.append(f"브라우저 점검({why_no_browser or 'Node·Playwright 없음'})")
     passed = not failures
 
     n5 = next((r for r in (nego or {}).get("per_n", []) if r["n"] == 5), None)
-    mobile = [c for c in rb.get("checks", []) if "mobile" in c["id"] and "overflow" in c["id"]]
-    desktop_req, mobile_req = info(rb.get("checks", []), "info.desktop_requests"), info(rb.get("checks", []), "info.mobile_requests")
+    rc = rb.get("checks", [])
+    load_phone, load_wide = info(rc, "info.first.load_phone"), info(rc, "info.first.load_wide")
     summary = {
         "generated_at": started.isoformat(timespec="seconds"), "passed": passed, "failures": failures, "skipped": skipped,
         "phases": phases, "static": {k: site[k] for k in ("files", "total_mb", "references_checked")} | {"broken_references": len(site["broken_references"]), "root_absolute_references": len(site["root_absolute_references"])},
@@ -176,8 +218,9 @@ def main() -> int:
         "engine_parity": parity and {"passed": parity["passed"], "cases": parity["cases"], "values_compared": sum(g["compared"] for g in parity["groups"].values()),
                                      "max_rel_diff": max(g["max_rel_diff"] for g in parity["groups"].values()), "tolerance": 1e-6, "timing_ms": parity["timing_ms"]},
         "negotiation": nego and {"passed": nego["passed"], "checks": nego["total"], "n5": n5},
+        "pins_review": pins and {"passed": pins["passed"], "checks": pins["total"]},
         "districts": districts and [{"id": d["id"], "name": d["name"], "status": d["status"], "passed": d["passed"], "warnings": len(d["warnings"]), "facts": d["facts"]} for d in districts["districts"]],
-        "first_load": {"desktop": desktop_req, "mobile": mobile_req},
+        "first_load": {"phone": load_phone, "wide": load_wide},
         "world_day": world_day and {"passed": world_day["passed"], "checks": world_day["total"], "summaries": world_day["summaries"]},
         "district_pack": pack and {"passed": pack["passed"], "checks": pack["total"], "max_abs_diff": {c["id"]: c["detail"] for c in pack["checks"] if "max_abs_diff" in c["id"]}},
     }
@@ -191,41 +234,69 @@ def main() -> int:
     L.append(f"- 결과: **{'전부 통과' if passed else f'실패 {len(failures)}건'}**" + (f" · 건너뜀 {len(skipped)}건" if skipped else ""))
     L.append("")
     if rb["ran"]:
-        L.append("Phase별 스크립트의 브라우저 점검은 아래 두 줄(루트 주소, 하위 경로)에서 한 번에 돌렸다.")
+        L.append("Phase 1~4의 브라우저 점검은 아래 화면 전수 점검 두 줄(루트 주소, 하위 경로)에 모두 들어 있다. "
+                 "Phase 5·6은 그 단계에서만 만들 수 있는 사이트(네 파일만 든 사본, 새로 만든 자치구)를 직접 띄워 본다.")
         L.append("")
     L.append("| 영역 | 점검 수 | 실패 |")
     L.append("|---|---:|---:|")
     for p in phases:
-        kind = "정적·Node·브라우저(새 자치구 만들어 열기)" if p["phase"] == 6 and not quick else "정적·Node"
+        kind = f"정적·Node·브라우저: {OWN_BROWSER_NOTE[p['phase']]}" if p["own_browser"] else "정적·Node"
         L.append(f"| Phase {p['phase']} ({kind}) | {p['total']} | {p['failed']} |")
     L.append(f"| python -m http.server 전수 요청 | 파일 {crawled['files']}개 | {len(crawled['not_200'])} |")
     if rb["ran"]:
-        L.append(f"| 브라우저, 루트 주소 (Phase 1~5) | {rb['total']} | {len(rb['failed'])} |")
+        L.append(f"| 화면 전수 점검, 루트 주소 (자치구 {len(rb['districts'])}곳) | {rb['total']} | {len(rb['failed'])} |")
     if sb["ran"]:
-        L.append(f"| 브라우저, 하위 경로 /bike-station-sim/ (Phase 1·4·5) | {sb['total']} | {len(sb['failed'])} |")
+        L.append(f"| 화면 전수 점검, 하위 경로 /bike-station-sim/ (자치구 {len(sb['districts'])}곳) | {sb['total']} | {len(sb['failed'])} |")
     L.append("")
     L.append("## 깨진 링크와 404")
     L.append("")
     L.append(f"- 배포 폴더의 파일 {crawled['files']}개({crawled['megabytes']}MB)를 `python -m http.server`로 하나씩 요청: 200이 아닌 응답 {len(crawled['not_200'])}건")
     L.append(f"- 코드와 자료 안의 참조 {site['references_checked']}건: 깨진 참조 {len(site['broken_references'])}건, 루트 절대경로 {len(site['root_absolute_references'])}건")
     if rb["ran"]:
-        L.append(f"- 브라우저로 화면 {rb['pages_opened']}개를 열어 조작하는 동안 같은 서버로 간 요청 {rb['requests_total']:,}건: 4xx·5xx {len(rb['failed_requests'])}건")
+        L.append(f"- 브라우저로 화면 {rb['pages_opened']}개를 열어 조작하는 동안 같은 서버로 간 요청 {rb['requests_total']:,}건: 4xx·5xx·실패 {len(rb['failed_requests'])}건, 콘솔·페이지 오류 {rb['problems'] - len(rb['failed_requests'])}건")
     if sb["ran"]:
-        L.append(f"- 하위 경로에서 화면 {sb['pages_opened']}개, 요청 {sb['requests_total']:,}건: 4xx·5xx {len(sb['failed_requests'])}건")
+        L.append(f"- 하위 경로에서 화면 {sb['pages_opened']}개, 요청 {sb['requests_total']:,}건: 4xx·5xx·실패 {len(sb['failed_requests'])}건, 콘솔·페이지 오류 {sb['problems'] - len(sb['failed_requests'])}건")
     L.append("")
+    if rb["ran"]:
+        ph = rb["phrases"] or {}
+        first_total, first_bad = count(rc, lambda i: i.startswith("first."))
+        modal_total, modal_bad = count(rc, lambda i: i.startswith(("modal.", "qr.")))
+        asis_total, asis_bad = count(rc, is_before)
+        k_total, k_bad = count(rc, is_same_k)
+        pin_total, pin_bad = count(rc, is_pin)
+        L.append("## 화면(첫 화면 · 설치 전 · 대여소 수 · 핀 심사 · 화면에 나오는 글자)")
+        L.append("")
+        L.append(f"- 자치구 {len(rb['districts'])}곳({', '.join(rb['districts'])})을 넓은 화면과 휴대폰 화면에서 각각 처음부터 끝까지 조작: "
+                 f"넓은 화면 {count(rc, lambda i: i.startswith('d.'))[0]}건, 휴대폰 화면 {count(rc, lambda i: i.startswith('m.'))[0]}건 → 실패 {count(rc, lambda i: i.startswith(('d.', 'm.')))[1]}건")
+        L.append(f"- 첫 화면(2D 지도 · 08:00 · 세 탭 · 경계 밖 가림 · 범례 접힘 등) {first_total}건 → 실패 {first_bad}건. 모형·기준 창과 QR 창 {modal_total}건 → 실패 {modal_bad}건")
+        L.append(f"- 설치 전 전환(신규 대여소 표시 · 접근 단축 테두리 · 안내 문구가 사라지고 기존 대여소 수로 바뀌는지) {asis_total}건 → 실패 {asis_bad}건")
+        L.append(f"- 대여소 수(3 · 5 · 10곳과 슬라이더)를 바꿨을 때 입지안 네 가지가 같은 수로 바뀌는지, 내 배치안 N곳과 합의안 상위 N곳이 같은 수로 비교되는지 {k_total}건 → 실패 {k_bad}건")
+        L.append(f"- 지도에 핀 찍기(경계 밖 막기 · 자동 이름 · 최대 10곳 · 개별 삭제 · 전체 초기화)와 네 에이전트의 O/△/X 심사 {pin_total}건 → 실패 {pin_bad}건")
+        L.append(f"- 화면에 한 번이라도 그려진 글자 {ph.get('strings', 0):,}개({ph.get('characters', 0):,}자)에서 개발용 · 발표용 문구 {ph.get('hits', 0)}건"
+                 + (f" (편의점 이름에 든 '○편' {ph['storeNames']}건은 금지 문구가 아니어서 따로 셌다)" if ph.get("storeNames") else ""))
+        L.append("")
     if parity:
         e = summary["engine_parity"]
-        L.append("## 4·5편 수식과 JS 값")
+        L.append("## 파이썬 원본 수식과 JS 값")
         L.append("")
         L.append(f"- 대여소 집합 {e['cases']}가지에서 값 {e['values_compared']:,}개 비교: 최대 상대 오차 {e['max_rel_diff']:.2e} (기준 1e-6) → {'일치' if e['passed'] else '불일치'}")
         L.append(f"- 부트스트랩 95% 구간(1,000회, 고정 시드)도 파이썬 값과 일치. 평가 1회 {e['timing_ms']['evaluate_median_with_bootstrap']:.2f}ms(기준 100ms)")
+        if rb["ran"]:
+            par_total, par_bad = count(rc, lambda i: i.startswith("parity."))
+            L.append(f"- 브라우저 안에서 실제로 돈 엔진의 값도 같은 기준값과 대조: {par_total}건 → 실패 {par_bad}건")
         L.append("")
     if nego and n5:
-        L.append("## 에이전트 협상")
+        L.append("## 에이전트 협상과 핀 심사")
         L.append("")
-        L.append(f"- 협상 엔진 시험 {nego['total']}건 {'통과' if nego['passed'] else '실패'}. N=3~10 모두에서 한 곳을 바꾼 조합을 계산 엔진 값으로 전수 검산")
+        L.append(f"- 협상 엔진 시험 {nego['total']}건 {'통과' if nego['passed'] else '실패'}. N=3~10 모두에서 한 곳을 바꾼 조합을 계산 엔진 값으로 전수 검산. "
+                 "요약 파일이 있을 때와 없을 때(표준 자료 네 파일만) 같은 합의안이 나오는지도 본다")
         L.append(f"- N=5 합의안: {', '.join(n5['consensus'])}")
         L.append(f"- 만족도: 탄소감축 {n5['satisfaction']['carbon'] * 100:.0f}%, 교통복지 {n5['satisfaction']['welfare'] * 100:.0f}%, 예산효율 {n5['satisfaction']['budget'] * 100:.0f}% · 한 곳 교체 {n5['swaps']}가지 가운데 더 나은 안 {n5['better']}개")
+        if pins:
+            L.append(f"- 핀 계산 · 심사 시험 {pins['total']}건 {'통과' if pins['passed'] else '실패'}(임의 좌표의 재계산, O/△/X 판정 규칙, 200m 중복 · 설치제한구역 · 대안 제안)")
+        if rb["ran"]:
+            llm_total, llm_bad = count(rc, lambda i: i.startswith("llm."))
+            L.append(f"- 선택 기능인 LLM 연결은 가짜 서버로 요청 형식 · 수치 지킴이 · 실패 처리만 확인: {llm_total}건 → 실패 {llm_bad}건")
         L.append("")
     if world_day:
         g = world_day["summaries"].get("gangseo", {})
@@ -237,10 +308,15 @@ def main() -> int:
             pl = ind.get("places", {})
             L.append(f"- 강서구 실내 기록: 방 {ind.get('spaces')}곳(집 {ind.get('kinds', {}).get('home')}곳 포함). 목적지는 건물 안 {pl.get('inside', 0) + pl.get('snapped', 0) + pl.get('ambiguous_resolved', 0)}명, "
                      f"건물 밖 활동 {pl.get('open_air', 0) + pl.get('unbound', 0)}명(그 자리에 서 있는 모습), 환승 지점 {pl.get('gateway', 0)}명(구 밖으로 나가므로 표식만)")
-        p5 = [c for c in rb.get("checks", []) if c["id"].startswith("p5.")]
-        if p5:
-            L.append(f"- 브라우저: 방 안의 주민, 대여소에서 빌려 타고 반납하는 장면, 대여소 자전거 수 변화 등 3D 점검 {sum(c['id'].startswith('p5.world.') for c in p5)}건, "
-                     f"3D 자산 없이 표준 자료 네 파일만 든 사이트 점검 {sum(c['id'].startswith('p5.std.') for c in p5)}건 → 실패 {sum(not c['ok'] for c in p5)}건")
+        if rb["ran"]:
+            w_total, w_bad = count(rc, lambda i: i.startswith("3d."))
+            L.append(f"- 브라우저: 지도 위 보조 단추로 3D 열기, 방 안의 주민, 대여소에서 빌려 타고 반납하는 장면, 대여소 자전거 수 변화, 설치 전의 같은 주민, WebGL이 없을 때 2D 유지 등 {w_total}건 → 실패 {w_bad}건")
+        p5 = phase_report(5)
+        std = [c for c in p5 if c["id"].startswith("browser.standard_only.") and not c["skipped"] and ".info." not in c["id"]]
+        if std:
+            same = [c for c in std if ".same." in c["id"]]
+            L.append(f"- 3D 자산 없이 표준 자료 네 파일만 든 사본 사이트를 넓은 화면 · 휴대폰에서 처음부터 끝까지 조작: {len(std)}건"
+                     f"(그 가운데 같은 자료의 원래 사이트와 입지 · 연간 수치 · 신뢰구간 · 핀 심사를 견준 것 {len(same)}건) → 실패 {sum(not c['ok'] for c in std)}건")
         L.append("")
     if pack:
         diffs = [c["detail"] for c in pack["checks"] if "max_abs_diff" in c["id"] and c["detail"]]
@@ -251,7 +327,8 @@ def main() -> int:
                  + (", 1~3편 원본 그대로" if any(c["id"].startswith("original.") for c in pack["checks"]) else "") + f")으로 만든 결과가 기존 강서구 자료와 일치: 효용·확률 최대 차이 {worst:.1e}, 후보지 307곳·기존 대여소·경계 동일")
         p6 = next((p for p in phases if p["phase"] == 6), None)
         if p6:
-            L.append(f"- 새 자치구를 실제로 한 번 만들어 보는 과정(작업 폴더 → 한 줄 실행 → 탭 등록 → 브라우저 확인 → 정리)과 PR 자동 검증 구성 점검 {p6['total']}건 → 실패 {p6['failed']}건")
+            opened = f"(그 자치구를 화면에서 조작한 점검 {p6['browser_checks']}건 포함)" if p6["own_browser"] else "(브라우저 확인은 건너뜀)"
+            L.append(f"- 새 자치구를 실제로 한 번 만들어 보는 과정(작업 폴더 → 한 줄 실행 → 탭 등록 → 브라우저 확인 → 정리)과 PR 자동 검증 구성 점검 {p6['total']}건{opened} → 실패 {p6['failed']}건")
         L.append("")
     if districts:
         L.append("## 자치구")
@@ -262,18 +339,23 @@ def main() -> int:
             L.append(f"| {d['name']} (`{d['id']}`) | {d['status']} | {'통과' if d['passed'] else '실패'} | {d['facts'].get('engine', '경계만')} |")
         L.append("")
     if rb["ran"]:
-        L.append("## 모바일 화면")
+        L.append("## 화면 크기별 배치와 첫 화면 전송량")
         L.append("")
-        for c in mobile:
-            L.append(f"- `{c['id']}`: {'통과' if c['ok'] else '실패'}")
-        if mobile_req and desktop_req:
-            L.append(f"- 첫 화면 전송량(압축 전): 휴대폰 {mobile_req['megabytes']}MB(요청 {mobile_req['count']}건, 3D 자료 0건), 데스크톱 {desktop_req['megabytes']}MB(요청 {desktop_req['count']}건, 3D 장면과 실내 기록 포함)")
+        lay_total, lay_bad = count(rc, lambda i: flow_name(i) in ("no_horizontal_scroll_or_overlap", "mobile_order_tabs_map_playbar_panel"))
+        size_ids = [c["id"] for c in rc if c["id"].startswith("size.")]
+        size_total, size_bad = count(rc, lambda i: i.startswith("size."))
+        sizes = sorted({i.split(".")[1] for i in size_ids}, key=lambda t: int(t.split("x")[0]))
+        L.append(f"- 자치구마다 넓은 화면(1440×900)과 휴대폰 화면(390×844)에서 가로 스크롤 · 겹침이 없는지, 휴대폰에서 자치구 탭 → 지도와 재생 줄 → 탭 3개 순서인지: {lay_total}건 → 실패 {lay_bad}건")
+        L.append(f"- 화면 크기 {len(sizes)}가지({', '.join(sizes)})에서 탭 3개와 핀 카드까지 가로 스크롤 · 겹침이 없는지, 768px 이하에서 자치구 탭이 한 줄에 들어가는지: {size_total}건 → 실패 {size_bad}건")
+        if load_phone and load_wide:
+            L.append(f"- 첫 화면 전송량(압축 전): 휴대폰 {load_phone['megabytes']}MB(요청 {load_phone['requests']}건), 넓은 화면 {load_wide['megabytes']}MB(요청 {load_wide['requests']}건). "
+                     "두 화면 모두 2D 지도로 시작하고, 3D 자료는 '3D 생활세계'를 눌렀을 때만 받는다")
         L.append("")
     L.append("## 확인하지 못한 것")
     L.append("")
     L.append("- 실제 LLM API 호출. 요청 형식과 실패 처리는 가짜 서버로만 확인했다.")
     L.append("- 실제 GitHub Pages 배포와 GitHub Actions 실행. 이 점검은 실행한 컴퓨터 안에서만 돈다. 워크플로 파일의 구성, 하위 경로 동작, 워크플로가 부르는 스크립트까지만 본다. 실제 실행 결과는 저장소의 Actions 탭에 있다.")
-    L.append("- 실제 휴대폰 기기. 휴대폰 크기의 화면을 흉내 낸 브라우저로 확인했다.")
+    L.append("- 실제 휴대폰 기기. 휴대폰 크기의 화면을 흉내 낸 브라우저로 확인했다(손가락 누르기는 터치 입력으로 흉내 냈다).")
     L.append("- 실제 그래픽 카드에서의 3D 속도. 소프트웨어 렌더러(헤드리스 브라우저)로 장면이 그려지는 것까지만 확인했다.")
     L.append("- 다른 자치구의 실제 1~3편 자료. 원클릭 변환은 강서구 입력과 견본 파일로 확인했다.")
     for s in skipped:

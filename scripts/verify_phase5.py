@@ -7,8 +7,9 @@
 - 하루 기록: 따릉이로 이동하는 주민(걷기 → 대여 → 주행 → 반납 → 걷기), 대여소 자전거 수, 설치 전·후 같은 시간표
 - 실내 기록(indoor.json): 지금 주민 자료와 맞는지, 모든 주민이 하루 종일 빠짐없이 그려지는지
 - 표준 자료 네 파일만 든 사본 사이트(3D 모듈·건물 자료·인물 모델·경로·요약 파일이 전혀 없다)를 만들어
-  브라우저에서 주민 캐릭터 이동, 배속, 비교·모형·협상이 강서구 원본과 같은 값으로 도는지
-- 브라우저: 방 안의 주민, 대여소에서 따릉이를 빌려 타고 반납하는 장면, 야외·직장 안의 주민
+  브라우저에서 전체 흐름(핀 찍기, 에이전트 심사, 같은 곳수 비교, 재생)이 오류 없이 돌고, 입지와 숫자가 강서구 원본과 같은지
+- 브라우저: 원본 사이트에서 3D 생활세계로 전환, WebGL2가 안 되는 기기
+  화면 전수 점검(scripts/browser_check.cjs)을 사본에는 flow · parity 구간과 원본 대조로, 원본에는 3d 구간으로 돌린다
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _district_lib as lib  # noqa: E402
 import validate_district_data as validator  # noqa: E402
-from _verify_common import APP, REPO, REPORTS, Checks, LocalServer, run_browser_checks  # noqa: E402
+from _verify_common import APP, REPO, Checks, LocalServer, add_browser_result, run_browser_checks  # noqa: E402
 
 STANDARD_ID = "std100"
 REQUIRED_FOUR = ["boundary.geojson", "residents.json", "existing_stations.json", "candidates.json"]
@@ -111,19 +112,27 @@ def static_checks(c: Checks) -> None:
     c.add("std.loader_skips_summary_when_declared", "entry.summary === false" in loader)
 
 
+def standard_only_browser_checks(c: Checks, tag: str = "phase5_standard_only") -> dict | None:
+    """표준 자료 네 파일만 든 사본을 띄워 전체 흐름을 돌리고, 원본 사이트와 입지 · 숫자가 같은지 본다."""
+    with tempfile.TemporaryDirectory() as tmp:
+        info = build_standard_only_site(Path(tmp))
+        with LocalServer("/") as srv, LocalServer("/standard-only/", root=info["root"]) as std:
+            result = run_browser_checks(std.url, tag, timeout=1200, only="flow,parity", same_as=srv.url)
+    add_browser_result(c, "browser.standard_only", result)
+    if result is not None:
+        ids = {x["id"] for x in result["checks"]}
+        c.add("browser.standard_only.compared_with_original_site", any(i.startswith("same.") for i in ids) and any(i.startswith(f"d.{STANDARD_ID}.") for i in ids) and any(i.startswith(f"m.{STANDARD_ID}.") for i in ids), sorted(ids)[:4])
+    return result
+
+
 def main() -> int:
     c = Checks("Phase 5 검증")
     static_checks(c)
     print("브라우저 점검")
-    with tempfile.TemporaryDirectory() as tmp:
-        info = build_standard_only_site(Path(tmp))
-        with LocalServer("/") as srv, LocalServer("/standard-only/", root=info["root"]) as std:
-            result = run_browser_checks(srv.url, 5, "phase5", timeout=1800, only="5", url2=std.url)
-    if result is None:
-        c.add("browser", True, "건너뜀", skipped=True)
-    else:
-        c.extend("browser", result["checks"])
-        c.add("browser.no_failed_requests", not result.get("failed_requests"), result.get("failed_requests", [])[:6])
+    standard_only_browser_checks(c)
+    with LocalServer("/") as srv:
+        result = run_browser_checks(srv.url, "phase5_3d", timeout=900, only="3d")
+    add_browser_result(c, "browser.world", result)
     return c.finish("phase5_verification.json")
 
 

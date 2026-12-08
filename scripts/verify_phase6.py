@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _district_lib as lib  # noqa: E402
 import validate_district_data as validator  # noqa: E402
-from _verify_common import REPO, Checks, LocalServer, run_browser_checks  # noqa: E402
+from _verify_common import REPO, Checks, LocalServer, add_browser_result, run_browser_checks  # noqa: E402
 from district_pack import candidates as cand  # noqa: E402
 from district_pack import inputs as inp  # noqa: E402
 
@@ -93,7 +93,7 @@ def workflow(c: Checks) -> None:
     path = REPO / ".github" / "workflows" / "validate-pr.yml"
     text = path.read_text(encoding="utf-8") if path.exists() else ""
     need = ["pull_request", "branches: [main]", "contents: read", 'validate_district_data.py --branch "$BRANCH" --github', "BRANCH: ${{ github.head_ref }}", "actions/checkout@", "actions/setup-python@", "actions/setup-node@",
-            "scripts/check_site.py", "scripts/check_pack_reproducible.py", "scripts/check_pr_scope.py"]
+            "scripts/check_site.py", "scripts/check_pack_reproducible.py", "scripts/check_pr_scope.py", "scripts/test_world_day.mjs", "scripts/test_pins_review.mjs"]
     c.add("workflow.validate_pr_has_required_parts", bool(text) and all(x in text for x in need), [x for x in need if x not in text])
     run_lines = [line for line in text.splitlines() if line.strip().startswith("run:")]
     c.add("workflow.branch_name_never_interpolated_into_commands", bool(run_lines) and not any("${{" in line for line in run_lines), [line.strip() for line in run_lines if "${{" in line])
@@ -108,7 +108,7 @@ def workflow(c: Checks) -> None:
     for script in sorted(set(re.findall(r"run: (?:python|node) (scripts/\S+)", text))):
         c.add(f"workflow.script_exists.{Path(script).name}", (REPO / script).exists())
     deploy = (REPO / ".github" / "workflows" / "deploy-pages.yml").read_text(encoding="utf-8")
-    c.add("workflow.deploy_also_runs_new_tests", "scripts/test_world_day.mjs" in deploy and "scripts/test_district_pack.py" in deploy)
+    c.add("workflow.deploy_also_runs_new_tests", all(x in deploy for x in ("scripts/test_world_day.mjs", "scripts/test_district_pack.py", "scripts/test_pins_review.mjs")))
 
     # 브랜치 이름에서 자치구를 읽는 규칙
     with tempfile.TemporaryDirectory() as tmp:
@@ -197,10 +197,10 @@ def end_to_end(c: Checks) -> None:
         same = run([PY, str(REPO / "scripts" / "check_pack_reproducible.py"), E2E_ID])
         c.add("e2e.committed_output_matches_inputs", same.returncode == 0 and "같다" in same.stdout, same.stdout[-200:])
 
-        # 브라우저: 새 탭이 강서구와 같은 화면으로 동작한다
+        # 브라우저: 새 탭이 강서구와 같은 화면으로 동작한다(넓은 화면과 휴대폰에서 전체 흐름, 만 13세 미만 주민 안내까지)
         print("브라우저 점검")
         with LocalServer("/") as srv:
-            result = run_browser_checks(srv.url, 6, "phase6", timeout=900, only="6")
+            result = run_browser_checks(srv.url, "phase6", timeout=900, only="flow,parity", districts=E2E_ID)
 
         # 입력만 고치고 변환을 다시 돌리지 않으면 대조 검사가 잡는다
         path = work / "inputs" / "weekday_scenarios.csv"
@@ -217,11 +217,11 @@ def end_to_end(c: Checks) -> None:
         for p in (work, data):
             shutil.rmtree(p, ignore_errors=True)
         lib.CONFIG.write_text(config_before, encoding="utf-8")
-    if result is None:
-        c.add("browser", True, "건너뜀", skipped=True)
-    else:
-        c.extend("browser", result["checks"])
-        c.add("browser.pack_built_district_was_opened", any(x["id"].startswith(f"p6.{E2E_ID}.") for x in result["checks"]), [x["id"] for x in result["checks"]][:4])
+    add_browser_result(c, "browser", result)
+    if result is not None:
+        ids = [x["id"] for x in result["checks"]]
+        c.add("browser.pack_built_district_was_opened", any(i.startswith(f"d.{E2E_ID}.") for i in ids) and any(i.startswith(f"m.{E2E_ID}.") for i in ids), ids[:4])
+        c.add("browser.under13_resident_explained_on_map", any(i.endswith(f"{E2E_ID}.under13_resident_on_map_with_plain_explanation") for i in ids), [i for i in ids if "under13" in i])
     c.add("e2e.leaves_no_residue", not work.exists() and not data.exists() and lib.CONFIG.read_text(encoding="utf-8") == config_before)
     run([PY, str(REPO / "scripts" / "validate_district_data.py")])
 

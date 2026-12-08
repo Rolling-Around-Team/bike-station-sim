@@ -35,6 +35,8 @@ jobs:
         run: node scripts/test_engine_parity.mjs
       - name: 협상 엔진 시험
         run: node scripts/test_negotiation.mjs
+      - name: 핀 계산과 입지 심사 시험 (지도에 직접 찍은 지점의 재계산, O/△/X 판정, 같은 곳수 비교)
+        run: node scripts/test_pins_review.mjs
       - name: 하루 기록과 실내 기록 시험 (주민 이동, 3D 실내 기록의 시간표)
         run: node scripts/test_world_day.mjs
       - name: 원클릭 변환 도구 시험 (강서구 예시 입력 → 기존 결과와 대조)

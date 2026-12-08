@@ -1,8 +1,8 @@
 {
  "title": "Phase 4 검증",
- "passed": false,
- "checks_total": 41,
- "checks_failed": 1,
+ "passed": true,
+ "checks_total": 43,
+ "checks_failed": 0,
  "checks_skipped": 1,
  "checks": [
   {
@@ -188,7 +188,7 @@
   },
   {
    "id": "boundaries.attribution_on_page",
-   "ok": false,
+   "ok": true,
    "skipped": false,
    "detail": null
   },
@@ -229,6 +229,12 @@
    "detail": null
   },
   {
+   "id": "deploy.workflow_script_exists.test_pins_review.mjs",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
    "id": "deploy.workflow_script_exists.test_world_day.mjs",
    "ok": true,
    "skipped": false,
@@ -257,6 +263,12 @@
    "ok": true,
    "skipped": false,
    "detail": "https://example.github.io/bike-station-sim/?district=gangseo&tab=agents"
+  },
+  {
+   "id": "qr.app_image_matches_site_url",
+   "ok": true,
+   "skipped": false,
+   "detail": "app/assets/qr-site.svg: 배포 주소와 맞는다 (https://rolling-around-team.github.io/bike-station-sim/)"
   },
   {
    "id": "docs.README.md.exists",
@@ -292,7 +304,7 @@
    "id": "browser",
    "ok": true,
    "skipped": true,
-   "detail": "건너뜀"
+   "detail": "node·playwright 없음 또는 VERIFY_SKIP_BROWSER"
   }
  ]
 }

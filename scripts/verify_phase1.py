@@ -7,7 +7,8 @@
 - 정적 점검: 깨진 참조, 루트 절대경로, 레거시 경로 문자열, 금지 파일(Pyodide·파이썬 엔진 등), 용량
 - 추출 기록(reports/legacy_extraction.json)과 실제 파일의 일치(해시)
 - 제거 대상(검사·장식 모듈, 레거시 화면 껍데기)이 배포 폴더에 없는지
-- 브라우저: 사이트 루트와 하위 경로 두 조건에서 3D 부팅·재생·2D 전환, 모바일 2D 전용 동작, WebGL2 미지원 폴백
+- 브라우저: 사이트 루트와 하위 경로 두 조건에서 첫 화면(2D 지도, 3D는 누르기 전에는 받지 않음), 3D 전환, WebGL2가 안 되는 기기,
+  화면 크기별 배치(휴대폰은 2D 지도만). 화면 전수 점검(scripts/browser_check.cjs)의 first · 3d · sizes 구간을 돌린다
   (node와 playwright가 없으면 브라우저 항목은 건너뛴다)
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_site  # noqa: E402
-from _verify_common import APP, REPO, Checks, LocalServer, run_browser_checks  # noqa: E402
+from _verify_common import APP, REPO, Checks, LocalServer, add_browser_result, run_browser_checks  # noqa: E402
 
 LEGACY_SHELL_FILES = ["app.research-v1.js", "app.observation-v2.js", "asset-map.js", "research-validation-v1.html", "styles.css",
                       "research-v1.css", "research-worker-v1.js", "worker.js", "coupled-worker.js", "portal-worker.js",
@@ -52,9 +53,10 @@ def main() -> int:
         c.add("extract.files_match_manifest", not bad, bad[:8])
         listed = {f["path"] for f in man["files"]}
         # 레거시에서 꺼낸 폴더에는 추출 기록에 있는 파일만 있어야 한다. vendor/anthropic 은 레거시와 무관한 공식 SDK 묶음(Phase 3)이라 따로 본다.
+        # assets/qr-site.svg 는 화면의 「QR 시연」 창에 쓰는 그림이다(scripts/make_qr.py --app 이 만든다. Phase 4가 배포 주소와 맞는지 본다).
         stray = sorted(p.relative_to(APP).as_posix() for d in ("world3d", "vendor", "assets", "data/world", "licenses")
                        for p in (APP / d).rglob("*") if p.is_file() and p.relative_to(APP).as_posix() not in listed
-                       and not p.relative_to(APP).as_posix().startswith("vendor/anthropic/"))
+                       and not p.relative_to(APP).as_posix().startswith("vendor/anthropic/") and p.relative_to(APP).as_posix() != "assets/qr-site.svg")
         c.add("extract.no_unlisted_files", not stray, stray[:8])
         sdk = sorted(p.name for p in (APP / "vendor" / "anthropic").glob("*")) if (APP / "vendor" / "anthropic").is_dir() else []
         c.add("extract.sdk_vendor_folder_is_exact", sdk in ([], ["LICENSE", "README.md", "anthropic-sdk.mjs"]), sdk)
@@ -82,11 +84,8 @@ def main() -> int:
     print("브라우저 점검")
     for label, base in (("root", "/"), ("subpath", "/bike-station-sim/")):
         with LocalServer(base) as srv:
-            result = run_browser_checks(srv.url, 1, f"phase1_{label}")
-        if result is None:
-            c.add(f"browser.{label}", True, "node·playwright 없음", skipped=True)
-        else:
-            c.extend(f"browser.{label}", result["checks"])
+            result = run_browser_checks(srv.url, f"phase1_{label}", timeout=900, only="first,3d,sizes")
+        add_browser_result(c, f"browser.{label}", result)
     return c.finish("phase1_verification.json")
 
 

@@ -6,7 +6,8 @@
 확인하는 것
 - Node 대조 시험: JS 엔진과 파이썬 기준 벡터(임의 대여소 집합 포함)가 1e-6 이내로 일치하는지, 부트스트랩 구간까지 일치하는지, 계산이 0.1초 안인지
 - 배포 폴더에 임시 모형(choice_model.py), 2018년 배출계수(emissions.json), Pyodide가 없는지
-- 브라우저: 비교 탭의 지표 4종과 95% 구간, 기준 토글, 전략·K 선택, 지도에서 직접 고르기, 3D 설치 후 화면, 모바일
+- 브라우저: 기본 자치구에서 「입지 실험 · 비교」 탭의 핵심 숫자 4종과 95% 구간, 같은 곳수(K) 비교, 지도에 직접 핀 찍기, 탄소 감축 5단계,
+  산정 기준 바꾸기, 브라우저 안 계산값 대조. 화면 전수 점검(scripts/browser_check.cjs)의 flow · parity · dialogs 구간을 돌린다
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_site  # noqa: E402
-from _verify_common import APP, REPO, Checks, LocalServer, run_browser_checks  # noqa: E402
+from _verify_common import APP, REPO, Checks, LocalServer, add_browser_result, run_browser_checks  # noqa: E402
 
 
 def main() -> int:
@@ -56,12 +57,10 @@ def main() -> int:
     c.add("static.site_check", rep["ok"], {k: rep[k][:3] for k in ("broken_references", "root_absolute_references", "legacy_route_strings", "forbidden_files") if rep[k]})
 
     print("브라우저 점검")
+    default = json.loads((APP / "data" / "app-config.json").read_text(encoding="utf-8"))["default_district"]
     with LocalServer("/bike-station-sim/") as srv:
-        result = run_browser_checks(srv.url, 2, "phase2", timeout=900)
-    if result is None:
-        c.add("browser", True, "node·playwright 없음", skipped=True)
-    else:
-        c.extend("browser", result["checks"])
+        result = run_browser_checks(srv.url, "phase2", timeout=900, only="flow,parity,dialogs", districts=default)
+    add_browser_result(c, "browser", result)
     return c.finish("phase2_verification.json")
 
 

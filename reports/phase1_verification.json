@@ -1,8 +1,8 @@
 {
  "title": "Phase 1 검증",
- "passed": false,
+ "passed": true,
  "checks_total": 15,
- "checks_failed": 1,
+ "checks_failed": 0,
  "checks_skipped": 2,
  "checks": [
   {
@@ -63,11 +63,9 @@
   },
   {
    "id": "extract.no_unlisted_files",
-   "ok": false,
+   "ok": true,
    "skipped": false,
-   "detail": [
-    "assets/qr-site.svg"
-   ]
+   "detail": []
   },
   {
    "id": "extract.sdk_vendor_folder_is_exact",
@@ -107,13 +105,13 @@
    "id": "browser.root",
    "ok": true,
    "skipped": true,
-   "detail": "node·playwright 없음"
+   "detail": "node·playwright 없음 또는 VERIFY_SKIP_BROWSER"
   },
   {
    "id": "browser.subpath",
    "ok": true,
    "skipped": true,
-   "detail": "node·playwright 없음"
+   "detail": "node·playwright 없음 또는 VERIFY_SKIP_BROWSER"
   }
  ]
 }

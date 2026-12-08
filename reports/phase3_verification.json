@@ -10,7 +10,7 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "checks": 39
+    "checks": 40
    }
   },
   {
@@ -59,7 +59,7 @@
    "id": "browser",
    "ok": true,
    "skipped": true,
-   "detail": "node·playwright 없음"
+   "detail": "node·playwright 없음 또는 VERIFY_SKIP_BROWSER"
   }
  ]
 }

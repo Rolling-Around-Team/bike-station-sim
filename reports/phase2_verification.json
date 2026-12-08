@@ -43,8 +43,8 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "engine_setup": 19.73164,
-    "evaluate_median_with_bootstrap": 1.955282000000011,
+    "engine_setup": 18.011367,
+    "evaluate_median_with_bootstrap": 1.6524379999999894,
     "under_100ms": true
    }
   },
@@ -116,7 +116,7 @@
    "id": "browser",
    "ok": true,
    "skipped": true,
-   "detail": "node·playwright 없음"
+   "detail": "node·playwright 없음 또는 VERIFY_SKIP_BROWSER"
   }
  ]
 }

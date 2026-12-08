@@ -1,9 +1,9 @@
 {
  "title": "Phase 5 검증",
  "passed": true,
- "checks_total": 13,
+ "checks_total": 181,
  "checks_failed": 0,
- "checks_skipped": 1,
+ "checks_skipped": 0,
  "checks": [
   {
    "id": "world_day.node_test",
@@ -139,10 +139,2320 @@
    "detail": null
   },
   {
-   "id": "browser",
+   "id": "browser.standard_only.d.std100.switch_ok",
    "ok": true,
-   "skipped": true,
-   "detail": "건너뜀"
+   "skipped": false,
+   "detail": {
+    "district": "std100",
+    "fatal": "",
+    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 | 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.first_2d_0800_whole_district",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "view": "2d",
+    "clock": "08:00",
+    "fit": {
+     "w": 840,
+     "h": 708,
+     "box": [
+      57,
+      69,
+      783,
+      688
+     ],
+     "zoom": 13.1
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.first_consensus_k5_on_map",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": "consensus",
+    "k": 5,
+    "dots": 5,
+    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 | 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.sample_banner_matches_status",
+   "ok": true,
+   "skipped": false,
+   "detail": ""
+  },
+  {
+   "id": "browser.standard_only.d.std100.view_switch_only_with_3d_asset_on_wide_screen",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "hidden": true,
+    "world3d": false
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.three_tabs",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "입지 실험 · 비교",
+    "AI 에이전트 협상",
+    "구 현황"
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.no_horizontal_scroll_or_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "docScrollX": 0,
+    "panelScrollX": 0,
+    "toolbarScrollX": 0,
+    "overlaps": [],
+    "outside": []
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.before_hides_new_stations_and_rings",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "dots": 0,
+    "pins": 0,
+    "boost": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.before_banner_is_current_operation",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "note": "현재 운영 기준 · 기존 대여소 195곳",
+    "want": "현재 운영 기준 · 기존 대여소 195곳",
+    "card": "현재 운영 기준 · 기존 대여소 195곳"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.before_panel_follows_single_state",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "card": "현재 운영 기준 · 기존 대여소 195곳",
+    "pressed": [
+     "true",
+     "false"
+    ],
+    "kpis": 0,
+    "wf": false,
+    "chipsPressed": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.after_restores_plan",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "dots": 5,
+    "boost": 28,
+    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 | 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.same_k_for_all_four_plans_at_3_5_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "3": {
+     "rows": {
+      "consensus": "3곳",
+      "A": "3곳",
+      "B": "3곳",
+      "C": "3곳"
+     },
+     "dots": {
+      "A": 3,
+      "B": 3,
+      "C": 3,
+      "consensus": 3
+     }
+    },
+    "5": {
+     "rows": {
+      "consensus": "5곳",
+      "A": "5곳",
+      "B": "5곳",
+      "C": "5곳"
+     },
+     "dots": {
+      "A": 5,
+      "B": 5,
+      "C": 5,
+      "consensus": 5
+     }
+    },
+    "10": {
+     "rows": {
+      "consensus": "10곳",
+      "A": "10곳",
+      "B": "10곳",
+      "C": "10곳"
+     },
+     "dots": {
+      "A": 10,
+      "B": 10,
+      "C": 10,
+      "consensus": 10
+     }
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.slider_sets_same_k_for_all_four",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "rows": {
+     "consensus": "7곳",
+     "A": "7곳",
+     "B": "7곳",
+     "C": "7곳"
+    },
+    "dots": 7
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.five_step_carbon_flow",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "no": "①",
+     "name": "승용차 대체 감축",
+     "value": "+ 124.1 t",
+     "cls": "",
+     "color": "rgb(42, 120, 214)"
+    },
+    {
+     "no": "②",
+     "name": "재배치 트럭 연료 차감",
+     "value": "− 10.3 t",
+     "cls": "",
+     "color": "rgb(181, 137, 0)"
+    },
+    {
+     "no": "③",
+     "name": "공식 인정 순감축",
+     "value": "= 113.7 t",
+     "cls": "is-total",
+     "color": "rgb(21, 115, 79)"
+    },
+    {
+     "no": "④",
+     "name": "자전거·거치대 제조·수리 LCA 차감",
+     "value": "− 56.5 t",
+     "cls": "",
+     "color": "rgb(181, 137, 0)"
+    },
+    {
+     "no": "⑤",
+     "name": "전 과정(LCA) 최종 순감축",
+     "value": "= 57.2 t",
+     "cls": "is-total is-final",
+     "color": "rgb(21, 115, 79)"
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.carbon_steps_add_up",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "be": 124.06909379824899,
+    "reloc": 10.327335130027336,
+    "official": 113.74175866822165,
+    "lcaOnly": 56.5015352809431,
+    "lca": 57.24022338727855
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.carbon_step_colors_distinct",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "rgb(42, 120, 214)",
+    "rgb(181, 137, 0)",
+    "rgb(21, 115, 79)",
+    "rgb(181, 137, 0)",
+    "rgb(21, 115, 79)"
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.kpi_big_number_small_gray_support",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "value": {
+     "size": 28,
+     "color": "rgb(22, 33, 29)",
+     "weight": "800"
+    },
+    "sub": {
+     "size": 11.5,
+     "color": "rgb(107, 119, 114)",
+     "weight": "400"
+    },
+    "texts": [
+     [
+      "trips",
+      "+1,025,559건/년"
+     ],
+     [
+      "car",
+      "45.6%"
+     ],
+     [
+      "er",
+      "+113.7tCO₂/년"
+     ],
+     [
+      "cost",
+      "60만원"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.kpi_matches_engine",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "shown": "+1,025,559건/년",
+    "engine": 1025558.9460515734
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.net_emission_flag_is_red_when_lca_negative",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": {
+     "key": "B",
+     "k": 5
+    },
+    "lca": -29.569205769941977,
+    "flag": "순배출 · 탄소 적자",
+    "bg": "rgb(192, 57, 43)",
+    "final": {
+     "no": "⑤",
+     "name": "전 과정(LCA) 최종 순감축",
+     "value": "= −29.6 t",
+     "cls": "is-total is-final is-neg",
+     "color": "rgb(192, 57, 43)"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.positive_lca_shows_green_flag",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "lca": 57.24022338727855,
+    "flag": "전 과정 순감축"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_mode_on",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinMode": true,
+    "plan": "pins",
+    "candidates": true,
+    "note": "내 배치안 · 아직 핀이 없습니다 | 핀 찍기 모드 · 지도를 누르면 핀이 놓입니다 (0/10) | 완료"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.outside_boundary_blocked_with_toast",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 0,
+    "toast": "구 경계 밖에는 핀을 놓을 수 없습니다."
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pins_placed_by_click",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "want": 3,
+    "pins": 3,
+    "marks": 3,
+    "count": "3 / 10곳"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_labels_use_place_or_dong_names",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "사용자 지정 #1 · 방화3동",
+    "사용자 지정 #2 · 염창동",
+    "사용자 지정 #3 · 등촌2동"
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.four_agents_review_with_o_triangle_x",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    [
+     "탄소감축",
+     "X 비추천",
+     "승용차 대체 비중이 0.0%로 손익분기 26.9%에 못 미쳐, 제조·수리까지 넣은 전 과정으로는 연 1.5 "
+    ],
+    [
+     "교통복지",
+     "O 추천",
+     "평일 하루 약 133건(연 33,207건)의 이용이 새로 생깁니다. 대여소까지 300m 넘게 걷던 주민 2명"
+    ],
+    [
+     "예산효율",
+     "X 비추천",
+     "한 곳에 연 1,373만 원이 드는데 공식 인정 순감축이 0 이하(연 −0.3 t)입니다. 감축 1톤당 비용"
+    ],
+    [
+     "정책조정",
+     "재검토 권고",
+     "탄소감축과 예산효율은 비추천, 교통복지는 추천으로 갈립니다. 이용은 늘지만 승용차 대체가 적어 탄소 사업으로"
+    ]
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_toast_reports_verdict",
+   "ok": true,
+   "skipped": false,
+   "detail": "핀 #3 · 탄소 X · 복지 O · 예산 X → 재검토 권고"
+  },
+  {
+   "id": "browser.standard_only.d.std100.pins_feed_the_engine",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "mine": {
+     "n": 3,
+     "trips": 34586.01673862888,
+     "lca": -1.4422515665926732,
+     "cost": 41190225
+    },
+    "distance": {
+     "shorter": 5,
+     "wrong": 0
+    },
+    "shown": {
+     "trips": "34586"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.info.d.std100.pin_click_to_review_ms",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    69,
+    53,
+    65
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_review_is_immediate",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    69,
+    53,
+    65
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.my_plan_vs_ai_top_n_same_count",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "n": 3,
+    "h": "내 배치안(3곳) vs AI 에이전트 합의안(상위 3곳) · 같은 3곳끼리",
+    "heads": [
+     "",
+     "내 배치안 3곳",
+     "AI 에이전트 합의안 상위 3곳"
+    ],
+    "firstRow": [
+     "34586",
+     "728439"
+    ],
+    "mineN": 3,
+    "topN": 3,
+    "mineTrips": 34586,
+    "topTrips": 728439,
+    "pinsRow": "3곳",
+    "aiRows": [
+     "5곳",
+     "5곳",
+     "5곳",
+     "5곳"
+    ],
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_row_selects_its_review",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "selected": "pin-1",
+    "first": "pin-1",
+    "card": "pin-1"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_delete_updates_fair_comparison",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "n": 2,
+    "h": "내 배치안(2곳) vs AI 에이전트 합의안(상위 2곳) · 같은 2곳끼리",
+    "heads": [
+     "",
+     "내 배치안 2곳",
+     "AI 에이전트 합의안 상위 2곳"
+    ],
+    "firstRow": [
+     "34586",
+     "165628"
+    ],
+    "mineN": 2,
+    "topN": 2,
+    "mineTrips": 34586,
+    "topTrips": 165628,
+    "pinsRow": "2곳",
+    "aiRows": [
+     "5곳",
+     "5곳",
+     "5곳",
+     "5곳"
+    ],
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_mode_off",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinMode": false,
+    "marks": 2
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.before_hides_my_pins_too",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "hidden": {
+     "pinMarks": 0,
+     "boost": 0,
+     "note": "현재 운영 기준 · 기존 대여소 195곳",
+     "review": false
+    },
+    "backMarks": 2
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_within_200m_of_station_gets_budget_x",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "budget": "X",
+    "reason": "중복 투자 경고: 기존 대여소 '1178. 개화산역 2번 출구'에서 101m 거리입니다(기준 200m). 연 1,373만 원을 들여 같은 수요를 나눠 갖게 됩니다.",
+    "hard": "duplicate",
+    "card": "예 예산효율 X 비추천 중복 투자 경고: 기존 대여소 '1178. 개화산역 2번 출구'에서 101m 거리입니다(기준 200m). 연 1,373만 원을 들여 같은 수요를 나눠 갖게 됩니다."
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_limit_is_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 10,
+    "toast": "핀은 최대 10곳까지 놓을 수 있습니다.",
+    "duel": "내 배치안(10곳) vs AI 에이전트 합의안(상위 10곳) · 같은 10곳끼리"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.agents_tab_leads_with_my_pin_verdicts",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "first": "agents-summary",
+    "pinSummary": true,
+    "pinRows": 10,
+    "order": [
+     "pin-summary",
+     "consensus-summary"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.agents_summary_first_with_k_site_cards",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "first": "agents-summary",
+    "second": "issues-card",
+    "cards": 5,
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.key_issue_bubbles_4_to_5",
+   "ok": true,
+   "skipped": false,
+   "detail": 5
+  },
+  {
+   "id": "browser.standard_only.d.std100.full_log_folded_by_default",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "open": false,
+    "summary": "전체 5라운드 협상 기록 펼쳐보기 · 발언 23건"
+   }
+  },
+  {
+   "id": "browser.standard_only.info.d.std100.agents_tab_height_in_screens",
+   "ok": true,
+   "skipped": false,
+   "detail": 2.41
+  },
+  {
+   "id": "browser.standard_only.d.std100.agents_tab_under_3_screens",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "ratio": 2.41,
+    "scroll": [
+     1834,
+     761
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.site_card_moves_map_to_that_site",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "m": 2,
+    "zoom": 15,
+    "view": "2d"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.full_log_has_all_rounds_when_opened",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "rounds": 5,
+    "msgs": 23,
+    "solo": 4
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.solo_plan_applies_with_same_k",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": "budget",
+    "dots": 5,
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.overview_uses_this_district_numbers",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "stations": 195,
+    "residents": 100,
+    "cards": 8
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.playback_advances",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "from": 639,
+    "to": 639.750000000001
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.moving_icons_bigger_while_playing",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "paused": {
+     "moving": 28,
+     "rider": null,
+     "staying": 8,
+     "riders": 0,
+     "movingCount": 4,
+     "playing": "false"
+    },
+    "playing": {
+     "moving": 31,
+     "rider": 38,
+     "staying": 8,
+     "riders": 1,
+     "movingCount": 4,
+     "playing": "true"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.bike_rider_stands_out",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "rider": 38,
+    "moving": 31,
+    "riders": 1,
+    "lines": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.resident_popover_small_and_in_view",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "text": "주민 GS012 20대 여성 평소 걸어서 · 10:35 출발 → 방신전통시장 대여소에서 따릉이를 빌리는 중 따릉이 선택 확률 6.5% → 16.9% 대여소까지(집 쪽) 173 m 대여소까지(목적지 쪽) 249 → 0 m 새 대여소 덕분에 따릉이 선택 ",
+    "w": 275,
+    "h": 189,
+    "inside": true,
+    "hiddenByBanner": false,
+    "cls": "pop pop-res"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.new_station_popover",
+   "ok": true,
+   "skipped": false,
+   "detail": "신규 대여소 2 AI 합의안 CU 강서파크점 쇼핑시설 · 등촌2동 · 기존 대여소와 226m 이 대여소가 가장 가까워지는 표본 주민 6명(승용차 이용 2명)"
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_popover_with_review_link",
+   "ok": true,
+   "skipped": false,
+   "detail": "핀 #1 사용자 지정 #1 · 염창동 탄 △ 복 △ 예 X 위치 미세조정 권고 이 자리 한 곳만 놓으면 추가 이용 연 1,379건, 전 과정 순감축 +24 kg 심사 보기 삭제"
+  },
+  {
+   "id": "browser.standard_only.d.std100.clear_all_pins",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 0,
+    "empty": true,
+    "count": "0 / 10곳",
+    "duel": false
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.no_errors_during_flow",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "browser.standard_only.d.return_to_first_district",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "district": "std100",
+    "plan": "consensus",
+    "dots": 5,
+    "pins": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.switch_ok",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "district": "std100",
+    "fatal": "",
+    "note": "AI 합의안 · 신규 5곳 · 가까워진 주민 28명"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.first_2d_0800_whole_district",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "view": "2d",
+    "clock": "08:00",
+    "fit": {
+     "w": 376,
+     "h": 304,
+     "box": [
+      51,
+      47,
+      326,
+      281
+     ],
+     "zoom": 11.7
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.first_consensus_k5_on_map",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": "consensus",
+    "k": 5,
+    "dots": 5,
+    "note": "AI 합의안 · 신규 5곳 · 가까워진 주민 28명"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.sample_banner_matches_status",
+   "ok": true,
+   "skipped": false,
+   "detail": ""
+  },
+  {
+   "id": "browser.standard_only.m.std100.view_switch_only_with_3d_asset_on_wide_screen",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "hidden": true,
+    "world3d": false
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.three_tabs",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "입지 실험·비교",
+    "AI 협상",
+    "구 현황"
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.no_horizontal_scroll_or_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "docScrollX": 0,
+    "panelScrollX": 0,
+    "toolbarScrollX": 0,
+    "overlaps": [],
+    "outside": []
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.mobile_order_tabs_map_playbar_panel",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "rects": {
+     "header": {
+      "top": 45,
+      "bottom": 76,
+      "left": 8,
+      "right": 382
+     },
+     "map": {
+      "top": 134,
+      "bottom": 437,
+      "left": 7,
+      "right": 383
+     },
+     "playbar": {
+      "top": 437,
+      "bottom": 481
+     },
+     "panel": {
+      "top": 488,
+      "bottom": 838,
+      "left": 6,
+      "right": 384
+     }
+    },
+    "inner": [
+     390,
+     844
+    ],
+    "docScrollY": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.info.m.std100.district_tab_strip_scroll_px",
+   "ok": true,
+   "skipped": false,
+   "detail": 0
+  },
+  {
+   "id": "browser.standard_only.m.std100.before_hides_new_stations_and_rings",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "dots": 0,
+    "pins": 0,
+    "boost": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.before_banner_is_current_operation",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "note": "현재 운영 기준 · 기존 대여소 195곳",
+    "want": "현재 운영 기준 · 기존 대여소 195곳",
+    "card": "현재 운영 기준 · 기존 대여소 195곳"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.before_panel_follows_single_state",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "card": "현재 운영 기준 · 기존 대여소 195곳",
+    "pressed": [
+     "true",
+     "false"
+    ],
+    "kpis": 0,
+    "wf": false,
+    "chipsPressed": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.after_restores_plan",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "dots": 5,
+    "boost": 28,
+    "note": "AI 합의안 · 신규 5곳 · 가까워진 주민 28명"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.same_k_for_all_four_plans_at_3_5_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "3": {
+     "rows": {
+      "consensus": "3곳",
+      "A": "3곳",
+      "B": "3곳",
+      "C": "3곳"
+     },
+     "dots": {
+      "A": 3,
+      "B": 3,
+      "C": 3,
+      "consensus": 3
+     }
+    },
+    "5": {
+     "rows": {
+      "consensus": "5곳",
+      "A": "5곳",
+      "B": "5곳",
+      "C": "5곳"
+     },
+     "dots": {
+      "A": 5,
+      "B": 5,
+      "C": 5,
+      "consensus": 5
+     }
+    },
+    "10": {
+     "rows": {
+      "consensus": "10곳",
+      "A": "10곳",
+      "B": "10곳",
+      "C": "10곳"
+     },
+     "dots": {
+      "A": 10,
+      "B": 10,
+      "C": 10,
+      "consensus": 10
+     }
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.slider_sets_same_k_for_all_four",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "rows": {
+     "consensus": "7곳",
+     "A": "7곳",
+     "B": "7곳",
+     "C": "7곳"
+    },
+    "dots": 7
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.five_step_carbon_flow",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "no": "①",
+     "name": "승용차 대체 감축",
+     "value": "+ 124.1 t",
+     "cls": "",
+     "color": "rgb(42, 120, 214)"
+    },
+    {
+     "no": "②",
+     "name": "재배치 트럭 연료 차감",
+     "value": "− 10.3 t",
+     "cls": "",
+     "color": "rgb(181, 137, 0)"
+    },
+    {
+     "no": "③",
+     "name": "공식 인정 순감축",
+     "value": "= 113.7 t",
+     "cls": "is-total",
+     "color": "rgb(21, 115, 79)"
+    },
+    {
+     "no": "④",
+     "name": "자전거·거치대 제조·수리 LCA 차감",
+     "value": "− 56.5 t",
+     "cls": "",
+     "color": "rgb(181, 137, 0)"
+    },
+    {
+     "no": "⑤",
+     "name": "전 과정(LCA) 최종 순감축",
+     "value": "= 57.2 t",
+     "cls": "is-total is-final",
+     "color": "rgb(21, 115, 79)"
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.carbon_steps_add_up",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "be": 124.06909379824899,
+    "reloc": 10.327335130027336,
+    "official": 113.74175866822165,
+    "lcaOnly": 56.5015352809431,
+    "lca": 57.24022338727855
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.carbon_step_colors_distinct",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "rgb(42, 120, 214)",
+    "rgb(181, 137, 0)",
+    "rgb(21, 115, 79)",
+    "rgb(181, 137, 0)",
+    "rgb(21, 115, 79)"
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.kpi_big_number_small_gray_support",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "value": {
+     "size": 23,
+     "color": "rgb(22, 33, 29)",
+     "weight": "800"
+    },
+    "sub": {
+     "size": 11.5,
+     "color": "rgb(107, 119, 114)",
+     "weight": "400"
+    },
+    "texts": [
+     [
+      "trips",
+      "+1,025,559건/년"
+     ],
+     [
+      "car",
+      "45.6%"
+     ],
+     [
+      "er",
+      "+113.7tCO₂/년"
+     ],
+     [
+      "cost",
+      "60만원"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.kpi_matches_engine",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "shown": "+1,025,559건/년",
+    "engine": 1025558.9460515734
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.net_emission_flag_is_red_when_lca_negative",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": {
+     "key": "B",
+     "k": 5
+    },
+    "lca": -29.569205769941977,
+    "flag": "순배출 · 탄소 적자",
+    "bg": "rgb(192, 57, 43)",
+    "final": {
+     "no": "⑤",
+     "name": "전 과정(LCA) 최종 순감축",
+     "value": "= −29.6 t",
+     "cls": "is-total is-final is-neg",
+     "color": "rgb(192, 57, 43)"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.positive_lca_shows_green_flag",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "lca": 57.24022338727855,
+    "flag": "전 과정 순감축"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_mode_on",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinMode": true,
+    "plan": "pins",
+    "candidates": true,
+    "note": "내 배치안 · 아직 핀이 없습니다 | 핀 찍기 모드 · 지도를 누르면 핀이 놓입니다 (0/10) | 완료"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.outside_boundary_blocked_with_toast",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 0,
+    "toast": "구 경계 밖에는 핀을 놓을 수 없습니다."
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pins_placed_by_click",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "want": 3,
+    "pins": 3,
+    "marks": 3,
+    "count": "3 / 10곳"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_labels_use_place_or_dong_names",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "사용자 지정 #1 · 표준자료구",
+    "사용자 지정 #2 · 공항동",
+    "사용자 지정 #3 · 발산1동"
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.four_agents_review_with_o_triangle_x",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    [
+     "탄소감축",
+     "X 비추천",
+     "승용차 대체 비중이 0.0%로 손익분기 24.6%에 못 미쳐, 제조·수리까지 넣은 전 과정으로는 연 1.2 "
+    ],
+    [
+     "교통복지",
+     "O 추천",
+     "평일 하루 약 74건(연 18,534건)의 이용이 새로 생깁니다. 대여소까지 300m 넘게 걷던 주민 2명을"
+    ],
+    [
+     "예산효율",
+     "X 비추천",
+     "한 곳에 연 1,373만 원이 드는데 공식 인정 순감축이 0 이하(연 −0.2 t)입니다. 감축 1톤당 비용"
+    ],
+    [
+     "정책조정",
+     "재검토 권고",
+     "탄소감축과 예산효율은 비추천, 교통복지는 추천으로 갈립니다. 이용은 늘지만 승용차 대체가 적어 탄소 사업으로"
+    ]
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_toast_reports_verdict",
+   "ok": true,
+   "skipped": false,
+   "detail": "핀 #3 · 탄소 X · 복지 O · 예산 X → 재검토 권고"
+  },
+  {
+   "id": "browser.standard_only.m.std100.pins_feed_the_engine",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "mine": {
+     "n": 3,
+     "trips": 18533.593125725034,
+     "lca": -1.1862487748761463,
+     "cost": 41190225
+    },
+    "distance": {
+     "shorter": 3,
+     "wrong": 0
+    },
+    "shown": {
+     "trips": "18534"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.info.m.std100.pin_click_to_review_ms",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    92,
+    65,
+    79
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_review_is_immediate",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    92,
+    65,
+    79
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.my_plan_vs_ai_top_n_same_count",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "n": 3,
+    "h": "내 배치안(3곳) vs AI 에이전트 합의안(상위 3곳) · 같은 3곳끼리",
+    "heads": [
+     "",
+     "내 배치안 3곳",
+     "AI 에이전트 합의안 상위 3곳"
+    ],
+    "firstRow": [
+     "18534",
+     "728439"
+    ],
+    "mineN": 3,
+    "topN": 3,
+    "mineTrips": 18534,
+    "topTrips": 728439,
+    "pinsRow": "3곳",
+    "aiRows": [
+     "5곳",
+     "5곳",
+     "5곳",
+     "5곳"
+    ],
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_row_selects_its_review",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "selected": "pin-1",
+    "first": "pin-1",
+    "card": "pin-1"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_delete_updates_fair_comparison",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "n": 2,
+    "h": "내 배치안(2곳) vs AI 에이전트 합의안(상위 2곳) · 같은 2곳끼리",
+    "heads": [
+     "",
+     "내 배치안 2곳",
+     "AI 에이전트 합의안 상위 2곳"
+    ],
+    "firstRow": [
+     "18534",
+     "165628"
+    ],
+    "mineN": 2,
+    "topN": 2,
+    "mineTrips": 18534,
+    "topTrips": 165628,
+    "pinsRow": "2곳",
+    "aiRows": [
+     "5곳",
+     "5곳",
+     "5곳",
+     "5곳"
+    ],
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_mode_off",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinMode": false,
+    "marks": 2
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.before_hides_my_pins_too",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "hidden": {
+     "pinMarks": 0,
+     "boost": 0,
+     "note": "현재 운영 기준 · 기존 대여소 195곳",
+     "review": false
+    },
+    "backMarks": 2
+   }
+  },
+  {
+   "id": "browser.standard_only.info.m.std100.no_free_spot_near_a_station",
+   "ok": true,
+   "skipped": false,
+   "detail": true
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_limit_is_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 10,
+    "toast": "핀은 최대 10곳까지 놓을 수 있습니다.",
+    "duel": "내 배치안(10곳) vs AI 에이전트 합의안(상위 10곳) · 같은 10곳끼리"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.agents_tab_leads_with_my_pin_verdicts",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "first": "agents-summary",
+    "pinSummary": true,
+    "pinRows": 10,
+    "order": [
+     "pin-summary",
+     "consensus-summary"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.agents_summary_first_with_k_site_cards",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "first": "agents-summary",
+    "second": "issues-card",
+    "cards": 5,
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.key_issue_bubbles_4_to_5",
+   "ok": true,
+   "skipped": false,
+   "detail": 5
+  },
+  {
+   "id": "browser.standard_only.m.std100.full_log_folded_by_default",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "open": false,
+    "summary": "전체 5라운드 협상 기록 펼쳐보기 · 발언 23건"
+   }
+  },
+  {
+   "id": "browser.standard_only.info.m.std100.agents_tab_height_in_screens",
+   "ok": true,
+   "skipped": false,
+   "detail": 8.11
+  },
+  {
+   "id": "browser.standard_only.m.std100.site_card_moves_map_to_that_site",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "m": 2,
+    "zoom": 15,
+    "view": "2d"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.full_log_has_all_rounds_when_opened",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "rounds": 5,
+    "msgs": 23,
+    "solo": 4
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.solo_plan_applies_with_same_k",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": "budget",
+    "dots": 5,
+    "k": 5
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.overview_uses_this_district_numbers",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "stations": 195,
+    "residents": 100,
+    "cards": 8
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.playback_advances",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "from": 639,
+    "to": 639.716600000001
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.moving_icons_bigger_while_playing",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "paused": {
+     "moving": 22,
+     "rider": null,
+     "staying": 6,
+     "riders": 0,
+     "movingCount": 4,
+     "playing": "false"
+    },
+    "playing": {
+     "moving": 25,
+     "rider": 31,
+     "staying": 6,
+     "riders": 1,
+     "movingCount": 4,
+     "playing": "true"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.bike_rider_stands_out",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "rider": 31,
+    "moving": 25,
+    "riders": 1,
+    "lines": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.resident_popover_small_and_in_view",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "text": "주민 GS012 20대 여성 평소 걸어서 · 10:35 출발 → 방신전통시장 대여소에서 따릉이를 빌리는 중 따릉이 선택 확률 6.5% → 16.9% 대여소까지(집 쪽) 173 m 대여소까지(목적지 쪽) 249 → 0 m 새 대여소 덕분에 따릉이 선택 ",
+    "w": 275,
+    "h": 189,
+    "inside": true,
+    "hiddenByBanner": false,
+    "cls": "pop pop-res"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.new_station_popover",
+   "ok": true,
+   "skipped": false,
+   "detail": "신규 대여소 2 AI 합의안 CU 강서파크점 쇼핑시설 · 등촌2동 · 기존 대여소와 226m 이 대여소가 가장 가까워지는 표본 주민 6명(승용차 이용 2명)"
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_popover_with_review_link",
+   "ok": true,
+   "skipped": false,
+   "detail": "핀 #1 사용자 지정 #1 · 공항동 탄 △ 복 X 예 X 재검토 권고 이 자리 한 곳만 놓으면 추가 이용 연 0건, 전 과정 순감축 0 t 심사 보기 삭제"
+  },
+  {
+   "id": "browser.standard_only.m.std100.clear_all_pins",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 0,
+    "empty": true,
+    "count": "0 / 10곳",
+    "duel": false
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.no_errors_during_flow",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "browser.standard_only.m.return_to_first_district",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "district": "std100",
+    "plan": "consensus",
+    "dots": 5,
+    "pins": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.parity.std100.browser_matches_reference_values",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "probabilities": {
+     "compared": 686,
+     "max_abs_diff": 2.7755575615628914e-17
+    },
+    "strategy_metrics": {
+     "sets": 0,
+     "compared": 0,
+     "max_rel_diff": 0
+    },
+    "nearest_distance": {
+     "compared": 200,
+     "max_abs_diff_m": 0
+    },
+    "tolerance": 1e-06
+   }
+  },
+  {
+   "id": "browser.standard_only.info.same.districts_and_optional_files",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "here": [
+     "std100",
+     {
+      "summary": false,
+      "routes": 0,
+      "dongs": false,
+      "zones": false
+     },
+     {
+      "precomputed": false
+     }
+    ],
+    "reference": [
+     "gangseo",
+     {
+      "summary": true,
+      "routes": 100,
+      "dongs": true,
+      "zones": true
+     },
+     {
+      "precomputed": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.same.data_sizes",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "here": {
+     "residents": 100,
+     "stations": 195,
+     "candidates": 307
+    },
+    "reference": {
+     "residents": 100,
+     "stations": 195,
+     "candidates": 307
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.same.sites_of_four_plans_at_k_3_5_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plans": 12,
+    "computed_here": true,
+    "stored_in_reference": true,
+    "same_sites_listed_in_another_order": [
+     "B:10"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.same.yearly_numbers_of_four_plans_at_k_3_5_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plans": 12,
+    "values_each": 13
+   }
+  },
+  {
+   "id": "browser.standard_only.same.bootstrap_95_interval",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "measures": 6
+   }
+  },
+  {
+   "id": "browser.standard_only.same.pin_review_verdicts_and_numbers",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins_compared": 3,
+    "marks": [
+     "O△X",
+     "△OO",
+     "XOX"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.phrases.블로그 편수(1~5편)",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.블로그 편수(범위 표기)",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.과학적 표기 오차(예: 2.8e-17)",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.규칙 엔진",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.키 없이 동작",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.파이썬",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.대조 · 오차 문구",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.검증 로그",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.발표 대본",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.지시문 · 프롬프트",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.개발 단계 표기",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.블로그",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.깨진 값",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.info.phrases.checked",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "strings": 2409,
+    "characters": 231394,
+    "convenience_store_names_not_counted": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.phrases.source_strings_outside_comments",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "browser.standard_only.info.phrases.source_files_checked",
+   "ok": true,
+   "skipped": false,
+   "detail": 30
+  },
+  {
+   "id": "browser.standard_only.all.no_console_or_page_errors",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "browser.standard_only.compared_with_original_site",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "all.no_console_or_page_errors",
+    "d.return_to_first_district",
+    "d.std100.after_restores_plan",
+    "d.std100.agents_summary_first_with_k_site_cards"
+   ]
+  },
+  {
+   "id": "browser.world.3d.without_webgl2_stays_on_2d_map",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "switchHidden": true,
+    "view": "2d",
+    "can3d": false,
+    "residentsOnMap": 100,
+    "fatal": false,
+    "requests_3d": 0
+   }
+  },
+  {
+   "id": "browser.world.3d.opens_from_switch",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "view": "3d",
+    "canvas": true,
+    "pinBtn": "none",
+    "candBtn": "none",
+    "pressed": "true",
+    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+   }
+  },
+  {
+   "id": "browser.world.3d.pin_tools_hidden_in_3d",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pin": "none",
+    "candidates": "none"
+   }
+  },
+  {
+   "id": "browser.world.info.3d.load_after_opening",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "requests": 140,
+    "megabytes": 29.77
+   }
+  },
+  {
+   "id": "browser.world.3d.indoor_record_attached",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "state": "ready",
+    "detail": ""
+   }
+  },
+  {
+   "id": "browser.world.3d.riders_shown_by_display_rule",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    [
+     "GS012",
+     10.4
+    ],
+    [
+     "GS039",
+     8.9
+    ],
+    [
+     "GS015",
+     8.5
+    ],
+    [
+     "GS020",
+     2.5
+    ],
+    [
+     "GS027",
+     2.3
+    ],
+    [
+     "GS053",
+     1.3
+    ],
+    [
+     "GS033",
+     1.1
+    ],
+    [
+     "GS024",
+     1.1
+    ]
+   ]
+  },
+  {
+   "id": "browser.world.3d.all_stations_stand",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "asis": 195,
+    "tobe": 200,
+    "new": 5
+   }
+  },
+  {
+   "id": "browser.world.3d.speeds_1x_to_60x",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    1,
+    10,
+    30,
+    60,
+    300,
+    900
+   ]
+  },
+  {
+   "id": "browser.world.3d.resident_is_a_person_inside_home",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS012",
+    "phase": "home",
+    "mode": "stationary",
+    "label": "외출 준비",
+    "place": "assigned",
+    "space": "way/776713026|unresolved|home",
+    "place_kind": "home",
+    "open_air": false,
+    "activity": "외출 준비",
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.819376463607,
+     37.56397295
+    ],
+    "carrying": false,
+    "time": 633
+   }
+  },
+  {
+   "id": "browser.world.3d.picked_resident_card_shown",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "shown": true,
+    "text": "주민 GS012 20대 여성 평소 걸어서 · 10:35 출발 → 방신전통시장 집에 있음 따릉이 선택 확률 6.5% → 16.9% 대여소까지(집 쪽) 173 m 대여소까지(목적지 쪽) 249 → 0 m 새 대여소 덕분에 따릉이 선택 확률이 10.4%p 오릅니다. ×"
+   }
+  },
+  {
+   "id": "browser.world.3d.walks_to_the_station",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS012",
+    "phase": "moving",
+    "mode": "walk",
+    "label": "걷는 중",
+    "place": null,
+    "space": null,
+    "place_kind": null,
+    "open_air": false,
+    "activity": null,
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.8199245918035,
+     37.56332612
+    ],
+    "carrying": false,
+    "time": 636.856467385981
+   }
+  },
+  {
+   "id": "browser.world.3d.rents_a_bike_at_the_station",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS012",
+    "phase": "waiting",
+    "mode": "shared_bicycle",
+    "label": "따릉이를 빌리는 중",
+    "place": null,
+    "space": null,
+    "place_kind": null,
+    "open_air": false,
+    "activity": null,
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.82047272,
+     37.56267929
+    ],
+    "carrying": true,
+    "time": 638.9629347719618,
+    "to_station_m": 0
+   }
+  },
+  {
+   "id": "browser.world.3d.rides_the_shared_bike",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS012",
+    "phase": "moving",
+    "mode": "shared_bicycle",
+    "label": "따릉이 타는 중",
+    "place": null,
+    "space": null,
+    "place_kind": null,
+    "open_air": false,
+    "activity": null,
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.81661547054303,
+     37.56752237947956
+    ],
+    "carrying": true,
+    "time": 645.1172642810494
+   }
+  },
+  {
+   "id": "browser.world.3d.dismounts_and_pushes_to_the_dock",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS012",
+    "phase": "access_walk",
+    "mode": "walk",
+    "label": "자전거를 끌고 이동",
+    "place": null,
+    "space": null,
+    "place_kind": null,
+    "open_air": false,
+    "activity": null,
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.81262254187021,
+     37.571512474245424
+    ],
+    "carrying": true,
+    "time": 650.991593790137
+   }
+  },
+  {
+   "id": "browser.world.3d.arrives_and_stays_as_a_person",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS012",
+    "phase": "activity",
+    "mode": "stationary",
+    "label": "구매 활동 · 위치만 확인",
+    "place": "unassigned",
+    "space": null,
+    "place_kind": null,
+    "open_air": true,
+    "activity": "구매 활동",
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.812647,
+     37.5715067
+    ],
+    "carrying": false,
+    "time": 663.423
+   }
+  },
+  {
+   "id": "browser.world.3d.station_stock_follows_rent_and_return",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "before": {
+     "pickup": 6,
+     "dropoff": 11,
+     "expectedPickup": 6,
+     "expectedDropoff": 11,
+     "pickupLabel": "따릉이",
+     "dropoffLabel": "신규 11대",
+     "meshes": 200
+    },
+    "afterPickup": {
+     "pickup": 5,
+     "dropoff": 11,
+     "expectedPickup": 5,
+     "expectedDropoff": 11,
+     "pickupLabel": "따릉이",
+     "dropoffLabel": "신규 11대",
+     "meshes": 200
+    },
+    "afterReturn": {
+     "pickup": 5,
+     "dropoff": 12,
+     "expectedPickup": 5,
+     "expectedDropoff": 12,
+     "pickupLabel": "따릉이",
+     "dropoffLabel": "신규 12대",
+     "meshes": 200
+    }
+   }
+  },
+  {
+   "id": "browser.world.3d.station_signs",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pickup": "따릉이",
+    "dropoff": "신규 12대",
+    "meshes": 200
+   }
+  },
+  {
+   "id": "browser.world.3d.same_resident_before_install_uses_usual_mode",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "mode": "walk",
+    "meshes": 195
+   }
+  },
+  {
+   "id": "browser.world.3d.resident_inside_workplace_room",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS003",
+    "phase": "activity",
+    "mode": "stationary",
+    "label": "식사",
+    "place": "assigned",
+    "space": "way/1137018295|unresolved|school",
+    "place_kind": "school",
+    "open_air": false,
+    "activity": "식사",
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.8570622,
+     37.53838143
+    ],
+    "carrying": false,
+    "time": 765
+   }
+  },
+  {
+   "id": "browser.world.3d.open_air_resident_stands_as_person",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS007",
+    "phase": "activity",
+    "mode": "stationary",
+    "label": "취미·여가 · 위치만 확인",
+    "place": "unassigned",
+    "space": null,
+    "place_kind": null,
+    "open_air": true,
+    "activity": "취미·여가",
+    "body_visible": true,
+    "marker": false,
+    "coordinate": [
+     126.8255787,
+     37.5547683
+    ],
+    "carrying": false,
+    "time": 900
+   }
+  },
+  {
+   "id": "browser.world.3d.transit_gateway_is_not_drawn_as_person",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "id": "GS009",
+    "phase": "activity",
+    "mode": "stationary",
+    "label": "식사 · 위치만 확인",
+    "place": "unassigned",
+    "space": null,
+    "place_kind": null,
+    "open_air": false,
+    "activity": "식사",
+    "body_visible": false,
+    "marker": true,
+    "coordinate": [
+     126.838750575,
+     37.5410376
+    ],
+    "carrying": false,
+    "time": 762.5
+   }
+  },
+  {
+   "id": "browser.world.info.3d.place_binding",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "unbound": 9,
+    "snapped": 9,
+    "inside": 30,
+    "open_air": 22,
+    "gateway": 29,
+    "ambiguous_resolved": 1
+   }
+  },
+  {
+   "id": "browser.world.3d.plays_at_60x",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "advanced_min": 3.85
+   }
+  },
+  {
+   "id": "browser.world.3d.overview_draws_residents_as_markers",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "camera": "overview",
+    "markers": 100,
+    "calls": 11
+   }
+  },
+  {
+   "id": "browser.world.3d.closing_the_card_clears_the_pick",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "selected": null,
+    "cardHidden": true
+   }
+  },
+  {
+   "id": "browser.world.3d.before_after_works_in_3d",
+   "ok": true,
+   "skipped": false,
+   "detail": "현재 운영 기준 · 기존 대여소 195곳"
+  },
+  {
+   "id": "browser.world.3d.pin_mode_returns_to_2d_map",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "view": "2d",
+    "pinMode": true
+   }
+  },
+  {
+   "id": "browser.world.3d.opens_from_address_following_the_resident",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "view": "3d",
+    "selected": "GS012",
+    "camera": "follow",
+    "card": true
+   }
+  },
+  {
+   "id": "browser.world.phrases.블로그 편수(1~5편)",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.블로그 편수(범위 표기)",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.과학적 표기 오차(예: 2.8e-17)",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.규칙 엔진",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.키 없이 동작",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.파이썬",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.대조 · 오차 문구",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.검증 로그",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.발표 대본",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.지시문 · 프롬프트",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.개발 단계 표기",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.블로그",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.깨진 값",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.info.phrases.checked",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "strings": 658,
+    "characters": 22191,
+    "convenience_store_names_not_counted": 0
+   }
+  },
+  {
+   "id": "browser.world.phrases.source_strings_outside_comments",
+   "ok": true,
+   "skipped": false,
+   "detail": []
+  },
+  {
+   "id": "browser.world.info.phrases.source_files_checked",
+   "ok": true,
+   "skipped": false,
+   "detail": 30
+  },
+  {
+   "id": "browser.world.all.no_console_or_page_errors",
+   "ok": true,
+   "skipped": false,
+   "detail": []
   }
  ]
 }
