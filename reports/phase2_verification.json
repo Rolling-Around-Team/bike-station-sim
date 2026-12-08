@@ -43,8 +43,8 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "engine_setup": 18.011367,
-    "evaluate_median_with_bootstrap": 1.6524379999999894,
+    "engine_setup": 20.443256999999996,
+    "evaluate_median_with_bootstrap": 1.9788230000000055,
     "under_100ms": true
    }
   },

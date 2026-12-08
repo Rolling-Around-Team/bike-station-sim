@@ -1,9 +1,7 @@
 {
- "generated_at": "2026-12-05T18:36:24",
- "passed": false,
- "failures": [
-  "Phase 6: browser.m.zz_e2e.under13_resident_on_map_with_plain_explanation"
- ],
+ "generated_at": "2026-12-08T02:35:09",
+ "passed": true,
+ "failures": [],
  "skipped": [],
  "phases": [
   {
@@ -45,22 +43,20 @@
   {
    "phase": 5,
    "own_browser": true,
-   "total": 181,
+   "total": 183,
    "failed": 0,
    "skipped": 0,
    "failures": [],
-   "browser_checks": 181
+   "browser_checks": 170
   },
   {
    "phase": 6,
    "own_browser": true,
-   "total": 168,
-   "failed": 1,
+   "total": 170,
+   "failed": 0,
    "skipped": 0,
-   "failures": [
-    "browser.m.zz_e2e.under13_resident_on_map_with_plain_explanation"
-   ],
-   "browser_checks": 133
+   "failures": [],
+   "browser_checks": 127
   }
  ],
  "static": {
@@ -78,7 +74,7 @@
  },
  "browser_root": {
   "ran": true,
-  "total": 519,
+  "total": 523,
   "failed": [],
   "districts": [
    "gangseo",
@@ -101,16 +97,16 @@
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 6654,
-   "characters": 948189,
+   "strings": 6824,
+   "characters": 955872,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 242
+  "seconds": 270
  },
  "browser_subpath": {
   "ran": true,
-  "total": 208,
+  "total": 210,
   "failed": [],
   "districts": [
    "gangseo"
@@ -130,12 +126,12 @@
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 2928,
-   "characters": 339864,
+   "strings": 2952,
+   "characters": 340611,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 126
+  "seconds": 144
  },
  "engine_parity": {
   "passed": true,
@@ -144,8 +140,8 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 16.877471,
-   "evaluate_median_with_bootstrap": 1.6520829999999904,
+   "engine_setup": 21.771579999999993,
+   "evaluate_median_with_bootstrap": 2.96624300000002,
    "under_100ms": true
   }
  },
@@ -154,7 +150,7 @@
   "checks": 40,
   "n5": {
    "n": 5,
-   "ms": 50.5,
+   "ms": 74.2,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,

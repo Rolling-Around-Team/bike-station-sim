@@ -1,7 +1,7 @@
 {
  "title": "Phase 6 검증",
  "passed": true,
- "checks_total": 168,
+ "checks_total": 170,
  "checks_failed": 0,
  "checks_skipped": 0,
  "checks": [
@@ -614,6 +614,21 @@
    }
   },
   {
+   "id": "browser.d.zz_e2e.tiny_net_values_keep_a_visible_digit",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": {
+     "key": "A",
+     "k": 3,
+     "field": "er_lca_direct_t",
+     "value": -0.024511237529987476
+    },
+    "shown": "= −0.02 t",
+    "bad": []
+   }
+  },
+  {
    "id": "browser.d.zz_e2e.positive_lca_shows_green_flag",
    "ok": true,
    "skipped": false,
@@ -721,9 +736,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    87,
-    55,
-    64
+    74,
+    50,
+    76
    ]
   },
   {
@@ -731,9 +746,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    87,
-    55,
-    64
+    74,
+    50,
+    76
    ]
   },
   {
@@ -954,7 +969,7 @@
    "skipped": false,
    "detail": {
     "from": 639,
-    "to": 639.7332000000009
+    "to": 639.750000000001
    }
   },
   {
@@ -1413,6 +1428,21 @@
    }
   },
   {
+   "id": "browser.m.zz_e2e.tiny_net_values_keep_a_visible_digit",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "plan": {
+     "key": "A",
+     "k": 3,
+     "field": "er_lca_direct_t",
+     "value": -0.024511237529987476
+    },
+    "shown": "= −0.02 t",
+    "bad": []
+   }
+  },
+  {
    "id": "browser.m.zz_e2e.positive_lca_shows_green_flag",
    "ok": true,
    "skipped": false,
@@ -1520,9 +1550,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    102,
-    80,
-    96
+    109,
+    86,
+    84
    ]
   },
   {
@@ -1530,9 +1560,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    102,
-    80,
-    96
+    109,
+    86,
+    84
    ]
   },
   {
@@ -1736,7 +1766,7 @@
    "skipped": false,
    "detail": {
     "from": 639,
-    "to": 639.7167000000009
+    "to": 639.733300000001
    }
   },
   {
@@ -1940,7 +1970,7 @@
    "skipped": false,
    "detail": {
     "strings": 2358,
-    "characters": 236049,
+    "characters": 236229,
     "convenience_store_names_not_counted": 0
    }
   },

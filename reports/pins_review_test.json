@@ -5,7 +5,7 @@
  "summary": {
   "gangseo": {
    "pins": 8,
-   "review_ms": 83.1,
+   "review_ms": 114.8,
    "marks": [
     "X△X",
     "△XX",
@@ -19,7 +19,7 @@
   },
   "yangcheon": {
    "pins": 8,
-   "review_ms": 29,
+   "review_ms": 39.6,
    "marks": [
     "XOX",
     "XOX",
@@ -33,7 +33,7 @@
   },
   "gwangjin": {
    "pins": 8,
-   "review_ms": 21,
+   "review_ms": 20.5,
    "marks": [
     "XOX",
     "△XX",
@@ -47,7 +47,7 @@
   },
   "songpa": {
    "pins": 8,
-   "review_ms": 14.9,
+   "review_ms": 23,
    "marks": [
     "XOX",
     "△XX",
@@ -154,7 +154,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 83.1,
+    "ms": 114.8,
     "bad_text": []
    }
   },
@@ -333,7 +333,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 29,
+    "ms": 39.6,
     "bad_text": []
    }
   },
@@ -502,7 +502,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 21,
+    "ms": 20.5,
     "bad_text": []
    }
   },
@@ -671,7 +671,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 14.9,
+    "ms": 23,
     "bad_text": []
    }
   },

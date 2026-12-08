@@ -554,6 +554,31 @@ async function districtFlow(s, id) {
     await shot(s, `${dev}_${id}_net_emission`);
     await tapOn(s, '#plan-card [data-k="5"]');
   } else info(`${P}.no_negative_lca_plan_in_this_district`, true);
+  // 반올림하면 0.0으로 보이는 아주 작은 순감축(±0.05 t 미만)이 있으면, 그 입지안에서 "−0.0" 같은 표기가 나오지 않는지 본다
+  const tiny = await page.evaluate(() => {
+    const sc = window.__app.scenario;
+    for (const k of [3, 4, 5, 6, 7, 8, 9, 10]) for (const key of ['A', 'B', 'C', 'consensus']) {
+      const a = sc.evaluatePlan(key, k).annual;
+      for (const f of ['er_lca_direct_t', 'er_official_direct_t']) if (a[f] !== 0 && Math.abs(a[f]) < 0.05) return { key, k, field: f, value: a[f] };
+    }
+    return null;
+  });
+  if (tiny) {
+    await page.evaluate(k => { const r = document.querySelector('#plan-card [data-k-range]'); r.value = String(k); r.dispatchEvent(new Event('input', { bubbles: true })); }, tiny.k);
+    await page.waitForFunction(k => window.__app.scenario.k === k, tiny.k, { timeout: 5000 }).catch(() => {});
+    await tapOn(s, `#plan-chips [data-plan="${tiny.key}"]`);
+    await settle(page, 150);
+    const shown = await page.evaluate(() => ({
+      text: document.getElementById('panel-body').innerText,
+      chart: [...document.querySelectorAll('#waterfall-card svg text')].map(t => t.textContent),
+      final: document.querySelector('#waterfall-card .wf-steps li:last-child em').innerText,
+      third: document.querySelector('#waterfall-card .wf-steps li:nth-child(3) em').innerText,
+    }));
+    const zero = /[−-]\s?0\.0+(?![0-9])/, bad = [shown.text.match(zero)?.[0], shown.chart.find(t => zero.test(t))].filter(Boolean);
+    const own = tiny.field === 'er_lca_direct_t' ? shown.final : shown.third;
+    add(`${P}.tiny_net_values_keep_a_visible_digit`, bad.length === 0 && /[1-9]/.test(own) && !/ 0\.0 t 순배출/.test(shown.text), { plan: tiny, shown: own, bad });
+    await tapOn(s, '#plan-card [data-k="5"]');
+  } else info(`${P}.no_tiny_net_value_in_this_district`, true);
   await tapOn(s, '#plan-chips [data-plan="consensus"]');
   await settle(page, 150);
   c = await carbon();
