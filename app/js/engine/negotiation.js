@@ -363,13 +363,17 @@ export function createNegotiator(engine, district, options = {}) {
     if (cache.has(n)) return cache.get(n);
     const t0 = (globalThis.performance ?? Date).now();
     const stored = key => (district.summary?.strategies?.[key]?.[String(n)] ?? []).map(idx).filter(c => c >= 0);
+    // 단독안 탐색의 출발점으로 쓰는 전략 B·C. 자료에 미리 계산한 것이 없으면 같은 규칙으로 여기서 계산한다.
+    // 그래야 요약 파일이 있는 구와 없는 구(표준 자료 네 파일만 있는 구)가 같은 자료에서 같은 합의안을 낸다.
+    const seeds = {};
+    const seed = key => (seeds[key] ??= stored(key).length ? stored(key) : strategySel(key, n));
     const objOf = key => s => [s[key]];
 
     // 단독안: 각자 자기 잣대만으로 고른 N곳(서로의 해에서도 출발해 더 좋은 해가 없는지 본다)
     let solo = {
-      carbon: optimize(objOf('carbon'), n, true, [stored('C')]),
-      welfare: optimize(objOf('welfare'), n, false, [stored('B')]),
-      budget: optimize(objOf('budget'), n, true, [stored('C')]),
+      carbon: optimize(objOf('carbon'), n, true, [seed('C')]),
+      welfare: optimize(objOf('welfare'), n, false, [seed('B')]),
+      budget: optimize(objOf('budget'), n, true, [seed('C')]),
     };
     solo = {
       carbon: optimize(objOf('carbon'), n, true, [solo.carbon, solo.budget, solo.welfare]),

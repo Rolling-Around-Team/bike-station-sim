@@ -6,6 +6,7 @@
 // 확인하는 것
 // - 탐색에 쓰는 빠른 평가기가 계산 엔진(engine.evaluate) 값과 같은지
 // - JS 탐색이 5편의 전략 B·C(파이썬, 250m 이격)를 같은 집합으로 재현하는지
+// - 미리 계산한 전략(요약 파일)이 없어도 같은 자료에서 같은 단독안 · 합의안이 나오는지
 // - N = 3~10의 합의안이 규칙(곳수, 중복 없음, 이격)을 지키고, 단독안보다 최저 만족도가 낮지 않으며,
 //   한 곳을 바꾼 모든 조합 가운데 더 나은 안이 없는지(엔진 값으로 전수 검산)
 // - 대화: 인용한 후보지 이름이 문장에 실제로 있고, 빈 문장·깨진 수치가 없는지, 같은 입력이면 같은 결과인지
@@ -55,6 +56,18 @@ if (stored?.B && stored?.C) {
     if (!(key === 'A' ? JSON.stringify(got) === JSON.stringify(want) : sameSet(got, want))) missAbc.push(`${key}${k}`);
   }
   check('in_browser_strategies_match_part5(A_B_C,K3-15)', missAbc.length === 0, { mismatched: missAbc });
+  // 요약 파일(미리 계산한 전략)이 없어도 같은 자료에서는 같은 단독안 · 합의안이 나와야 한다.
+  // 표준 자료 네 파일만 올린 구와, 변환 도구로 요약까지 만든 구가 서로 다른 답을 내지 않게 하는 조건이다.
+  // (아래의 소요 시간 점검이 처음 계산하는 시간을 재므로, 여기서는 따로 만든 협상기를 쓴다)
+  const full = createNegotiator(createEngine(district, params), district);
+  const bare = createNegotiator(createEngine({ ...district, summary: null }, params), { ...district, summary: null });
+  const differs = [];
+  for (let n = N_MIN; n <= N_MAX; n++) {
+    const a = full.negotiate(n), b = bare.negotiate(n);
+    if (JSON.stringify(a.consensus.ids) !== JSON.stringify(b.consensus.ids)) differs.push(`합의안 N=${n}`);
+    for (const k of ADVOCATES) if (!sameSet(a.plans[k].ids, b.plans[k].ids)) differs.push(`${AGENTS[k].name} 단독안 N=${n}`);
+  }
+  check('same_result_without_precomputed_summary', differs.length === 0, { n: `${N_MIN}~${N_MAX}`, differs });
 }
 
 // 3) N별 합의안
