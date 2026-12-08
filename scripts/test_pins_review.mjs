@@ -5,7 +5,7 @@
 //
 // 보는 것(설정에 등록된, 자료가 있는 자치구 전부)
 // - 임의 좌표 평가: 후보지 좌표를 핀으로 넣으면 그 후보지를 고른 것과 결과가 같은지, 핀이 없으면 결과가 그대로인지
-// - 같은 곳수: K = 3~10에서 합의안·전략 A·B·C가 모두 정확히 K곳인지, K를 바꾸면 네 입지안이 함께 바뀌는지
+// - 같은 곳수: K = 1~10에서 합의안·전략 A·B·C가 모두 정확히 K곳인지, K를 바꾸면 네 입지안이 함께 바뀌는지
 // - 핀: 경계 밖·10곳 초과를 막는지, 추가·이동·삭제·초기화, 내 배치안(N곳)과 AI 합의안 상위 N곳의 곳수가 같은지
 // - 심사: 판정 값과 문장이 온전한지, 기존 대여소·다른 핀과 200m 안이면 중복 투자, 제한구역이면 재검토로 떨어지는지
 // - 하루 기록: 핀이 대여소로 서고, 따릉이로 이동하는 주민이 그 핀에서 빌리고 반납하는지
@@ -75,6 +75,19 @@ for (const entry of config.districts) {
       for (const key of AI_PLANS) { scenario.setPlan(key); seen.push([k, key, scenario.count, scenario.result.n_stations, scenario.days.tobe.stations.filter(s => s.is_new).length]); }
     }
     check(`${tag}.changing_k_updates_every_plan`, seen.every(([k, , count, n, standing]) => count === k && n === k && standing === k), { quick: K_QUICK, rows: seen.length });
+    // 지도 번호: 합의안은 협상 탭의 설치 권고 순서, 다른 입지안은 입지안에 적힌 순서
+    const numbering = [];
+    for (let k = K_MIN; k <= K_MAX; k++) {
+      scenario.setK(k);
+      for (const key of AI_PLANS) {
+        scenario.setPlan(key);
+        const want = key === 'consensus' ? scenario.negotiation.consensus.order : scenario.ids;
+        const shown = scenario.newStations;
+        const ok = shown.length === k && shown.every((s, i) => s.id === want[i] && s.order === i + 1 && scenario.orderOf(s.id) === i + 1) && sameSet(shown.map(s => s.id), scenario.ids);
+        if (!ok) numbering.push(`${key}${k}`);
+      }
+    }
+    check(`${tag}.map_numbers_follow_install_order_for_consensus(K${K_MIN}-${K_MAX})`, numbering.length === 0, { mismatched: numbering });
     scenario.setK(K_DEFAULT); scenario.setPlan('consensus');
     check(`${tag}.default_is_consensus_at_5`, K_DEFAULT === 5 && scenario.plan === 'consensus' && scenario.count === 5 && sameSet(scenario.ids, scenario.negotiation.consensus.ids), { k: scenario.k, count: scenario.count });
   }

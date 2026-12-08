@@ -152,7 +152,7 @@ export function comparePanel({ scenario, store, actions }) {
         <th><i style="background:${PLAN_INFO.pins.color}"></i>내 배치안<small>${n}곳</small></th>
         <th><i style="background:${PLAN_INFO.consensus.color}"></i>AI 에이전트 합의안<small>상위 ${n}곳</small></th></tr></thead><tbody>${body}</tbody></table></div>
       <p class="duel-verdict">${esc(verdict)}</p>
-      <p class="muted">AI 합의안 상위 ${n}곳은 ${top.from_k}곳 합의안의 설치 권고 순서에서 앞의 ${n}곳입니다: ${top.labels.map(esc).join(', ')}. ▲는 더 나은 쪽입니다.</p>
+      <p class="muted">${top.from_k === n ? `AI 합의안 상위 ${n}곳은 네 에이전트가 ${n}곳으로 협상한 합의안입니다${n > 1 ? '(설치 권고 순서)' : ''}` : `AI 합의안 상위 ${n}곳은 ${top.from_k}곳 합의안의 설치 권고 순서에서 앞의 ${n}곳입니다`}: ${top.labels.map(esc).join(', ')}. ▲는 더 나은 쪽입니다.</p>
       <p class="plan-actions"><button type="button" class="ghost" data-action="show-ai-top">AI 상위 ${n}곳을 지도에서 보기</button></p>
     </div>`;
   }

@@ -135,7 +135,7 @@ def flow_name(check_id: str) -> str | None:
 # 보고서에서 항목별로 묶어 세기 위한 이름들(scripts/browser_check.cjs 의 점검 이름)
 BEFORE_FLOW = {"before_hides_new_stations_and_rings", "before_banner_is_current_operation", "before_panel_follows_single_state", "after_restores_plan", "before_hides_my_pins_too"}
 BEFORE_OTHER = {"first.single_before_after_control", "url.policy=asis", "3d.before_after_works_in_3d", "3d.same_resident_before_install_uses_usual_mode"}
-SAME_K_FLOW = {"same_k_for_all_four_plans_at_3_5_10", "slider_sets_same_k_for_all_four", "solo_plan_applies_with_same_k", "my_plan_vs_ai_top_n_same_count", "pin_delete_updates_fair_comparison"}
+SAME_K_FLOW = {"same_k_for_all_four_plans_at_3_5_10", "slider_sets_same_k_for_all_four", "k_goes_down_to_1_and_2", "solo_plan_applies_with_same_k", "my_plan_vs_ai_top_n_same_count", "pin_delete_updates_fair_comparison"}
 SAME_K_OTHER = {"first.k_control_quick_3_5_10_and_slider", "first.plan_chooser_is_four_ai_plans", "first.starts_with_consensus_k5"}
 PIN_FLOW_EXTRA = {"outside_boundary_blocked_with_toast", "four_agents_review_with_o_triangle_x", "agents_tab_leads_with_my_pin_verdicts"}
 
@@ -270,7 +270,7 @@ def main() -> int:
                  f"넓은 화면 {count(rc, lambda i: i.startswith('d.'))[0]}건, 휴대폰 화면 {count(rc, lambda i: i.startswith('m.'))[0]}건 → 실패 {count(rc, lambda i: i.startswith(('d.', 'm.')))[1]}건")
         L.append(f"- 첫 화면(2D 지도 · 08:00 · 세 탭 · 경계 밖 가림 · 범례 접힘 등) {first_total}건 → 실패 {first_bad}건. 모형·기준 창과 QR 창 {modal_total}건 → 실패 {modal_bad}건")
         L.append(f"- 설치 전 전환(신규 대여소 표시 · 접근 단축 테두리 · 안내 문구가 사라지고 기존 대여소 수로 바뀌는지) {asis_total}건 → 실패 {asis_bad}건")
-        L.append(f"- 대여소 수(3 · 5 · 10곳과 슬라이더)를 바꿨을 때 입지안 네 가지가 같은 수로 바뀌는지, 내 배치안 N곳과 합의안 상위 N곳이 같은 수로 비교되는지 {k_total}건 → 실패 {k_bad}건")
+        L.append(f"- 대여소 수(3 · 5 · 10곳 단추와 1~10곳 슬라이더)를 바꿨을 때 입지안 네 가지가 같은 수로 바뀌는지, 내 배치안 N곳과 합의안 상위 N곳이 같은 수로 비교되는지 {k_total}건 → 실패 {k_bad}건")
         L.append(f"- 지도에 핀 찍기(경계 밖 막기 · 자동 이름 · 최대 10곳 · 개별 삭제 · 전체 초기화)와 네 에이전트의 O/△/X 심사 {pin_total}건 → 실패 {pin_bad}건")
         L.append(f"- 화면에 한 번이라도 그려진 글자 {ph.get('strings', 0):,}개({ph.get('characters', 0):,}자)에서 개발용 · 발표용 문구 {ph.get('hits', 0)}건"
                  + (f" (편의점 이름에 든 '○편' {ph['storeNames']}건은 금지 문구가 아니어서 따로 셌다)" if ph.get("storeNames") else ""))
@@ -288,7 +288,7 @@ def main() -> int:
     if nego and n5:
         L.append("## 에이전트 협상과 핀 심사")
         L.append("")
-        L.append(f"- 협상 엔진 시험 {nego['total']}건 {'통과' if nego['passed'] else '실패'}. N=3~10 모두에서 한 곳을 바꾼 조합을 계산 엔진 값으로 전수 검산. "
+        L.append(f"- 협상 엔진 시험 {nego['total']}건 {'통과' if nego['passed'] else '실패'}. N=1~10 모두에서 한 곳을 바꾼 조합을 계산 엔진 값으로 전수 검산. "
                  "요약 파일이 있을 때와 없을 때(표준 자료 네 파일만) 같은 합의안이 나오는지도 본다")
         L.append(f"- N=5 합의안: {', '.join(n5['consensus'])}")
         L.append(f"- 만족도: 탄소감축 {n5['satisfaction']['carbon'] * 100:.0f}%, 교통복지 {n5['satisfaction']['welfare'] * 100:.0f}%, 예산효율 {n5['satisfaction']['budget'] * 100:.0f}% · 한 곳 교체 {n5['swaps']}가지 가운데 더 나은 안 {n5['better']}개")

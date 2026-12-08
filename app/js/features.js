@@ -110,7 +110,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
   function siteInfo(id) {
     const c = district.candidateById.get(id);
     if (!c) return '';
-    const res = scenario.result, order = res.ids.indexOf(id) + 1;
+    const res = scenario.result, order = scenario.orderOf(id);
     let users = 0, car = 0;
     for (let i = 0; i < res.dp.length; i++) {
       if (!(res.dp[i] > 0) || (res.dist.hi[i] !== c.index && res.dist.gi[i] !== c.index)) continue;

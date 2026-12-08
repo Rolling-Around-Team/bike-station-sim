@@ -12,7 +12,7 @@
 //   - 첫 화면: 2D 지도 · 08:00 · 구 전체가 한눈에 · 탭 3개 · 드롭다운 없음 · 3D는 누르기 전에는 받지 않음
 //   - 설치 전/후 한 흐름: 설치 전이면 신규 대여소 · 핀 · 접근 단축 테두리가 0개, 안내 띠는 "현재 운영 기준 · 기존 대여소 N곳"
 //   - 지도에 직접 핀 찍기: 안쪽은 놓이고(심사 카드 4장), 경계 밖은 막히고, 최대 10곳, 삭제 · 초기화
-//   - 같은 곳수(K): K=3/5/10과 슬라이더에서 합의안 · 전략 A · B · C가 모두 같은 K
+//   - 같은 곳수(K): K=3/5/10 단추와 슬라이더(1~10곳)에서 합의안 · 전략 A · B · C가 모두 같은 K
 //   - 내 배치안(N곳) vs AI 합의안(상위 N곳)
 //   - 탄소 감축 5단계의 항등식과 순배출 표시, 핵심 숫자 카드
 //   - 협상 탭: 결론 먼저, 쟁점 4~5개, 전체 기록은 접힘
@@ -312,7 +312,7 @@ async function firstScreen(browser) {
   add('first.pin_buttons_on_map_and_tab', ui.pinButtons[0] === '지도에 직접 핀 찍기' && /지도에 직접 핀 찍기/.test(ui.pinButtons[1] ?? ''), ui.pinButtons);
   add('first.single_before_after_control', ui.policyButtons === 1, ui.policyButtons);
   add('first.four_kpi_cards', ui.kpis.length === 4 && /추가 이용량/.test(ui.kpis[0]) && /승용차 대체 비중/.test(ui.kpis[1]) && /순 탄소감축/.test(ui.kpis[2]) && /감축 1톤당 비용/.test(ui.kpis[3]), ui.kpis);
-  add('first.k_control_quick_3_5_10_and_slider', JSON.stringify(ui.kQuick) === JSON.stringify(['3곳', '5곳', '10곳']) && Boolean(ui.kRange) && ui.kRange[2] === '5' && Number(ui.kRange[1]) === 10, { quick: ui.kQuick, range: ui.kRange });
+  add('first.k_control_quick_3_5_10_and_slider', JSON.stringify(ui.kQuick) === JSON.stringify(['3곳', '5곳', '10곳']) && Boolean(ui.kRange) && ui.kRange[2] === '5' && Number(ui.kRange[0]) === 1 && Number(ui.kRange[1]) === 10, { quick: ui.kQuick, range: ui.kRange });
   add('first.plan_chooser_is_four_ai_plans', JSON.stringify(ui.chips) === JSON.stringify(['consensus', 'A', 'B', 'C']), ui.chips);
 
   // 지도 바깥이 실제로 흐려졌는가: 가리개를 켰을 때와 껐을 때의 화면을 견준다(경계 밖의 한 점)
@@ -512,6 +512,29 @@ async function districtFlow(s, id) {
   await settle(page, 150);
   const k7 = await readK(), st7 = await state(page);
   add(`${P}.slider_sets_same_k_for_all_four`, k7.k === 7 && ['consensus', 'A', 'B', 'C'].every(key => k7.rows[key] === '7곳' && k7.engine[key] === 7) && st7.siteDots === 7, { rows: k7.rows, dots: st7.siteDots });
+  // 슬라이더의 아래쪽(1곳 · 2곳): 네 입지안이 모두 그 수로 바뀌고, 지도 · 비교표 · 협상 결과가 같이 따라온다
+  const lowProblems = [], lowSeen = {};
+  for (const k of [1, 2]) {
+    await page.evaluate(v => { const r = document.querySelector('#plan-card [data-k-range]'); r.value = String(v); r.dispatchEvent(new Event('input', { bubbles: true })); }, k);
+    await page.waitForFunction(v => window.__app.scenario.k === v, k, { timeout: 5000 }).catch(() => {});
+    await settle(page, 150);
+    const r = await readK();
+    const same = ['consensus', 'A', 'B', 'C'].every(key => r.rows[key] === `${k}곳` && r.engine[key] === k);
+    if (!(same && r.k === k && r.head.includes(`모두 신규 ${k}곳`) && r.out === String(k) && r.range === String(k) && r.pressed.length === 0)) lowProblems.push({ k, r });
+    const dots = {};
+    for (const key of ['A', 'B', 'C', 'consensus']) {
+      await tapOn(s, `#plan-chips [data-plan="${key}"]`);
+      await settle(page, 120);
+      const now = await state(page);
+      dots[key] = now.siteDots;
+      if (!(now.plan === key && now.count === k && now.siteDots === k && now.note.includes(`신규 ${k}곳`))) lowProblems.push({ k, key, plan: now.plan, count: now.count, dots: now.siteDots, note: now.note });
+    }
+    const nego = await page.evaluate(() => { const n = window.__app.scenario.negotiation; return { n: n.n, consensus: n.consensus.ids.length, order: n.consensus.order.length, rounds: n.rounds.length }; });
+    if (!(nego.n === k && nego.consensus === k && nego.order === k && nego.rounds === 5)) lowProblems.push({ k, nego });
+    lowSeen[k] = { rows: r.rows, dots, nego };
+  }
+  const kEnds = await page.evaluate(() => { const r = document.querySelector('#plan-card [data-k-range]'); return { min: r.min, max: r.max, ends: [...r.parentElement.querySelectorAll('small')].map(el => el.innerText.trim()) }; });
+  add(`${P}.k_goes_down_to_1_and_2`, lowProblems.length === 0 && kEnds.min === '1' && kEnds.max === '10' && kEnds.ends.join() === '1,10', lowProblems.length ? lowProblems.slice(0, 3) : { range: kEnds, seen: lowSeen });
   await tapOn(s, '#plan-card [data-k="5"]');
   await settle(page, 150);
 
@@ -542,7 +565,7 @@ async function districtFlow(s, id) {
   add(`${P}.kpi_big_number_small_gray_support`, c.kpiValue.size >= 22 && c.kpiSub.size <= 12.5 && c.kpiValue.size / c.kpiSub.size >= 1.9 && c.kpiTexts.length === 4 && c.kpiTexts.every(k => k.tip > 20) && /95% 구간/.test(c.kpiTexts[0].sub), { value: c.kpiValue, sub: c.kpiSub, texts: c.kpiTexts.map(k => [k.key, k.value]) });
   add(`${P}.kpi_matches_engine`, c.kpiTexts[0].value.replace(/[^0-9]/g, '') === String(Math.round(c.trips)), { shown: c.kpiTexts[0].value, engine: c.trips });
   // 순배출이 되는 입지안을 찾아 붉은 표시를 확인한다
-  const negative = await page.evaluate(() => { const sc = window.__app.scenario; for (const k of [5, 3, 10, 4, 6, 7, 8, 9]) for (const key of ['B', 'A', 'C', 'consensus']) if (sc.evaluatePlan(key, k).annual.er_lca_direct_t < 0) return { key, k }; return null; });
+  const negative = await page.evaluate(() => { const sc = window.__app.scenario; for (const k of [5, 3, 10, 4, 6, 7, 8, 9, 2, 1]) for (const key of ['B', 'A', 'C', 'consensus']) if (sc.evaluatePlan(key, k).annual.er_lca_direct_t < 0) return { key, k }; return null; });
   if (negative) {
     if (negative.k !== 5) { await page.evaluate(k => { const r = document.querySelector('#plan-card [data-k-range]'); r.value = String(k); r.dispatchEvent(new Event('input', { bubbles: true })); }, negative.k); await page.waitForFunction(k => window.__app.scenario.k === k, negative.k, { timeout: 5000 }).catch(() => {}); }
     await tapOn(s, `#plan-chips [data-plan="${negative.key}"]`);
@@ -557,7 +580,7 @@ async function districtFlow(s, id) {
   // 반올림하면 0.0으로 보이는 아주 작은 순감축(±0.05 t 미만)이 있으면, 그 입지안에서 "−0.0" 같은 표기가 나오지 않는지 본다
   const tiny = await page.evaluate(() => {
     const sc = window.__app.scenario;
-    for (const k of [3, 4, 5, 6, 7, 8, 9, 10]) for (const key of ['A', 'B', 'C', 'consensus']) {
+    for (const k of [3, 4, 5, 6, 7, 8, 9, 10, 2, 1]) for (const key of ['A', 'B', 'C', 'consensus']) {
       const a = sc.evaluatePlan(key, k).annual;
       for (const f of ['er_lca_direct_t', 'er_official_direct_t']) if (a[f] !== 0 && Math.abs(a[f]) < 0.05) return { key, k, field: f, value: a[f] };
     }
@@ -730,6 +753,22 @@ async function districtFlow(s, id) {
     };
   });
   add(`${P}.agents_summary_first_with_k_site_cards`, ag.first === 'agents-summary' && ag.second === 'issues-card' && ag.plan === 'consensus' && ag.siteCards.length === ag.k && JSON.stringify([...ag.siteCards].sort()) === JSON.stringify([...ag.consensus].sort()), { first: ag.first, second: ag.second, cards: ag.siteCards.length, k: ag.k });
+  // 지도의 번호와 협상 탭의 설치 권고 순서: 같은 자리에 같은 번호가 붙는다
+  const numbering = await page.evaluate(() => {
+    const sc = window.__app.scenario, map = window.__app.map.map, box = map.getContainer().getBoundingClientRect();
+    const cards = [...document.querySelectorAll('#consensus-summary .site-card')].map(b => ({ id: b.dataset.site, no: Number(b.querySelector('.site-no')?.textContent) }));
+    const dots = [...document.querySelectorAll('#map2d .site-dot')].map(el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top, no: Number(el.querySelector('b')?.textContent) }; });
+    const onMap = sc.newStations.map(st => {
+      const p = map.latLngToContainerPoint([st.lat, st.lon]);
+      let best = null;
+      for (const d of dots) { const gap = Math.hypot(d.x - p.x, d.y - p.y); if (!best || gap < best.gap) best = { gap: Math.round(gap), no: d.no }; }
+      return { id: st.id, order: st.order, drawn: best && best.gap < 14 ? best.no : null };
+    });
+    return { policy: window.__store.get().policy, cards, onMap, order: sc.negotiation.consensus.order };
+  });
+  const sameNumbers = numbering.cards.length === ag.k && numbering.cards.every((c, i) => c.no === i + 1 && c.id === numbering.order[i])
+    && numbering.onMap.length === ag.k && numbering.onMap.every(m => m.drawn === m.order && m.order === numbering.cards.find(c => c.id === m.id)?.no);
+  add(`${P}.map_numbers_match_install_order_cards`, sameNumbers, sameNumbers ? { k: ag.k, policy: numbering.policy } : numbering);
   add(`${P}.key_issue_bubbles_4_to_5`, ag.issues >= 4 && ag.issues <= 5, ag.issues);
   add(`${P}.full_log_folded_by_default`, !ag.logOpen && !ag.soloOpen && new RegExp(`^전체 ${ag.rounds}라운드 협상 기록 펼쳐보기`).test(ag.logSummary), { open: ag.logOpen, summary: ag.logSummary });
   info(`${P}.agents_tab_height_in_screens`, ag.ratio);

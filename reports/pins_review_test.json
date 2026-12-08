@@ -1,11 +1,11 @@
 {
  "passed": true,
- "total": 77,
+ "total": 81,
  "failed": 0,
  "summary": {
   "gangseo": {
    "pins": 8,
-   "review_ms": 114.8,
+   "review_ms": 87.6,
    "marks": [
     "X△X",
     "△XX",
@@ -19,7 +19,7 @@
   },
   "yangcheon": {
    "pins": 8,
-   "review_ms": 39.6,
+   "review_ms": 29.9,
    "marks": [
     "XOX",
     "XOX",
@@ -33,7 +33,7 @@
   },
   "gwangjin": {
    "pins": 8,
-   "review_ms": 20.5,
+   "review_ms": 31.4,
    "marks": [
     "XOX",
     "△XX",
@@ -47,7 +47,7 @@
   },
   "songpa": {
    "pins": 8,
-   "review_ms": 23,
+   "review_ms": 22.5,
    "marks": [
     "XOX",
     "△XX",
@@ -77,7 +77,7 @@
    }
   },
   {
-   "id": "gangseo.same_k_for_all_four_plans(K3-10)",
+   "id": "gangseo.same_k_for_all_four_plans(K1-10)",
    "ok": true,
    "detail": {
     "mismatched": []
@@ -93,6 +93,13 @@
      10
     ],
     "rows": 12
+   }
+  },
+  {
+   "id": "gangseo.map_numbers_follow_install_order_for_consensus(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
    }
   },
   {
@@ -154,7 +161,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 114.8,
+    "ms": 87.6,
     "bad_text": []
    }
   },
@@ -234,7 +241,7 @@
    }
   },
   {
-   "id": "gangseo.key_issues_4_to_5_bubbles(N3-10)",
+   "id": "gangseo.key_issues_4_to_5_bubbles(N1-10)",
    "ok": true,
    "detail": {
     "bad": []
@@ -256,7 +263,7 @@
    }
   },
   {
-   "id": "yangcheon.same_k_for_all_four_plans(K3-10)",
+   "id": "yangcheon.same_k_for_all_four_plans(K1-10)",
    "ok": true,
    "detail": {
     "mismatched": []
@@ -272,6 +279,13 @@
      10
     ],
     "rows": 12
+   }
+  },
+  {
+   "id": "yangcheon.map_numbers_follow_install_order_for_consensus(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
    }
   },
   {
@@ -333,7 +347,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 39.6,
+    "ms": 29.9,
     "bad_text": []
    }
   },
@@ -403,7 +417,7 @@
    "detail": null
   },
   {
-   "id": "yangcheon.key_issues_4_to_5_bubbles(N3-10)",
+   "id": "yangcheon.key_issues_4_to_5_bubbles(N1-10)",
    "ok": true,
    "detail": {
     "bad": []
@@ -425,7 +439,7 @@
    }
   },
   {
-   "id": "gwangjin.same_k_for_all_four_plans(K3-10)",
+   "id": "gwangjin.same_k_for_all_four_plans(K1-10)",
    "ok": true,
    "detail": {
     "mismatched": []
@@ -441,6 +455,13 @@
      10
     ],
     "rows": 12
+   }
+  },
+  {
+   "id": "gwangjin.map_numbers_follow_install_order_for_consensus(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
    }
   },
   {
@@ -502,7 +523,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 20.5,
+    "ms": 31.4,
     "bad_text": []
    }
   },
@@ -572,7 +593,7 @@
    "detail": null
   },
   {
-   "id": "gwangjin.key_issues_4_to_5_bubbles(N3-10)",
+   "id": "gwangjin.key_issues_4_to_5_bubbles(N1-10)",
    "ok": true,
    "detail": {
     "bad": []
@@ -594,7 +615,7 @@
    }
   },
   {
-   "id": "songpa.same_k_for_all_four_plans(K3-10)",
+   "id": "songpa.same_k_for_all_four_plans(K1-10)",
    "ok": true,
    "detail": {
     "mismatched": []
@@ -610,6 +631,13 @@
      10
     ],
     "rows": 12
+   }
+  },
+  {
+   "id": "songpa.map_numbers_follow_install_order_for_consensus(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
    }
   },
   {
@@ -671,7 +699,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 23,
+    "ms": 22.5,
     "bad_text": []
    }
   },
@@ -741,7 +769,7 @@
    "detail": null
   },
   {
-   "id": "songpa.key_issues_4_to_5_bubbles(N3-10)",
+   "id": "songpa.key_issues_4_to_5_bubbles(N1-10)",
    "ok": true,
    "detail": {
     "bad": []

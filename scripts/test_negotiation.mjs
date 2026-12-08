@@ -7,7 +7,7 @@
 // - 탐색에 쓰는 빠른 평가기가 계산 엔진(engine.evaluate) 값과 같은지
 // - JS 탐색이 5편의 전략 B·C(파이썬, 250m 이격)를 같은 집합으로 재현하는지
 // - 미리 계산한 전략(요약 파일)이 없어도 같은 자료에서 같은 단독안 · 합의안이 나오는지
-// - N = 3~10의 합의안이 규칙(곳수, 중복 없음, 이격)을 지키고, 단독안보다 최저 만족도가 낮지 않으며,
+// - N = 1~10의 합의안이 규칙(곳수, 중복 없음, 이격)을 지키고, 단독안보다 최저 만족도가 낮지 않으며,
 //   한 곳을 바꾼 모든 조합 가운데 더 나은 안이 없는지(엔진 값으로 전수 검산)
 // - 대화: 인용한 후보지 이름이 문장에 실제로 있고, 빈 문장·깨진 수치가 없는지, 같은 입력이면 같은 결과인지
 // - 키 없이 도는지: 협상 엔진이 네트워크·LLM 모듈에 기대지 않는지
@@ -49,13 +49,13 @@ if (stored?.B && stored?.C) {
     if (!sameSet(neg.lab.optimize(s => [s.official], n, true), stored.C[n])) miss.push(`C${n}`);
   }
   check('search_reproduces_part5_strategies', miss.length === 0, { n: `${N_MIN}~${N_MAX}`, mismatched: miss });
-  // 미리 계산한 전략이 없는 자치구는 화면이 전략 A·B·C를 직접 고른다. 그 규칙이 5편과 같은지 강서구 자료로 확인한다(K = 3~15).
+  // 미리 계산한 전략이 없는 자치구는 화면이 전략 A·B·C를 직접 고른다. 그 규칙이 5편과 같은지 강서구 자료로 확인한다(K = 1~15).
   const missAbc = [];
-  for (let k = 3; k <= 15; k++) for (const key of ['A', 'B', 'C']) {
+  for (let k = 1; k <= 15; k++) for (const key of ['A', 'B', 'C']) {
     const got = neg.strategy(key, k), want = stored[key][k];
     if (!(key === 'A' ? JSON.stringify(got) === JSON.stringify(want) : sameSet(got, want))) missAbc.push(`${key}${k}`);
   }
-  check('in_browser_strategies_match_part5(A_B_C,K3-15)', missAbc.length === 0, { mismatched: missAbc });
+  check('in_browser_strategies_match_part5(A_B_C,K1-15)', missAbc.length === 0, { mismatched: missAbc });
   // 요약 파일(미리 계산한 전략)이 없어도 같은 자료에서는 같은 단독안 · 합의안이 나와야 한다.
   // 표준 자료 네 파일만 올린 구와, 변환 도구로 요약까지 만든 구가 서로 다른 답을 내지 않게 하는 조건이다.
   // (아래의 소요 시간 점검이 처음 계산하는 시간을 재므로, 여기서는 따로 만든 협상기를 쓴다)
@@ -94,7 +94,7 @@ for (let n = N_MIN; n <= N_MAX; n++) {
     if (v.every((x, k) => x >= base[k] - 1e-12) && sum > baseSum + 0.01) dominating++;
   }
   const texts = r.rounds.flatMap(x => x.messages);
-  const badText = texts.filter(m => !m.text || /undefined|NaN|null|Infinity|\[object/.test(m.text) || !AGENTS[m.agent]);
+  const badText = texts.filter(m => !m.text || /undefined|NaN|null|Infinity|\[object|^\s|\s$| {2,}/.test(m.text) || !AGENTS[m.agent]);
   // 인용한 후보지는 문장에 이름이 있고, 문장에 나온 후보지 이름은 빠짐없이 인용 목록에 있다(눌러서 지도로 갈 수 있다)
   const missingLabel = texts.filter(m => m.sites.some(id => !m.text.includes(r.labelOf(id))) || district.candidates.some(c => m.text.includes(r.labelOf(c.id)) && !m.sites.includes(c.id)));
   const guard = texts.filter(m => !keepsNumbers(m.text, m.text));
@@ -105,7 +105,12 @@ for (let n = N_MIN; n <= N_MAX; n++) {
   check(`n${n}.no_better_single_swap(engine_recheck)`, better === 0 && dominating === 0 && swaps === r.consensus.pareto.swaps_checked, { swaps_checked: swaps, better, dominating });
   check(`n${n}.dialogue_wellformed`, badText.length === 0 && missingLabel.length === 0 && guard.length === 0 && r.rounds.length === 5, { messages: texts.length, bad: badText.length, labels_missing: missingLabel.length });
 }
-check('default_n_is_5', N_DEFAULT === 5 && N_MIN === 3 && N_MAX === 10, { N_DEFAULT, N_MIN, N_MAX });
+check('default_n_is_5', N_DEFAULT === 5 && N_MIN === 1 && N_MAX === 10, { N_DEFAULT, N_MIN, N_MAX });
+// 한 곳뿐인 합의안에는 설치 순서를 말하는 문장이 붙지 않는다
+{
+  const one = neg.negotiate(1), last = one.rounds[one.rounds.length - 1].messages.filter(m => m.agent === 'budget').pop();
+  check('single_site_consensus_has_no_install_order_sentence', one.consensus.ids.length === 1 && one.consensus.order.length === 1 && Boolean(last) && !/순서/.test(last.text), { text: last?.text.slice(-60) });
+}
 check('negotiation_under_500ms_each', slowest < 500, { slowest_ms: Number(slowest.toFixed(1)) });
 
 // 4) 같은 입력이면 같은 결과

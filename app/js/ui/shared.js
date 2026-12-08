@@ -31,14 +31,14 @@ export const won = v => (Math.abs(v) >= 1e8 ? `${fmt(v / 1e8, 2)}억 원` : `${f
 export const isNarrow = () => matchMedia('(max-width: 768px)').matches;
 
 /**
- * 신규 대여소 수(K) 조절기: 빠른 선택(3곳 · 5곳 · 10곳)과 슬라이더.
+ * 신규 대여소 수(K) 조절기: 빠른 선택(3곳 · 5곳 · 10곳)과 슬라이더(1~10곳, 양 끝에 범위를 적는다).
  * K는 하나뿐이고 AI 입지안 네 가지(합의안, 전략 A·B·C)에 똑같이 적용된다.
  */
 export function kControl(k, { label = '신규 대여소 수' } = {}) {
   return `<div class="k-ctl" role="group" aria-label="${esc(label)} K">
     <span class="k-label">${esc(label)} <b data-k-out>${k}</b>곳</span>
     <span class="seg k-quick">${K_QUICK.map(v => `<button type="button" class="seg-btn" data-k="${v}" aria-pressed="${v === k}">${v}곳</button>`).join('')}</span>
-    <input type="range" data-k-range min="${K_MIN}" max="${K_MAX}" step="1" value="${k}" aria-label="${esc(label)} K (${K_MIN}~${K_MAX}곳)">
+    <span class="k-range"><small aria-hidden="true">${K_MIN}</small><input type="range" data-k-range min="${K_MIN}" max="${K_MAX}" step="1" value="${k}" aria-label="${esc(label)} K (${K_MIN}~${K_MAX}곳)"><small aria-hidden="true">${K_MAX}</small></span>
   </div>`;
 }
 

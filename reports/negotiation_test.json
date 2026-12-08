@@ -1,12 +1,55 @@
 {
  "district": "gangseo",
  "passed": true,
- "total": 40,
+ "total": 49,
  "failed": 0,
  "per_n": [
   {
+   "n": 1,
+   "ms": 8.2,
+   "valid": true,
+   "min": 0.39312257025322694,
+   "soloMin": 0.3618743021870693,
+   "swaps": 195,
+   "better": 0,
+   "dominating": 0,
+   "messages": 23,
+   "badText": 0,
+   "missingLabel": 0,
+   "satisfaction": {
+    "carbon": 0.4973,
+    "welfare": 0.4293,
+    "budget": 0.3931
+   },
+   "consensus": [
+    "seven(방화2동)"
+   ]
+  },
+  {
+   "n": 2,
+   "ms": 18.8,
+   "valid": true,
+   "min": 0.693245606544785,
+   "soloMin": 0.48624575748764154,
+   "swaps": 381,
+   "better": 0,
+   "dominating": 0,
+   "messages": 23,
+   "badText": 0,
+   "missingLabel": 0,
+   "satisfaction": {
+    "carbon": 0.9932,
+    "welfare": 0.7866,
+    "budget": 0.6932
+   },
+   "consensus": [
+    "방신전통시장(방화1동)",
+    "GS25(화곡3동)"
+   ]
+  },
+  {
    "n": 3,
-   "ms": 30.3,
+   "ms": 32.9,
    "valid": true,
    "min": 0.6376743626378382,
    "soloMin": 0.6376743626378382,
@@ -29,7 +72,7 @@
   },
   {
    "n": 4,
-   "ms": 49.4,
+   "ms": 63.2,
    "valid": true,
    "min": 0.6820331140125355,
    "soloMin": 0.6059844519486189,
@@ -53,7 +96,7 @@
   },
   {
    "n": 5,
-   "ms": 74.2,
+   "ms": 63.5,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -78,7 +121,7 @@
   },
   {
    "n": 6,
-   "ms": 88.3,
+   "ms": 78.2,
    "valid": true,
    "min": 0.6924189421441371,
    "soloMin": 0.5193051770978366,
@@ -104,7 +147,7 @@
   },
   {
    "n": 7,
-   "ms": 150.8,
+   "ms": 95.2,
    "valid": true,
    "min": 0.6959412444415342,
    "soloMin": 0.4924405387494266,
@@ -131,7 +174,7 @@
   },
   {
    "n": 8,
-   "ms": 121.7,
+   "ms": 123.4,
    "valid": true,
    "min": 0.7091227578661398,
    "soloMin": 0.4706554945420328,
@@ -159,7 +202,7 @@
   },
   {
    "n": 9,
-   "ms": 165.3,
+   "ms": 174.5,
    "valid": true,
    "min": 0.6980434701104169,
    "soloMin": 0.45149841451106315,
@@ -188,7 +231,7 @@
   },
   {
    "n": 10,
-   "ms": 269.7,
+   "ms": 173.9,
    "valid": true,
    "min": 0.6910602800378368,
    "soloMin": 0.4322444208977939,
@@ -230,12 +273,12 @@
    "id": "search_reproduces_part5_strategies",
    "ok": true,
    "detail": {
-    "n": "3~10",
+    "n": "1~10",
     "mismatched": []
    }
   },
   {
-   "id": "in_browser_strategies_match_part5(A_B_C,K3-15)",
+   "id": "in_browser_strategies_match_part5(A_B_C,K1-15)",
    "ok": true,
    "detail": {
     "mismatched": []
@@ -245,8 +288,74 @@
    "id": "same_result_without_precomputed_summary",
    "ok": true,
    "detail": {
-    "n": "3~10",
+    "n": "1~10",
     "differs": []
+   }
+  },
+  {
+   "id": "n1.consensus_valid",
+   "ok": true,
+   "detail": {
+    "ids": 1
+   }
+  },
+  {
+   "id": "n1.min_satisfaction_not_below_solo_plans",
+   "ok": true,
+   "detail": {
+    "consensus_min": 0.3931,
+    "best_solo_min": 0.3619
+   }
+  },
+  {
+   "id": "n1.no_better_single_swap(engine_recheck)",
+   "ok": true,
+   "detail": {
+    "swaps_checked": 195,
+    "better": 0,
+    "dominating": 0
+   }
+  },
+  {
+   "id": "n1.dialogue_wellformed",
+   "ok": true,
+   "detail": {
+    "messages": 23,
+    "bad": 0,
+    "labels_missing": 0
+   }
+  },
+  {
+   "id": "n2.consensus_valid",
+   "ok": true,
+   "detail": {
+    "ids": 2
+   }
+  },
+  {
+   "id": "n2.min_satisfaction_not_below_solo_plans",
+   "ok": true,
+   "detail": {
+    "consensus_min": 0.6932,
+    "best_solo_min": 0.4862
+   }
+  },
+  {
+   "id": "n2.no_better_single_swap(engine_recheck)",
+   "ok": true,
+   "detail": {
+    "swaps_checked": 381,
+    "better": 0,
+    "dominating": 0
+   }
+  },
+  {
+   "id": "n2.dialogue_wellformed",
+   "ok": true,
+   "detail": {
+    "messages": 23,
+    "bad": 0,
+    "labels_missing": 0
    }
   },
   {
@@ -518,15 +627,22 @@
    "ok": true,
    "detail": {
     "N_DEFAULT": 5,
-    "N_MIN": 3,
+    "N_MIN": 1,
     "N_MAX": 10
+   }
+  },
+  {
+   "id": "single_site_consensus_has_no_install_order_sentence",
+   "ok": true,
+   "detail": {
+    "text": " 대여소는 하루 대여·반납이 상한의 4.9배로 잡혀 있어 거치대를 늘리지 않으면 그만큼은 실현되지 않습니다."
    }
   },
   {
    "id": "negotiation_under_500ms_each",
    "ok": true,
    "detail": {
-    "slowest_ms": 269.7
+    "slowest_ms": 174.5
    }
   },
   {

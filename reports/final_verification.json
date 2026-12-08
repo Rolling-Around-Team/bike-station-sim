@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T02:35:09",
+ "generated_at": "2026-12-08T07:08:58",
  "passed": true,
  "failures": [],
  "skipped": [],
@@ -43,38 +43,38 @@
   {
    "phase": 5,
    "own_browser": true,
-   "total": 183,
+   "total": 187,
    "failed": 0,
    "skipped": 0,
    "failures": [],
-   "browser_checks": 170
+   "browser_checks": 174
   },
   {
    "phase": 6,
    "own_browser": true,
-   "total": 170,
+   "total": 174,
    "failed": 0,
    "skipped": 0,
    "failures": [],
-   "browser_checks": 127
+   "browser_checks": 131
   }
  ],
  "static": {
   "files": 171,
-  "total_mb": 30.35,
+  "total_mb": 30.36,
   "references_checked": 536,
   "broken_references": 0,
   "root_absolute_references": 0
  },
  "http_server": {
   "files": 171,
-  "megabytes": 30.35,
+  "megabytes": 30.36,
   "index_ok": true,
   "not_200": 0
  },
  "browser_root": {
   "ran": true,
-  "total": 523,
+  "total": 539,
   "failed": [],
   "districts": [
    "gangseo",
@@ -97,16 +97,16 @@
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 6824,
-   "characters": 955872,
+   "strings": 7953,
+   "characters": 1003062,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 270
+  "seconds": 277
  },
  "browser_subpath": {
   "ran": true,
-  "total": 210,
+  "total": 214,
   "failed": [],
   "districts": [
    "gangseo"
@@ -126,12 +126,12 @@
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 2952,
-   "characters": 340611,
+   "strings": 3329,
+   "characters": 354433,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 144
+  "seconds": 143
  },
  "engine_parity": {
   "passed": true,
@@ -140,17 +140,17 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 21.771579999999993,
-   "evaluate_median_with_bootstrap": 2.96624300000002,
+   "engine_setup": 19.529333,
+   "evaluate_median_with_bootstrap": 2.1337389999999914,
    "under_100ms": true
   }
  },
  "negotiation": {
   "passed": true,
-  "checks": 40,
+  "checks": 49,
   "n5": {
    "n": 5,
-   "ms": 74.2,
+   "ms": 63.5,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -176,7 +176,7 @@
  },
  "pins_review": {
   "passed": true,
-  "checks": 77
+  "checks": 81
  },
  "districts": [
   {
@@ -285,11 +285,11 @@
  "first_load": {
   "phone": {
    "requests": 43,
-   "megabytes": 1.26
+   "megabytes": 1.27
   },
   "wide": {
    "requests": 43,
-   "megabytes": 1.26
+   "megabytes": 1.27
   }
  },
  "world_day": {

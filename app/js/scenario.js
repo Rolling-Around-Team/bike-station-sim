@@ -84,7 +84,8 @@ export function createScenario({ district, params, negotiation = {}, review = {}
     if (mineCache.key !== key) mineCache = { key, value: state.pins.length ? engine.evaluate([], { extra: pinPoints(), bootstrap: true }) : null };
     return mineCache.value;
   }
-  // AI 합의안의 상위 n곳(설치 권고 순서). n이 협상 최소 곳수보다 작으면 최소 곳수 합의안의 앞쪽 n곳이다.
+  // AI 합의안의 상위 n곳: 네 에이전트가 n곳으로 협상한 합의안을 설치 권고 순서로 늘어놓은 것이다.
+  // (n이 협상할 수 있는 곳수 범위를 벗어나면 가장 가까운 곳수의 합의안에서 앞쪽 n곳을 쓴다.)
   const topCache = new Map();
   function aiTop(n) {
     const count = Math.max(1, Math.min(PIN_MAX, Math.round(n)));
@@ -118,9 +119,18 @@ export function createScenario({ district, params, negotiation = {}, review = {}
     return { home: pick(result.dist.hi[i], r.nearest_home_station), place: pick(result.dist.gi[i], r.nearest_place_station) };
   }
 
+  // 지도에 붙는 번호. AI 에이전트 합의안은 협상 탭의 설치 권고 순서와 같은 번호를 쓰고,
+  // 다른 입지안은 입지안에 적힌 순서 그대로다.
+  function siteOrder() {
+    const ids = state.plan === 'consensus' ? negotiator.negotiate(state.k).consensus.order : result.ids;
+    return new Map(ids.map((id, k) => [id, k + 1]));
+  }
   function newStations() {
     if (state.plan === 'pins') return pinViews().map(p => ({ id: p.id, name: p.label, lon: p.lon, lat: p.lat, isNew: true, order: p.order, pin: true }));
-    return result.ids.map((id, k) => { const c = district.candidateById.get(id); return { id: c.id, name: c.name, lon: c.lon, lat: c.lat, isNew: true, order: k + 1, pin: false }; });
+    const rank = siteOrder();
+    return result.ids
+      .map((id, k) => { const c = district.candidateById.get(id); return { id: c.id, name: c.name, lon: c.lon, lat: c.lat, isNew: true, order: rank.get(id) ?? k + 1, pin: false }; })
+      .sort((a, b) => a.order - b.order);
   }
 
   function rebuildDays() {
@@ -243,6 +253,7 @@ export function createScenario({ district, params, negotiation = {}, review = {}
     get mine() { return mine(); },
     get negotiation() { return negotiator.negotiate(state.k); },
     get newStations() { return newStations(); },
+    orderOf: id => (state.plan === 'pins' ? 0 : siteOrder().get(id) ?? 0),
     precomputedStrategies: Object.keys(stored).length > 0,
     planIds, evaluatePlan, aiTop,
     setPlan, setK, addPin, movePin, removePin, clearPins, setPins,

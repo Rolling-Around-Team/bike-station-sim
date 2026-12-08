@@ -74,7 +74,7 @@ export function agentsPanel({ scenario, store, actions }) {
     section.querySelector('#summary-body').innerHTML = `
       ${pinBlock}
       <div class="sum-block" id="consensus-summary">
-        <h4>AI 최종 합의안 ${cons.ids.length}곳 <span class="muted">· 설치 권고 순서 · 누르면 지도에서 그 자리로 갑니다</span></h4>
+        <h4>AI 최종 합의안 ${cons.ids.length}곳 <span class="muted">· ${cons.ids.length > 1 ? '설치 권고 순서 · ' : ''}누르면 지도에서 그 자리로 갑니다</span></h4>
         <ol class="site-cards">${cons.sites.map(st => `<li><button type="button" class="site-card${phase1 && st.order <= phase1 ? ' is-phase1' : ''}" data-site="${esc(st.id)}">
           <b class="site-no">${st.order}</b>
           <span class="site-main"><span class="site-name">${esc(st.label)}</span><small>${esc([st.category, st.transit_hub ? '환승 거점' : '', Number.isFinite(st.nearest_existing_m) ? `기존 대여소와 ${fmt(st.nearest_existing_m)}m` : ''].filter(Boolean).join(' · '))}</small>

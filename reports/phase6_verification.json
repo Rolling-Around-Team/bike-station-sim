@@ -1,7 +1,7 @@
 {
  "title": "Phase 6 검증",
  "passed": true,
- "checks_total": 170,
+ "checks_total": 174,
  "checks_failed": 0,
  "checks_skipped": 0,
  "checks": [
@@ -483,6 +483,63 @@
    }
   },
   {
+   "id": "browser.d.zz_e2e.k_goes_down_to_1_and_2",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "range": {
+     "min": "1",
+     "max": "10",
+     "ends": [
+      "1",
+      "10"
+     ]
+    },
+    "seen": {
+     "1": {
+      "rows": {
+       "consensus": "1곳",
+       "A": "1곳",
+       "B": "1곳",
+       "C": "1곳"
+      },
+      "dots": {
+       "A": 1,
+       "B": 1,
+       "C": 1,
+       "consensus": 1
+      },
+      "nego": {
+       "n": 1,
+       "consensus": 1,
+       "order": 1,
+       "rounds": 5
+      }
+     },
+     "2": {
+      "rows": {
+       "consensus": "2곳",
+       "A": "2곳",
+       "B": "2곳",
+       "C": "2곳"
+      },
+      "dots": {
+       "A": 2,
+       "B": 2,
+       "C": 2,
+       "consensus": 2
+      },
+      "nego": {
+       "n": 2,
+       "consensus": 2,
+       "order": 2,
+       "rounds": 5
+      }
+     }
+    }
+   }
+  },
+  {
    "id": "browser.d.zz_e2e.five_step_carbon_flow",
    "ok": true,
    "skipped": false,
@@ -736,9 +793,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    74,
-    50,
-    76
+    68,
+    48,
+    59
    ]
   },
   {
@@ -746,9 +803,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    74,
-    50,
-    76
+    68,
+    48,
+    59
    ]
   },
   {
@@ -805,12 +862,12 @@
     ],
     "firstRow": [
      "35091",
-     "168366"
+     "625480"
     ],
     "mineN": 2,
     "topN": 2,
     "mineTrips": 35091,
-    "topTrips": 168366,
+    "topTrips": 625480,
     "pinsRow": "2곳",
     "aiRows": [
      "5곳",
@@ -888,6 +945,15 @@
     "second": "issues-card",
     "cards": 5,
     "k": 5
+   }
+  },
+  {
+   "id": "browser.d.zz_e2e.map_numbers_match_install_order_cards",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 5,
+    "policy": "tobe"
    }
   },
   {
@@ -969,7 +1035,7 @@
    "skipped": false,
    "detail": {
     "from": 639,
-    "to": 639.750000000001
+    "to": 639.733300000001
    }
   },
   {
@@ -1297,6 +1363,63 @@
    }
   },
   {
+   "id": "browser.m.zz_e2e.k_goes_down_to_1_and_2",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "range": {
+     "min": "1",
+     "max": "10",
+     "ends": [
+      "1",
+      "10"
+     ]
+    },
+    "seen": {
+     "1": {
+      "rows": {
+       "consensus": "1곳",
+       "A": "1곳",
+       "B": "1곳",
+       "C": "1곳"
+      },
+      "dots": {
+       "A": 1,
+       "B": 1,
+       "C": 1,
+       "consensus": 1
+      },
+      "nego": {
+       "n": 1,
+       "consensus": 1,
+       "order": 1,
+       "rounds": 5
+      }
+     },
+     "2": {
+      "rows": {
+       "consensus": "2곳",
+       "A": "2곳",
+       "B": "2곳",
+       "C": "2곳"
+      },
+      "dots": {
+       "A": 2,
+       "B": 2,
+       "C": 2,
+       "consensus": 2
+      },
+      "nego": {
+       "n": 2,
+       "consensus": 2,
+       "order": 2,
+       "rounds": 5
+      }
+     }
+    }
+   }
+  },
+  {
    "id": "browser.m.zz_e2e.five_step_carbon_flow",
    "ok": true,
    "skipped": false,
@@ -1550,9 +1673,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    109,
     86,
-    84
+    62,
+    90
    ]
   },
   {
@@ -1560,9 +1683,9 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    109,
     86,
-    84
+    62,
+    90
    ]
   },
   {
@@ -1619,12 +1742,12 @@
     ],
     "firstRow": [
      "18814",
-     "168366"
+     "625480"
     ],
     "mineN": 2,
     "topN": 2,
     "mineTrips": 18814,
-    "topTrips": 168366,
+    "topTrips": 625480,
     "pinsRow": "2곳",
     "aiRows": [
      "5곳",
@@ -1700,6 +1823,15 @@
    }
   },
   {
+   "id": "browser.m.zz_e2e.map_numbers_match_install_order_cards",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 5,
+    "policy": "tobe"
+   }
+  },
+  {
    "id": "browser.m.zz_e2e.key_issue_bubbles_4_to_5",
    "ok": true,
    "skipped": false,
@@ -1718,7 +1850,7 @@
    "id": "browser.info.m.zz_e2e.agents_tab_height_in_screens",
    "ok": true,
    "skipped": false,
-   "detail": 8.11
+   "detail": 8.1
   },
   {
    "id": "browser.m.zz_e2e.site_card_moves_map_to_that_site",
@@ -1766,7 +1898,7 @@
    "skipped": false,
    "detail": {
     "from": 639,
-    "to": 639.733300000001
+    "to": 639.733200000001
    }
   },
   {
@@ -1969,8 +2101,8 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "strings": 2358,
-    "characters": 236229,
+    "strings": 2734,
+    "characters": 249813,
     "convenience_store_names_not_counted": 0
    }
   },

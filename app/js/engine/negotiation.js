@@ -16,7 +16,7 @@
 import { distanceMatrix } from './geo.js';
 import { TT } from './model.js';
 
-export const N_MIN = 3, N_MAX = 10, N_DEFAULT = 5;
+export const N_MIN = 1, N_MAX = 10, N_DEFAULT = 5;
 export const ADVOCATES = ['carbon', 'welfare', 'budget'];
 export const AGENTS = {
   carbon: { id: 'carbon', name: '탄소감축', initial: '탄', color: '#1baf7a', ink: '#ffffff',
@@ -624,9 +624,10 @@ export function createNegotiator(engine, district, options = {}) {
       + `${cs.blind_after ? ` 대여소까지 ${opt.blind_m}m 넘게 걷는 주민이 ${cs.blind_after}명 남습니다. 다음 차수 후보로 남겨 주십시오.` : cs.blind_before ? ` ${opt.blind_m}m 넘게 걷던 주민 ${cs.blind_before}명이 모두 ${opt.blind_m}m 안으로 들어옵니다.` : ''}`,
       [], { trips: cs.trips, satisfaction: finalU.welfare, improved: cs.improved, blind_left: cs.blind_after });
     say(r5, 'budget', 'accept',
-      `수용합니다. ${consensus.length}곳에 연 ${won(cs.cost_krw)}이 들고, 상한 적용 순감축은 연 ${sgn(cs.capped_t)} t, 톤당 ${cs.cost_per_capped_t ? won(cs.cost_per_capped_t) : '값을 낼 수 없는 수준'}입니다. `
+      (`수용합니다. ${consensus.length}곳에 연 ${won(cs.cost_krw)}이 들고, 상한 적용 순감축은 연 ${sgn(cs.capped_t)} t, 톤당 ${cs.cost_per_capped_t ? won(cs.cost_per_capped_t) : '값을 낼 수 없는 수준'}입니다. `
       + `${cs.heaviest && cs.heaviest.ratio > 1 ? `${cs.heaviest.label} 대여소는 하루 대여·반납이 상한의 ${num(cs.heaviest.ratio, 1)}배로 잡혀 있어 거치대를 늘리지 않으면 그만큼은 실현되지 않습니다. ` : ''}`
-      + `${phase1 < order.length ? `설치는 ${names(order.slice(0, phase1))}부터 하십시오. 이 ${phase1}곳만으로 상한 적용 순감축의 ${num(100 * cum[phase1 - 1].capped_t / cs.capped_t)}%를 얻습니다.` : '설치는 감축이 빨리 쌓이는 순서로 하십시오.'}`,
+      // 한 곳뿐이면 설치 순서를 말할 것이 없다
+      + `${phase1 < order.length ? `설치는 ${names(order.slice(0, phase1))}부터 하십시오. 이 ${phase1}곳만으로 상한 적용 순감축의 ${num(100 * cum[phase1 - 1].capped_t / cs.capped_t)}%를 얻습니다.` : order.length > 1 ? '설치는 감축이 빨리 쌓이는 순서로 하십시오.' : ''}`).trimEnd(),
       [...order.slice(0, phase1), ...(cs.heaviest ? [cs.heaviest.c] : [])], { cost_krw: cs.cost_krw, capped_t: cs.capped_t, cost_per_capped_t: cs.cost_per_capped_t, heaviest_site: cs.heaviest ? { site: cs.heaviest.label, times_cap: cs.heaviest.ratio } : null, phase1_sites: order.slice(0, phase1).map(c => labels[c]), phase1_share: cs.capped_t > 0 ? cum[phase1 - 1].capped_t / cs.capped_t : null });
 
     const supporters = c => ADVOCATES.filter(k => solo[k].includes(c));
