@@ -34,7 +34,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
 
   function basisHtml() {
     const { basis, boundary } = store.get();
-    return `<p>「입지 실험 · 비교」 탭의 순 탄소감축과 감축 1톤당 비용을 어떤 기준으로 셀지 정합니다. 바꾸면 화면의 수치가 바로 바뀝니다.</p>
+    return `<p>「입지 배치 · 효과」 탭의 순 탄소감축과 감축 1톤당 비용을 세는 기준입니다.</p>
       <h4>승용차 대체를 세는 기준</h4>${seg('basis', BASIS, basis, BASIS_NOTE)}
       <h4>배출을 빼는 범위</h4>${seg('boundary', BOUNDARY, boundary, BOUNDARY_NOTE)}
       <p class="muted">탄소 감축 5단계 그림은 범위와 상관없이 공식 인정 순감축(③)과 전 과정 최종 순감축(⑤)을 함께 보여 줍니다. 에이전트의 핀 심사는 언제나 모형 직접 산출 기준으로 합니다.</p>`;
@@ -50,7 +50,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
       <p class="formula">U_따릉이(설치 후) = U_따릉이(설치 전) + β_시간 × ${fmt(meta.access_weight ?? 1.84, 2)} × 접근·이탈 도보시간 변화(분)</p>
       <ul>
         <li>도보시간은 직선거리 1m당 ${fmt(meta.walk_access_min_per_m ?? 0.016, 3)}분으로 봅니다(시속 4.5km, 우회 1.2배).</li>
-        <li>대여소 거리는 기존 대여소와 새로 놓은 대여소(AI 입지안 또는 내가 찍은 핀의 좌표) 가운데 가장 가까운 곳까지의 직선거리입니다.</li>
+        <li>대여소 거리는 기존 대여소와 새로 놓은 대여소(내가 찍은 핀과 켜 둔 AI 맞춤 추천) 가운데 가장 가까운 곳까지의 직선거리입니다.</li>
         <li>추가 이용량 = Σ(따릉이 확률 증가 × 하루 ${fmt(P.legs_per_day)}회 통행 × 주민 1명이 대표하는 인구) × 평일 ${fmt(P.weekdays_per_year)}일</li>
       </ul>
       <h4>탄소 계산</h4>
@@ -69,13 +69,14 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
     const c = scenario?.reviewer.criteria;
     if (!c) return '<p>이 자치구는 아직 자료가 연결되지 않아 심사 기준을 보여 줄 수 없습니다.</p>';
     const agent = (k, body) => `<div class="crit" style="--a:${AGENTS[k].color};--ai:${AGENTS[k].ink}"><span class="avatar" aria-hidden="true">${esc(AGENTS[k].initial)}</span><div><b>${esc(AGENTS[k].name)}</b>${body}</div></div>`;
-    return `<p>지도에 핀을 찍으면 네 에이전트가 <b>그 자리 한 곳만 새로 놓았을 때</b>의 계산값을 아래 기준과 견주어 추천(O) · 조건부(△) · 비추천(X)을 냅니다.</p>
+    return `<p>네 에이전트는 내가 찍은 핀마다 <b>그 자리 한 곳만 새로 놓았을 때</b>의 계산값을 아래 기준과 견주어 추천(O) · 조건부(△) · 비추천(X)을 냅니다.</p>
       ${agent('carbon', `<ul><li><b>O</b> 제조·수리까지 뺀 전 과정(LCA) 순감축이 0보다 크고, 주민 표본을 다시 뽑아도 0 위에 머뭅니다.</li><li><b>△</b> 순감축이 0보다 크지만 표본을 다시 뽑으면 0 아래로 내려갈 수 있습니다.</li><li><b>X</b> 승용차 대체 비중이 손익분기에 못 미쳐 전 과정으로는 순배출입니다.</li></ul>`)}
       ${agent('welfare', `<ul><li><b>O</b> 추가 이용이 평일 하루 ${fmt(c.welfare_trips_per_day)}건(기존 대여소 평균 대여의 절반) 이상이거나, 대여소까지 ${fmt(c.blind_m)}m 넘게 걷던 주민이 가까워지고 하루 ${fmt(c.welfare_blind_trips_per_day)}건 이상 늘어납니다.</li><li><b>△</b> 이용은 늘지만 그보다 적거나, 주변 ${fmt(c.poi_near_m)}m 안의 대중교통 · 학교 · 생활거점에서 대여소까지 거리가 ${fmt(c.poi_gain_m)}m 넘게 줄어듭니다.</li><li><b>X</b> 접근이 나아지는 주민도, 가까워지는 생활거점도 없습니다.</li></ul>`)}
       ${agent('budget', `<ul><li><b>X</b> 기존 대여소나 다른 핀과 ${fmt(c.duplicate_m)}m 안(중복 투자)${c.has_zones ? ', 또는 설치제한구역(수면 · 공항 · 공원 · 군사) 안' : ''}입니다.</li><li><b>O</b> 감축 1톤당 비용이 ${won(c.cost_ok_krw_per_t)} 이하입니다. <b>△</b> ${won(c.cost_warn_krw_per_t)} 이하. <b>X</b> 그보다 비싸거나 순감축이 없습니다.</li><li>한 곳의 연간 비용은 ${won(c.unit_cost_krw)}이고, 하루 대여 · 반납이 처리 상한 ${fmt(c.cap_per_station_per_day)}건을 넘으면 넘치는 수요는 빼고 셉니다.</li></ul>`)}
       ${agent('mediator', `<ul><li><b>설치 적극 권장</b> 비추천이 없고 추천이 둘 이상입니다.</li><li><b>재검토 권고</b> 설치제한구역이거나 비추천이 둘 이상입니다.</li><li><b>위치 미세조정 권고</b> 그 밖의 경우입니다. 반경 ${fmt(c.alt_radius_m)}m 안에 판정이 더 좋은 후보 거점이 있으면 한 곳을 대안으로 알려 줍니다.</li></ul>`)}
-      <h4>AI 합의안은 어떻게 정하나</h4>
-      <p>세 에이전트가 각자의 잣대(전 과정 순감축 · 추가 이용 · 처리 상한을 넣은 순감축)만으로 고른 단독안을 100%로 놓고, 어떤 입지안이 각자에게 몇 %를 주는지(만족도)를 잽니다. 정책조정 에이전트는 가장 낮은 만족도가 가장 높아지는 K곳을 합의안으로 확정합니다.</p>`;
+      <h4>AI 맞춤 추천은 어떻게 정하나</h4>
+      <p>기존 대여소와 내가 찍은 핀이 이미 설치되어 있다고 보고, 목표 수에서 내 핀을 뺀 나머지 자리를 정합니다. 내 핀에서 ${fmt(scenario.negotiator.pin_gap_m)}m 안의 후보지는 빼고, 추천끼리는 ${fmt(scenario.negotiator.spacing_m)}m 이상 띄웁니다.</p>
+      <p>세 에이전트가 각자의 잣대(전 과정 순감축 · 추가 이용 · 처리 상한을 넣은 순감축)만으로 고른 단독안을 100%로 놓고, 어떤 조합이 각자에게 몇 %를 주는지(만족도)를 잽니다. 정책조정 에이전트는 가장 낮은 만족도가 가장 높아지는 조합을 추천으로 확정합니다.</p>`;
   }
 
   function sourcesHtml() {
@@ -91,7 +92,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
       <h4>읽을 때 주의할 점</h4>
       <ul>
         <li>주민 ${fmt(n)}명은 통계에 맞춰 만든 가상 인물이고 집 위치는 가상 배정 지점입니다.${district?.sample ? ' 이 자치구는 화면을 미리 보여 주는 견본 자료라 수치가 실제와 다릅니다.' : ''}</li>
-        <li>연간 값은 주민 한 명이 약 ${fmt(district?.population?.weight_per_resident ?? 0)}명을 대표한다고 보고 곱한 값이라 절대 크기는 상한에 가깝습니다. 입지안끼리 견주는 용도로 읽어야 합니다.</li>
+        <li>연간 값은 주민 한 명이 약 ${fmt(district?.population?.weight_per_resident ?? 0)}명을 대표한다고 보고 곱한 값이라 절대 크기는 상한에 가깝습니다. 배치끼리 견주는 용도로 읽어야 합니다.</li>
         <li>지도에 그려지는 이동 경로는 도로망 최단경로로 만든 표시용 경로입니다.</li>
         <li>공식 인증용 산정이 아닙니다. 방법론은 실제 이용자 설문을 요구합니다.</li>
         <li>에이전트의 만족도는 각자의 단독안을 100%로 놓은 상대값입니다.</li>
@@ -102,7 +103,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
 
   function llmHtml() {
     const current = PROVIDERS[llmConfig.provider] ? llmConfig.provider : 'none';
-    return `<p>넣지 않아도 모든 기능이 그대로 동작합니다. 키를 넣으면 「AI 에이전트 협상」 탭의 전체 협상 기록에서 발언 문장을 LLM이 자연스럽게 다듬어 줍니다. 어디에 놓을지와 모든 수치는 그대로이고 말투만 바뀝니다.</p>
+    return `<p>넣지 않아도 모든 기능이 그대로 동작합니다. 키를 넣으면 「AI 에이전트 협상」 탭의 전체 라운드 대화 기록에서 발언 문장을 LLM이 자연스럽게 다듬어 줍니다. 어디에 놓을지와 모든 수치는 그대로이고 말투만 바뀝니다.</p>
       <fieldset class="radio-set"><legend>연결</legend>
         <label><input type="radio" name="llm-provider" value="none" ${current === 'none' ? 'checked' : ''}> 사용 안 함</label>
         ${Object.values(PROVIDERS).map(p => `<label><input type="radio" name="llm-provider" value="${esc(p.id)}" ${current === p.id ? 'checked' : ''}> ${esc(p.name)}</label>`).join('')}
@@ -149,7 +150,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
         llmConfig.apiKey = PROVIDERS[id] ? dialog.querySelector('#llm-key').value : '';
         llmConfig.model = PROVIDERS[id] ? dialog.querySelector('#llm-model').value.trim() : '';
         if (!llmReady()) { llmConfig.provider = 'none'; llmNote = PROVIDERS[id] ? '키가 비어 있어 연결하지 않았습니다.' : '연결을 껐습니다.'; }
-        else llmNote = '연결했습니다. 「AI 에이전트 협상」 탭의 전체 협상 기록에서 발언을 다듬을 수 있습니다.';
+        else llmNote = '연결했습니다. 「AI 에이전트 협상」 탭의 전체 라운드 대화 기록에서 발언을 다듬을 수 있습니다.';
         onLlmChange?.();
         render();
       }
@@ -179,7 +180,7 @@ export function createQrModal({ url, image }) {
       <header class="dialog-head"><h2>QR로 접속하기</h2><button type="button" class="dialog-close" data-close aria-label="닫기">×</button></header>
       <div class="dialog-body qr-body">
         <img class="qr-img" src="${esc(image)}" alt="접속 주소 QR 코드" width="232" height="232">
-        <p>휴대폰 카메라로 QR을 비추면 같은 화면이 열립니다. 모바일에서는 지도에 바로 핀을 찍고 재생해 볼 수 있습니다.</p>
+        <p>휴대폰 카메라로 QR을 비추면 같은 화면이 열립니다.</p>
         <p class="qr-link"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>
         <p class="plan-actions"><button type="button" id="qr-copy">주소 복사</button><span class="muted" id="qr-note" role="status"></span></p>
       </div>
@@ -189,7 +190,7 @@ export function createQrModal({ url, image }) {
       if (!e.target.closest('#qr-copy')) return;
       const note = dialog.querySelector('#qr-note');
       try { await navigator.clipboard.writeText(url); note.textContent = '복사했습니다.'; }
-      catch { note.textContent = '복사하지 못했습니다. 주소를 길게 눌러 복사해 주세요.'; }
+      catch { note.textContent = '복사하지 못했습니다.'; }
     });
   }
   return {

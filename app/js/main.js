@@ -21,7 +21,8 @@ const query = new URLSearchParams(USE_ADDRESS ? location.search : '');
 const MOBILE = matchMedia('(max-width: 768px)');
 const START_TIME = 480;                                     // 08:00 · 아침 출근 시간대
 const SITE_URL = 'https://rolling-around-team.github.io/bike-station-sim/';
-const TABS = ['compare', 'agents', 'overview'];
+const TABS = ['place', 'agents', 'overview'];
+const TAB_ALIAS = { compare: 'place' };                     // 예전 공유 링크(tab=compare)도 열리게 한다
 
 const store = createStore({
   view: '2d', policy: 'asis', selectedResident: null,
@@ -193,13 +194,13 @@ function renderLegend() {
   const dot = (fill, stroke) => `<i class="lg-dot" style="background:${fill};border-color:${stroke}"></i>`;
   const rows = [
     [dot(MAP_COLOR.station, '#fff'), '기존 대여소'],
-    [`<b class="lg-mark">${stationBadge({ order: 1, pin: false })}</b>`, '신규 대여소(AI 입지안)'],
+    [`<b class="lg-mark">${stationBadge({ order: 1, pin: false })}</b>`, 'AI 맞춤 추천'],
     [`<b class="lg-mark lg-pin">${stationBadge({ order: 1, pin: true })}</b>`, '내가 찍은 핀'],
-    [dot('#fff', MAP_COLOR.candidate), '후보 거점(「후보 거점 보기」를 켰을 때)'],
-    [`<b class="lg-res">${residentBadge('shared_bicycle', { cls: 'is-moving' })}</b>`, '따릉이로 이동 중(초록 경로선)'],
-    [`<b class="lg-res">${residentBadge('car', { cls: 'is-moving' })}${residentBadge('public_transport', { cls: 'is-moving' })}${residentBadge('walk', { cls: 'is-moving' })}${residentBadge('private_bicycle', { cls: 'is-moving' })}</b>`, '승용차 · 대중교통 · 걷기 · 개인 자전거로 이동 중'],
+    [dot('#fff', MAP_COLOR.candidate), '후보 거점'],
+    [`<b class="lg-res">${residentBadge('shared_bicycle', { cls: 'is-moving' })}</b>`, '따릉이로 이동 중'],
+    [`<b class="lg-res">${residentBadge('car', { cls: 'is-moving' })}${residentBadge('public_transport', { cls: 'is-moving' })}${residentBadge('walk', { cls: 'is-moving' })}${residentBadge('private_bicycle', { cls: 'is-moving' })}</b>`, '승용차 · 대중교통 · 걷기 · 개인 자전거'],
     [`<b class="lg-res">${residentBadge('stationary', { cls: 'is-staying' })}</b>`, '집 · 목적지에 머무는 주민'],
-    [`<b class="lg-res">${residentBadge('stationary', { cls: 'is-staying is-boost' })}</b>`, '대여소가 가까워진 주민(초록 테두리)'],
+    [`<b class="lg-res">${residentBadge('stationary', { cls: 'is-staying is-boost' })}</b>`, '대여소가 가까워진 주민'],
   ];
   $('map-legend-rows').innerHTML = rows.map(([mark, label]) => `<div class="row">${mark}<span>${esc(label)}</span></div>`).join('');
 }
@@ -244,7 +245,7 @@ async function switchDistrict(id) {
   app.days = { asis: district.residents.length ? buildDay(district, { label: 'asis' }) : null, tobe: null };
   renderDistrictTabs();
 
-  // 처음 상태: 2D 지도, 고른 주민 없음. 자료가 있는 자치구는 AI 에이전트 합의안이 놓인 '설치 후'로 시작한다.
+  // 처음 상태: 2D 지도, 고른 주민 없음. 자료가 있는 자치구는 AI 맞춤 추천이 모두 켜진 '설치 후'로 시작한다.
   store.set({ view: '2d', policy: district.ready ? 'tobe' : 'asis', selectedResident: null, pinMode: false, showCandidates: false, selectedPin: null });
 
   // 2D 지도. 기능 모듈이 붙은 뒤에 그쪽 처리기로 넘긴다.
@@ -253,7 +254,7 @@ async function switchDistrict(id) {
     onSelectResident: rid => store.set({ selectedResident: rid }),
     residentInfo: feat('residentInfo'), pinInfo: feat('pinInfo'), siteInfo: feat('siteInfo'),
     onMapClick: feat('onMapClick'), onCandidateClick: feat('onCandidateClick'),
-    onPinSelect: feat('onPinSelect'), onPinMove: feat('onPinMove'), onPopupAction: feat('onPopupAction'),
+    onPinMove: feat('onPinMove'), onPopupAction: feat('onPopupAction'),
     onTilesUnavailable() { app.tiles = false; $('tiles-toggle').checked = false; },
     overlays: mapOverlays,
   });
@@ -268,22 +269,23 @@ async function switchDistrict(id) {
   app.playback.setTime(firstLoad && query.get('t') ? toMinutes(query.get('t')) : START_TIME);
   for (const el of [$('play'), $('time'), $('play-speed')]) el.disabled = !app.days.asis;
 
-  // 탭: 구 현황은 언제나, 입지 실험 · 비교와 AI 에이전트 협상은 자료가 있는 자치구에서
+  // 탭: 구 현황은 언제나, 입지 배치 · 효과와 AI 에이전트 협상은 자료가 있는 자치구에서
   app.panels.register(overviewPanel({ scenario: () => app.scenario ?? null }));
   app.features = district.ready
     ? await installFeatures({ app, store, ctx, renderFrame, rebuildDays, currentDay, toast, openInfo: section => infoModal.open(section), query, firstLoad })
     : null;
-  for (const b of [$('policy-asis'), $('policy-tobe'), $('pin-mode'), $('candidates-toggle')]) b.disabled = !app.features;
+  for (const b of [$('policy-asis'), $('policy-tobe'), $('candidates-toggle')]) b.disabled = !app.features;
   if (app.features) app.features.sync('district');
   else {
     $('policy-asis').setAttribute('aria-pressed', 'true'); $('policy-tobe').setAttribute('aria-pressed', 'false');
-    $('pin-mode').setAttribute('aria-pressed', 'false'); $('candidates-toggle').setAttribute('aria-pressed', 'false');
+    $('candidates-toggle').setAttribute('aria-pressed', 'false');
     $('stage-note').innerHTML = `<b>${esc(district.name)} · 경계 지도만 준비되어 있습니다</b>`;
     $('stage-note').dataset.state = 'asis';
     app.panels.update(ctx(), 'district');
   }
-  const wantedTab = firstLoad ? query.get('tab') : previousTab;
-  app.panels.select([TABS.includes(wantedTab) ? wantedTab : null, app.features ? 'compare' : 'overview', 'overview'].find(tab => tab && app.panels.has(tab)));
+  const askedTab = firstLoad ? query.get('tab') : previousTab;
+  const wantedTab = TAB_ALIAS[askedTab] ?? askedTab;
+  app.panels.select([TABS.includes(wantedTab) ? wantedTab : null, app.features ? 'place' : 'overview', 'overview'].find(tab => tab && app.panels.has(tab)));
   if (firstLoad && query.get('resident') && district.residentById.get(query.get('resident'))) store.set({ selectedResident: query.get('resident') });
 
   update3dAvailability();
@@ -293,7 +295,7 @@ async function switchDistrict(id) {
   if (firstLoad && app.can3d && query.get('view') === '3d') open3d();
 }
 
-// 입지안이 바뀌면 하루 기록(설치 전 · 후)을 바꿔 끼운다(기능 모듈이 부른다)
+// 배치가 바뀌면 하루 기록(설치 전 · 후)을 바꿔 끼운다(기능 모듈이 부른다)
 function rebuildDays({ asis, tobe }) {
   if (asis) app.days.asis = asis;
   app.days.tobe = tobe ?? null;

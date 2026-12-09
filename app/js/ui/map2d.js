@@ -1,7 +1,8 @@
 // 2D 지도(Leaflet). 첫 화면이고, 모바일과 3D 자산이 없는 자치구에서는 유일한 지도다.
 // - 구 경계 바깥은 밝은 가리개로 덮어 구 안쪽만 또렷하게 보인다.
-// - 후보 거점은 평소에는 감추고, "후보 거점 보기"를 켜거나 핀 찍기 모드일 때만 그린다.
-// - 신규 대여소(AI 입지안)와 내 핀은 번호가 적힌 표식으로, 주민은 수단마다 그림이 다른 둥근 배지로 그린다.
+// - 후보 거점은 평소에는 감추고, "후보 거점 보기"를 켜거나 핀을 찍는 동안에만 그린다.
+// - AI 맞춤 추천과 내 핀은 번호가 적힌 표식으로, 주민은 수단마다 그림이 다른 둥근 배지로 그린다.
+// - 카메라는 두 가지로 움직인다: 한 자리로 다가가기(flyTo)와 구 전체 보기로 돌아가기(fit).
 // - 타일 서버가 닿지 않아도 읽히도록 자체 바탕(주요 도로·수역·녹지·경계)을 타일 아래에 깔아 둔다.
 import { residentAt, MODE_LABEL } from '../world/day-builder.js';
 import { outerRings, createShapeIndex } from '../engine/shape.js';
@@ -11,7 +12,7 @@ const L = globalThis.L;
 export const MODE_COLOR = {
   walk: '#7a5cc7', private_bicycle: '#c98500', shared_bicycle: '#12996a', car: '#e2572b', public_transport: '#2a78d6', stationary: '#8b9096',
 };
-export const MAP_COLOR = { boundary: '#2f3a35', dong: '#9aa59f', station: '#5d6b66', candidate: '#3d6f8f', newStation: '#b0126f', road: '#ffffff', roadEdge: '#c9cfcb', water: '#bcd8e6', green: '#dcebd2', mask: '#f3f5f3' };
+export const MAP_COLOR = { boundary: '#2f3a35', dong: '#9aa59f', station: '#5d6b66', candidate: '#3d6f8f', pin: '#b0126f', recommend: '#6250d6', road: '#ffffff', roadEdge: '#c9cfcb', water: '#bcd8e6', green: '#dcebd2', mask: '#f3f5f3' };
 const COLOR = MAP_COLOR;
 const MASK_OPACITY = 0.72;
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -48,9 +49,9 @@ export function stationBadge(s) {
  * @param handlers
  *   onSelectResident(id | null)      주민 아이콘을 눌렀을 때(말풍선을 닫으면 null)
  *   residentInfo(id) → html          주민 말풍선의 내용
- *   onMapClick(lon, lat)             핀 찍기 모드에서 지도를 눌렀을 때
+ *   onMapClick(lon, lat)             핀을 찍는 동안 지도를 눌렀을 때
  *   onCandidateClick(candidate)      후보 거점을 눌렀을 때
- *   onPinSelect(id) · onPinMove(id, lon, lat)
+ *   onPinMove(id, lon, lat)          내 핀을 끌어 옮겼을 때
  *   pinInfo(id) · siteInfo(id) → html
  *   onPopupAction(action, id)        말풍선 안의 단추(data-pop="…" data-id="…")
  *   onTilesUnavailable()             온라인 배경지도를 받지 못해 껐을 때
@@ -108,14 +109,22 @@ export function createMap2D(container, district, handlers = {}) {
       pane: 'mask', renderer: L.canvas({ pane: 'mask', padding: 0.3 }), interactive: false, stroke: false, fillColor: COLOR.mask, fillOpacity: MASK_OPACITY, fillRule: 'evenodd',
     }).addTo(map);
   }
-  // 구 전체가 한눈에 들어오게 맞춘다. 지도 위에 얹힌 상자(왼쪽 위 안내 띠, 아래쪽 범례 단추)가 구를 가리면 그쪽 여백을 늘려 다시 맞춘다.
+  // 구 전체가 한눈에 들어오는 화면(가운데 · 축척)을 지도를 움직이지 않고 계산한다.
+  // 지도 위에 얹힌 상자(왼쪽 위 한 줄 띠, 아래쪽 범례 단추)가 구를 가리면 그쪽 여백을 늘려 다시 잡는다.
   const outline = outerRings(district.boundary), shape = createShapeIndex(district.boundary);
-  function covered(box) {       // box: 지도 그릇 기준 픽셀 {left, top, right, bottom}
+  function boundsView(pad) {
+    const tl = L.point(pad.left, pad.top), br = L.point(pad.right, pad.bottom);
+    const zoom = map.getBoundsZoom(bounds, false, tl.add(br));
+    const sw = map.project(bounds.getSouthWest(), zoom), ne = map.project(bounds.getNorthEast(), zoom);
+    return { zoom, center: map.unproject(sw.add(ne).divideBy(2).add(br.subtract(tl).divideBy(2)), zoom) };
+  }
+  function covered(box, view) {       // box: 지도 그릇 기준 픽셀 {left, top, right, bottom} · view: 견줄 화면 {center, zoom}
+    const origin = map.project(view.center, view.zoom).subtract(map.getSize().divideBy(2));
     const inside = (x, y) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
     for (const ring of outline) {
       let prev = null;
       for (const [lon, lat] of ring) {
-        const p = map.latLngToContainerPoint([lat, lon]);
+        const p = map.project([lat, lon], view.zoom).subtract(origin);
         if (inside(p.x, p.y)) return true;
         if (prev) {               // 꼭짓점 사이가 멀면 그 사이의 점도 본다
           const d = Math.hypot(p.x - prev.x, p.y - prev.y);
@@ -124,21 +133,36 @@ export function createMap2D(container, district, handlers = {}) {
         prev = p;
       }
     }
-    const c = map.containerPointToLatLng([(box.left + box.right) / 2, (box.top + box.bottom) / 2]);      // 상자가 통째로 구 안에 든 경우
+    const c = map.unproject(L.point((box.left + box.right) / 2, (box.top + box.bottom) / 2).add(origin), view.zoom);      // 상자가 통째로 구 안에 든 경우
     return shape.contains(c.lng, c.lat);
   }
-  const fit = () => {
+  function homeView() {
     const pad = { left: 14, top: 14, right: 14, bottom: 14 };
-    const apply = () => map.fitBounds(bounds, { paddingTopLeft: [pad.left, pad.top], paddingBottomRight: [pad.right, pad.bottom], animate: false });
-    apply();
+    const first = boundsView(pad);
     let changed = false;
     for (const o of handlers.overlays?.() ?? []) {
-      if (!covered(o.box)) continue;
+      if (!covered(o.box, first)) continue;
       const need = (o.side === 'top' ? o.box.bottom : map.getSize().y - o.box.top) + 6;
       if (need > pad[o.side]) { pad[o.side] = need; changed = true; }
     }
-    if (changed) apply();
-  };
+    return changed ? boundsView(pad) : first;
+  }
+  // 움직임을 줄이도록 설정한 기기에서는 날아가지 않고 바로 옮긴다
+  const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const NEAR_ZOOM = 15.5, NEAR_ZOOM_SMALL = 15;       // 한 자리로 다가갔을 때의 축척(작은 지도에서는 조금 덜 다가간다)
+  /** 구 전체 보기. animate: 지금 화면에서 부드럽게 돌아간다 */
+  function fit({ animate = false } = {}) {
+    const view = homeView();
+    if (animate && !calm()) map.flyTo(view.center, view.zoom, { duration: 0.8 });
+    else map.setView(view.center, view.zoom, { animate: false });
+  }
+  /** 한 자리(동네)로 부드럽게 다가간다 */
+  function flyTo(point) {
+    if (!point) return;
+    const zoom = map.getSize().x < 560 ? NEAR_ZOOM_SMALL : NEAR_ZOOM;
+    if (calm()) map.setView([point.lat, point.lon], zoom, { animate: false });
+    else map.flyTo([point.lat, point.lon], zoom, { duration: 0.9 });
+  }
   fit();
   const roam = bounds.pad(0.6);          // 평소에 지도를 밀 수 있는 범위
   map.setMaxBounds(roam);
@@ -165,7 +189,7 @@ export function createMap2D(container, district, handlers = {}) {
     for (const c of district.candidates) {
       const marker = L.circleMarker([c.lat, c.lon], { renderer: canvas, ...candidateStyle(), bubblingMouseEvents: false });
       const where = [c.category, !c.admin_dong || c.admin_dong === '해당없음' ? '' : c.admin_dong].filter(Boolean).map(esc).join(' · ');
-      marker.bindTooltip(() => `후보 거점 · ${esc(c.name)}<br><small>${where}${Number.isFinite(c.nearest_existing_m) ? `${where ? ' · ' : ''}기존 대여소와 ${Math.round(c.nearest_existing_m)}m` : ''}${pinMode ? '<br>누르면 이 자리에 핀을 놓습니다' : ''}</small>`, { direction: 'top' });
+      marker.bindTooltip(() => `후보 거점 · ${esc(c.name)}<br><small>${where}${Number.isFinite(c.nearest_existing_m) ? `${where ? ' · ' : ''}기존 대여소와 ${Math.round(c.nearest_existing_m)}m` : ''}</small>`, { direction: 'top' });
       marker.on('click', () => handlers.onCandidateClick?.(c));
       marker.addTo(candidateLayer);
       candidateMarkers.push(marker);
@@ -199,11 +223,13 @@ export function createMap2D(container, district, handlers = {}) {
   const riderLayer = L.layerGroup().addTo(map);
   const routeLayer = L.layerGroup().addTo(map);
 
-  // --- 신규 대여소 · 내 핀 ----------------------------------------------------------
+  // --- 신규 대여소(켜 둔 AI 맞춤 추천 · 내 핀) -------------------------------------------
   const newLayer = L.layerGroup().addTo(map);
   const newMarkers = new Map();      // id → {marker, key, data}
   const stationIcon = s => L.divIcon({ className: 'mark-anchor', html: stationBadge(s), iconSize: [0, 0], iconAnchor: [0, 0] });
   const lookKey = s => `${s.pin ? 'p' : 'a'}|${s.order}|${s.badge ?? ''}|${s.tone ?? ''}|${s.selected ? 1 : 0}`;
+  // 내 핀은 그 자리에서 자전거를 빌리는 주민 아이콘(2800)보다 위에 둔다. 고른 주민(3400)보다는 아래.
+  const stackOf = s => (s.selected ? 3300 : s.pin ? 3000 : 1900);
   function setNewStations(list = []) {
     const seen = new Set();
     for (const s of list) {
@@ -212,12 +238,11 @@ export function createMap2D(container, district, handlers = {}) {
       if (!entry) {
         const id = s.id;
         const data = () => newMarkers.get(id)?.data ?? s;
-        const marker = L.marker([s.lat, s.lon], { icon: stationIcon(s), draggable: Boolean(s.pin), autoPan: true, keyboard: true, title: '', zIndexOffset: s.selected ? 2300 : 1900 });
-        marker.bindTooltip(() => (data().pin ? `내 핀 #${esc(data().order)} · ${esc(data().name)}` : `신규 대여소 ${esc(data().order)} · ${esc(data().name)}`), { direction: 'top', offset: [0, s.pin ? -40 : -15] });
+        const marker = L.marker([s.lat, s.lon], { icon: stationIcon(s), draggable: Boolean(s.pin), autoPan: true, keyboard: true, title: '', zIndexOffset: stackOf(s) });
+        marker.bindTooltip(() => (data().pin ? `내 핀 #${esc(data().order)} · ${esc(data().name)}` : `AI 추천 ${esc(data().order)} · ${esc(data().name)}`), { direction: 'top', offset: [0, s.pin ? -40 : -15] });
         marker.bindPopup(() => (data().pin ? handlers.pinInfo?.(id) : handlers.siteInfo?.(id)) || esc(data().name), { className: 'pop-box', maxWidth: 270, minWidth: 190, offset: [0, s.pin ? -34 : -10], autoPan: false });
         marker.on('popupopen', () => marker.closeTooltip());
         if (s.pin) {
-          marker.on('click', () => handlers.onPinSelect?.(id));
           marker.on('dragstart', () => { marker.closeTooltip(); marker.closePopup(); });
           marker.on('dragend', () => { const p = marker.getLatLng(); handlers.onPinMove?.(id, p.lng, p.lat); });
         }
@@ -230,7 +255,7 @@ export function createMap2D(container, district, handlers = {}) {
       const at = entry.marker.getLatLng();
       if (at.lat !== s.lat || at.lng !== s.lon) entry.marker.setLatLng([s.lat, s.lon]);
       const key = lookKey(s);
-      if (entry.key !== key) { entry.key = key; entry.marker.setIcon(stationIcon(s)); entry.marker.setZIndexOffset(s.selected ? 2300 : 1900); }
+      if (entry.key !== key) { entry.key = key; entry.marker.setIcon(stationIcon(s)); entry.marker.setZIndexOffset(stackOf(s)); }
     }
     for (const [id, entry] of newMarkers) if (!seen.has(id)) { entry.marker.remove(); newMarkers.delete(id); }
   }
@@ -349,7 +374,12 @@ export function createMap2D(container, district, handlers = {}) {
   }
 
   // --- 지도 누르기 · 말풍선 안의 단추 ------------------------------------------------
-  map.on('click', e => { if (pinMode) handlers.onMapClick?.(e.latlng.lng, e.latlng.lat); });
+  // 핀은 실제로 누른 자리에 놓는다(기존 대여소 점을 눌렀을 때 Leaflet이 주는 좌표는 그 점의 좌표라서 쓰지 않는다)
+  map.on('click', e => {
+    if (!pinMode) return;
+    const at = e.originalEvent ? map.mouseEventToLatLng(e.originalEvent) : e.latlng;
+    handlers.onMapClick?.(at.lng, at.lat);
+  });
   // 말풍선이 지도 안에 다 보이게 지도를 민다. 왼쪽 위 안내 띠와 겹치면 띠 아래로 내리고,
   // 지도가 작아(휴대폰) 띠 아래에 다 들어가지 않으면 말풍선이 떠 있는 동안 띠를 잠깐 숨긴다(CSS가 data-popup-covers를 본다).
   function keepPopupInView(popup) {
@@ -409,6 +439,9 @@ export function createMap2D(container, district, handlers = {}) {
   return {
     map,
     fit,
+    flyTo,
+    /** 구 전체 보기의 화면 {center, zoom}(지도를 움직이지 않고 계산만 한다) */
+    homeView,
     invalidate() { map.invalidateSize({ animate: false }); },
     setTiles,
     get tilesOn() { return Boolean(tiles); },
@@ -443,7 +476,7 @@ export function createMap2D(container, district, handlers = {}) {
       if (candidateMarkers.length) restyleDots();
       if (pinMode) map.closePopup();
     },
-    // 말풍선이 열려 있으면 내용을 다시 그린다(입지안·설치 전후가 바뀌었을 때)
+    // 말풍선이 열려 있으면 내용을 다시 그린다(배치 · 설치 전후가 바뀌었을 때)
     refreshPopup() { openPopup?.update(); markPopupCover(); },
     closePopup() { map.closePopup(); },
     /** 자리 강조: points = [{lon, lat, label}] */

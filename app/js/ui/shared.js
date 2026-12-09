@@ -1,6 +1,5 @@
-// 여러 탭과 창이 같이 쓰는 표기와 작은 부품: 산정 기준의 이름, 숫자 표기, 신규 대여소 수(K) 조절기.
-import { esc, fmt, fmtFine } from './panels.js';
-import { K_MIN, K_MAX, K_QUICK } from '../scenario.js';
+// 여러 탭과 창이 같이 쓰는 표기: 산정 기준의 이름, 숫자 표기.
+import { fmt, fmtFine } from './panels.js';
 
 // 산정 기준(ⓘ 모형·기준 창에서 바꾼다)
 export const BASIS = { direct: '모형 직접 산출', survey: '설문 6.67% 보수 보정' };
@@ -29,37 +28,3 @@ export const tons = v => {
 };
 export const won = v => (Math.abs(v) >= 1e8 ? `${fmt(v / 1e8, 2)}억 원` : `${fmt(man(v))}만 원`);
 export const isNarrow = () => matchMedia('(max-width: 768px)').matches;
-
-/**
- * 신규 대여소 수(K) 조절기: 빠른 선택(3곳 · 5곳 · 10곳)과 슬라이더(1~10곳, 양 끝에 범위를 적는다).
- * K는 하나뿐이고 AI 입지안 네 가지(합의안, 전략 A·B·C)에 똑같이 적용된다.
- */
-export function kControl(k, { label = '신규 대여소 수' } = {}) {
-  return `<div class="k-ctl" role="group" aria-label="${esc(label)} K">
-    <span class="k-label">${esc(label)} <b data-k-out>${k}</b>곳</span>
-    <span class="seg k-quick">${K_QUICK.map(v => `<button type="button" class="seg-btn" data-k="${v}" aria-pressed="${v === k}">${v}곳</button>`).join('')}</span>
-    <span class="k-range"><small aria-hidden="true">${K_MIN}</small><input type="range" data-k-range min="${K_MIN}" max="${K_MAX}" step="1" value="${k}" aria-label="${esc(label)} K (${K_MIN}~${K_MAX}곳)"><small aria-hidden="true">${K_MAX}</small></span>
-  </div>`;
-}
-
-/** 조절기에 동작을 붙인다. 슬라이더를 끄는 동안에는 숫자만 바꾸고, 잠깐 멈추면 계산한다. */
-export function wireKControl(root, setK) {
-  let timer = 0;
-  root.addEventListener('click', e => {
-    const b = e.target.closest('[data-k]');
-    if (b && root.contains(b)) { clearTimeout(timer); setK(Number(b.dataset.k)); }
-  });
-  root.addEventListener('input', e => {
-    if (!e.target.matches?.('[data-k-range]')) return;
-    const v = Number(e.target.value);
-    for (const out of root.querySelectorAll('[data-k-out]')) out.textContent = String(v);
-    clearTimeout(timer);
-    timer = setTimeout(() => setK(v), 90);
-  });
-}
-
-export function syncKControl(root, k) {
-  for (const out of root.querySelectorAll('[data-k-out]')) out.textContent = String(k);
-  for (const r of root.querySelectorAll('[data-k-range]')) if (Number(r.value) !== k) r.value = String(k);
-  for (const b of root.querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', String(Number(b.dataset.k) === k));
-}
