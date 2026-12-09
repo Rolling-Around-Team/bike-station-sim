@@ -1,11 +1,11 @@
 {
  "passed": true,
- "total": 81,
+ "total": 113,
  "failed": 0,
  "summary": {
   "gangseo": {
    "pins": 8,
-   "review_ms": 87.6,
+   "review_ms": 161.4,
    "marks": [
     "X△X",
     "△XX",
@@ -19,7 +19,7 @@
   },
   "yangcheon": {
    "pins": 8,
-   "review_ms": 29.9,
+   "review_ms": 49.4,
    "marks": [
     "XOX",
     "XOX",
@@ -33,7 +33,7 @@
   },
   "gwangjin": {
    "pins": 8,
-   "review_ms": 31.4,
+   "review_ms": 36,
    "marks": [
     "XOX",
     "△XX",
@@ -47,7 +47,7 @@
   },
   "songpa": {
    "pins": 8,
-   "review_ms": 22.5,
+   "review_ms": 31.6,
    "marks": [
     "XOX",
     "△XX",
@@ -77,37 +77,111 @@
    }
   },
   {
-   "id": "gangseo.same_k_for_all_four_plans(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "gangseo.changing_k_updates_every_plan",
-   "ok": true,
-   "detail": {
-    "quick": [
-     3,
-     5,
-     10
-    ],
-    "rows": 12
-   }
-  },
-  {
-   "id": "gangseo.map_numbers_follow_install_order_for_consensus(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "gangseo.default_is_consensus_at_5",
+   "id": "gangseo.starts_with_all_5_recommendations_on",
    "ok": true,
    "detail": {
     "k": 5,
-    "count": 5
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "gangseo.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "gangseo.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "gangseo.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "gangseo.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 1500,
+    "gap_m": 200,
+    "blocked": 1
+   }
+  },
+  {
+   "id": "gangseo.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "gangseo.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 58.719
+   }
+  },
+  {
+   "id": "gangseo.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": true,
+    "on": 1
+   }
+  },
+  {
+   "id": "gangseo.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "gangseo.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "gangseo.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "gangseo.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "gangseo.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
    }
   },
   {
@@ -123,15 +197,8 @@
    "ok": true,
    "detail": {
     "placed": 10,
+    "k": 10,
     "eleventh": "full"
-   }
-  },
-  {
-   "id": "gangseo.my_plan_vs_ai_top_n_same_count",
-   "ok": true,
-   "detail": {
-    "mine": 10,
-    "ai": 10
    }
   },
   {
@@ -146,14 +213,8 @@
    "id": "gangseo.pin_remove_move_clear",
    "ok": true,
    "detail": {
-    "after_clear": 0
-   }
-  },
-  {
-   "id": "gangseo.ai_top_n_is_prefix_of_consensus_order(N1-10)",
-   "ok": true,
-   "detail": {
-    "bad": []
+    "after_clear": 0,
+    "k": 10
    }
   },
   {
@@ -161,7 +222,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 87.6,
+    "ms": 161.4,
     "bad_text": []
    }
   },
@@ -241,10 +302,22 @@
    }
   },
   {
-   "id": "gangseo.key_issues_4_to_5_bubbles(N1-10)",
+   "id": "gangseo.key_dialogue_4_to_5_bubbles_in_order",
    "ok": true,
    "detail": {
     "bad": []
+   }
+  },
+  {
+   "id": "gangseo.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "1곳: #1 → seven(방화2동)",
+     "2곳: #2 → seven(방화2동)",
+     "6곳: #2 → seven(방화2동)"
+    ]
    }
   },
   {
@@ -263,37 +336,111 @@
    }
   },
   {
-   "id": "yangcheon.same_k_for_all_four_plans(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "yangcheon.changing_k_updates_every_plan",
-   "ok": true,
-   "detail": {
-    "quick": [
-     3,
-     5,
-     10
-    ],
-    "rows": 12
-   }
-  },
-  {
-   "id": "yangcheon.map_numbers_follow_install_order_for_consensus(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "yangcheon.default_is_consensus_at_5",
+   "id": "yangcheon.starts_with_all_5_recommendations_on",
    "ok": true,
    "detail": {
     "k": 5,
-    "count": 5
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "yangcheon.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "yangcheon.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "yangcheon.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 978,
+    "gap_m": 200,
+    "blocked": 2
+   }
+  },
+  {
+   "id": "yangcheon.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "yangcheon.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 30.961
+   }
+  },
+  {
+   "id": "yangcheon.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": true,
+    "on": 1
+   }
+  },
+  {
+   "id": "yangcheon.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "yangcheon.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "yangcheon.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "yangcheon.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "yangcheon.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
    }
   },
   {
@@ -309,15 +456,8 @@
    "ok": true,
    "detail": {
     "placed": 10,
+    "k": 10,
     "eleventh": "full"
-   }
-  },
-  {
-   "id": "yangcheon.my_plan_vs_ai_top_n_same_count",
-   "ok": true,
-   "detail": {
-    "mine": 10,
-    "ai": 10
    }
   },
   {
@@ -332,14 +472,8 @@
    "id": "yangcheon.pin_remove_move_clear",
    "ok": true,
    "detail": {
-    "after_clear": 0
-   }
-  },
-  {
-   "id": "yangcheon.ai_top_n_is_prefix_of_consensus_order(N1-10)",
-   "ok": true,
-   "detail": {
-    "bad": []
+    "after_clear": 0,
+    "k": 10
    }
   },
   {
@@ -347,7 +481,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 29.9,
+    "ms": 49.4,
     "bad_text": []
    }
   },
@@ -417,10 +551,21 @@
    "detail": null
   },
   {
-   "id": "yangcheon.key_issues_4_to_5_bubbles(N1-10)",
+   "id": "yangcheon.key_dialogue_4_to_5_bubbles_in_order",
    "ok": true,
    "detail": {
     "bad": []
+   }
+  },
+  {
+   "id": "yangcheon.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "2곳: #2 → 샘플 후보지 009",
+     "6곳: #2 → 샘플 후보지 009"
+    ]
    }
   },
   {
@@ -439,37 +584,111 @@
    }
   },
   {
-   "id": "gwangjin.same_k_for_all_four_plans(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "gwangjin.changing_k_updates_every_plan",
-   "ok": true,
-   "detail": {
-    "quick": [
-     3,
-     5,
-     10
-    ],
-    "rows": 12
-   }
-  },
-  {
-   "id": "gwangjin.map_numbers_follow_install_order_for_consensus(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "gwangjin.default_is_consensus_at_5",
+   "id": "gwangjin.starts_with_all_5_recommendations_on",
    "ok": true,
    "detail": {
     "k": 5,
-    "count": 5
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "gwangjin.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "gwangjin.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "gwangjin.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 1684,
+    "gap_m": 200,
+    "blocked": 1
+   }
+  },
+  {
+   "id": "gwangjin.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "gwangjin.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 368.277
+   }
+  },
+  {
+   "id": "gwangjin.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": false,
+    "on": 0
+   }
+  },
+  {
+   "id": "gwangjin.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "gwangjin.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "gwangjin.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "gwangjin.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "gwangjin.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
    }
   },
   {
@@ -485,15 +704,8 @@
    "ok": true,
    "detail": {
     "placed": 10,
+    "k": 10,
     "eleventh": "full"
-   }
-  },
-  {
-   "id": "gwangjin.my_plan_vs_ai_top_n_same_count",
-   "ok": true,
-   "detail": {
-    "mine": 10,
-    "ai": 10
    }
   },
   {
@@ -508,14 +720,8 @@
    "id": "gwangjin.pin_remove_move_clear",
    "ok": true,
    "detail": {
-    "after_clear": 0
-   }
-  },
-  {
-   "id": "gwangjin.ai_top_n_is_prefix_of_consensus_order(N1-10)",
-   "ok": true,
-   "detail": {
-    "bad": []
+    "after_clear": 0,
+    "k": 10
    }
   },
   {
@@ -523,7 +729,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 31.4,
+    "ms": 36,
     "bad_text": []
    }
   },
@@ -593,10 +799,22 @@
    "detail": null
   },
   {
-   "id": "gwangjin.key_issues_4_to_5_bubbles(N1-10)",
+   "id": "gwangjin.key_dialogue_4_to_5_bubbles_in_order",
    "ok": true,
    "detail": {
     "bad": []
+   }
+  },
+  {
+   "id": "gwangjin.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "1곳: #1 → 샘플 후보지 006",
+     "2곳: #2 → 샘플 후보지 013",
+     "6곳: #3 → 샘플 후보지 013"
+    ]
    }
   },
   {
@@ -615,37 +833,111 @@
    }
   },
   {
-   "id": "songpa.same_k_for_all_four_plans(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "songpa.changing_k_updates_every_plan",
-   "ok": true,
-   "detail": {
-    "quick": [
-     3,
-     5,
-     10
-    ],
-    "rows": 12
-   }
-  },
-  {
-   "id": "songpa.map_numbers_follow_install_order_for_consensus(K1-10)",
-   "ok": true,
-   "detail": {
-    "mismatched": []
-   }
-  },
-  {
-   "id": "songpa.default_is_consensus_at_5",
+   "id": "songpa.starts_with_all_5_recommendations_on",
    "ok": true,
    "detail": {
     "k": 5,
-    "count": 5
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "songpa.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "songpa.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "songpa.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "songpa.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 761,
+    "gap_m": 200,
+    "blocked": 1
+   }
+  },
+  {
+   "id": "songpa.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "songpa.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 16.363
+   }
+  },
+  {
+   "id": "songpa.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": true,
+    "on": 1
+   }
+  },
+  {
+   "id": "songpa.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "songpa.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "songpa.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "songpa.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "songpa.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
    }
   },
   {
@@ -661,15 +953,8 @@
    "ok": true,
    "detail": {
     "placed": 10,
+    "k": 10,
     "eleventh": "full"
-   }
-  },
-  {
-   "id": "songpa.my_plan_vs_ai_top_n_same_count",
-   "ok": true,
-   "detail": {
-    "mine": 10,
-    "ai": 10
    }
   },
   {
@@ -684,14 +969,8 @@
    "id": "songpa.pin_remove_move_clear",
    "ok": true,
    "detail": {
-    "after_clear": 0
-   }
-  },
-  {
-   "id": "songpa.ai_top_n_is_prefix_of_consensus_order(N1-10)",
-   "ok": true,
-   "detail": {
-    "bad": []
+    "after_clear": 0,
+    "k": 10
    }
   },
   {
@@ -699,7 +978,7 @@
    "ok": true,
    "detail": {
     "pins": 8,
-    "ms": 22.5,
+    "ms": 31.6,
     "bad_text": []
    }
   },
@@ -769,10 +1048,21 @@
    "detail": null
   },
   {
-   "id": "songpa.key_issues_4_to_5_bubbles(N1-10)",
+   "id": "songpa.key_dialogue_4_to_5_bubbles_in_order",
    "ok": true,
    "detail": {
     "bad": []
+   }
+  },
+  {
+   "id": "songpa.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "2곳: #2 → 샘플 후보지 012",
+     "6곳: #3 → 샘플 후보지 012"
+    ]
    }
   }
  ]

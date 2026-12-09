@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T07:08:58",
+ "generated_at": "2026-12-09T00:29:21",
  "passed": true,
  "failures": [],
  "skipped": [],
@@ -43,38 +43,38 @@
   {
    "phase": 5,
    "own_browser": true,
-   "total": 187,
+   "total": 255,
    "failed": 0,
    "skipped": 0,
    "failures": [],
-   "browser_checks": 174
+   "browser_checks": 242
   },
   {
    "phase": 6,
    "own_browser": true,
-   "total": 174,
+   "total": 236,
    "failed": 0,
    "skipped": 0,
    "failures": [],
-   "browser_checks": 131
+   "browser_checks": 193
   }
  ],
  "static": {
   "files": 171,
-  "total_mb": 30.36,
-  "references_checked": 536,
+  "total_mb": 30.35,
+  "references_checked": 526,
   "broken_references": 0,
   "root_absolute_references": 0
  },
  "http_server": {
   "files": 171,
-  "megabytes": 30.36,
+  "megabytes": 30.35,
   "index_ok": true,
   "not_200": 0
  },
  "browser_root": {
   "ran": true,
-  "total": 539,
+  "total": 799,
   "failed": [],
   "districts": [
    "gangseo",
@@ -92,21 +92,21 @@
    "url",
    "llm"
   ],
-  "pages_opened": 23,
-  "requests_total": 1244,
+  "pages_opened": 29,
+  "requests_total": 1502,
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 7953,
-   "characters": 1003062,
+   "strings": 7488,
+   "characters": 879795,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 277
+  "seconds": 696
  },
  "browser_subpath": {
   "ran": true,
-  "total": 214,
+  "total": 296,
   "failed": [],
   "districts": [
    "gangseo"
@@ -121,17 +121,17 @@
    "url",
    "llm"
   ],
-  "pages_opened": 23,
-  "requests_total": 1181,
+  "pages_opened": 29,
+  "requests_total": 1439,
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 3329,
-   "characters": 354433,
+   "strings": 2727,
+   "characters": 295655,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 143
+  "seconds": 271
  },
  "engine_parity": {
   "passed": true,
@@ -140,17 +140,17 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 19.529333,
-   "evaluate_median_with_bootstrap": 2.1337389999999914,
+   "engine_setup": 16.317601000000003,
+   "evaluate_median_with_bootstrap": 1.7383210000000133,
    "under_100ms": true
   }
  },
  "negotiation": {
   "passed": true,
-  "checks": 49,
+  "checks": 73,
   "n5": {
    "n": 5,
-   "ms": 63.5,
+   "ms": 82,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -176,7 +176,7 @@
  },
  "pins_review": {
   "passed": true,
-  "checks": 81
+  "checks": 113
  },
  "districts": [
   {
@@ -285,11 +285,11 @@
  "first_load": {
   "phone": {
    "requests": 43,
-   "megabytes": 1.27
+   "megabytes": 1.26
   },
   "wide": {
    "requests": 43,
-   "megabytes": 1.27
+   "megabytes": 1.26
   }
  },
  "world_day": {

@@ -1,7 +1,7 @@
 {
  "title": "Phase 5 검증",
  "passed": true,
- "checks_total": 187,
+ "checks_total": 255,
  "checks_failed": 0,
  "checks_skipped": 0,
  "checks": [
@@ -145,7 +145,7 @@
    "detail": {
     "district": "std100",
     "fatal": "",
-    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 | 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
    }
   },
   {
@@ -160,23 +160,27 @@
      "h": 708,
      "box": [
       57,
-      69,
+      60,
       783,
-      688
+      679
      ],
      "zoom": 13.1
-    }
+    },
+    "at_home": true
    }
   },
   {
-   "id": "browser.standard_only.d.std100.first_consensus_k5_on_map",
+   "id": "browser.standard_only.d.std100.first_k_default_all_recs_on",
    "ok": true,
    "skipped": false,
    "detail": {
-    "plan": "consensus",
     "k": 5,
+    "recs": "11111",
     "dots": 5,
-    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 | 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)",
+    "title": "나머지 5곳 AI 맞춤 추천",
+    "effect": "현재 배치 실시간 효과 (신규 5곳 반영)"
    }
   },
   {
@@ -199,9 +203,130 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    "입지 실험 · 비교",
+    "입지 배치 · 효과",
     "AI 에이전트 협상",
     "구 현황"
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.four_zones_only_in_order",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "zones": [
+     "k-card",
+     "pin-card",
+     "rec-card",
+     "effect"
+    ],
+    "heads": [
+     "내가 찍은 핀",
+     "나머지 5곳 AI 맞춤 추천",
+     "현재 배치 실시간 효과 (신규 5곳 반영)",
+     "탄소 감축 5단계 tCO₂/년 순감축"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.no_sliders_plan_buttons_or_tables",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "range_inputs": [
+     "time"
+    ],
+    "number_inputs": [
+     "k-input"
+    ],
+    "removed_still_there": [],
+    "tables": 0,
+    "quick_buttons": 0,
+    "pin_buttons": [
+     "pin-add"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.rec_cards_number_name_switch_and_one_line_meta",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "columns": 2,
+    "grid_width": 510,
+    "cards": [
+     [
+      "1",
+      "GS25(화곡3동)",
+      "carbon+budget",
+      "기존 대여소와 387m",
+      true
+     ],
+     [
+      "2",
+      "CU 강서파크점(등촌2동)",
+      "carbon+budget",
+      "기존 대여소와 226m",
+      true
+     ],
+     [
+      "3",
+      "방신전통시장(방화1동)",
+      "carbon+welfare",
+      "기존 대여소와 249m",
+      true
+     ],
+     [
+      "4",
+      "김포공항역(방화2동)",
+      "carbon",
+      "기존 대여소와 468m",
+      true
+     ],
+     [
+      "5",
+      "선교교회(화곡8동)",
+      "welfare",
+      "기존 대여소와 322m",
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.map_numbers_match_rec_cards",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "osm_node_4681776442_쇼핑시설",
+     "pin": false,
+     "order": 1,
+     "drawn": 1
+    },
+    {
+     "id": "osm_node_13911613269_쇼핑시설",
+     "pin": false,
+     "order": 2,
+     "drawn": 2
+    },
+    {
+     "id": "market_7815f98cd27fd4",
+     "pin": false,
+     "order": 3,
+     "drawn": 3
+    },
+    {
+     "id": "subway_2513",
+     "pin": false,
+     "order": 4,
+     "drawn": 4
+    },
+    {
+     "id": "bus:115900058",
+     "pin": false,
+     "order": 5,
+     "drawn": 5
+    }
    ]
   },
   {
@@ -213,7 +338,24 @@
     "panelScrollX": 0,
     "toolbarScrollX": 0,
     "overlaps": [],
-    "outside": []
+    "outside": [],
+    "inner": {
+     "overlaps": [],
+     "outside": [],
+     "clipped": [],
+     "noteParts": 1,
+     "noteLines": 1
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.one_line_banner",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "parts": 1,
+    "lines": 1
    }
   },
   {
@@ -231,155 +373,129 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "note": "현재 운영 기준 · 기존 대여소 195곳",
-    "want": "현재 운영 기준 · 기존 대여소 195곳",
-    "card": "현재 운영 기준 · 기존 대여소 195곳"
+    "note": "현재 운영 기준 · 기존 195곳",
+    "want": "현재 운영 기준 · 기존 195곳"
    }
   },
   {
-   "id": "browser.standard_only.d.std100.before_panel_follows_single_state",
+   "id": "browser.standard_only.d.std100.before_keeps_panel_and_numbers",
    "ok": true,
    "skipped": false,
    "detail": {
-    "card": "현재 운영 기준 · 기존 대여소 195곳",
     "pressed": [
      "true",
      "false"
     ],
-    "kpis": 0,
-    "wf": false,
-    "chipsPressed": 0
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)",
+    "trips": "1025558.9460515734"
    }
   },
   {
-   "id": "browser.standard_only.d.std100.after_restores_plan",
+   "id": "browser.standard_only.d.std100.after_restores_placement",
    "ok": true,
    "skipped": false,
    "detail": {
     "dots": 5,
     "boost": 28,
-    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 | 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+    "improved": 28,
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
    }
   },
   {
-   "id": "browser.standard_only.d.std100.same_k_for_all_four_plans_at_3_5_10",
+   "id": "browser.standard_only.d.std100.placement_action_switches_to_after",
    "ok": true,
    "skipped": false,
    "detail": {
-    "3": {
-     "rows": {
-      "consensus": "3곳",
-      "A": "3곳",
-      "B": "3곳",
-      "C": "3곳"
-     },
-     "dots": {
-      "A": 3,
-      "B": 3,
-      "C": 3,
-      "consensus": 3
-     }
+    "policy": "tobe",
+    "note": "기존 195곳 → 195곳 (내 핀 0 + AI 추천 0)",
+    "back": "11111"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.k_input_sets_target_everywhere",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "1": {
+     "how": "enter",
+     "note": "기존 195곳 → 196곳 (내 핀 0 + AI 추천 1)",
+     "at_home": true,
+     "lca": "16.02677926505307"
     },
-    "5": {
-     "rows": {
-      "consensus": "5곳",
-      "A": "5곳",
-      "B": "5곳",
-      "C": "5곳"
-     },
-     "dots": {
-      "A": 5,
-      "B": 5,
-      "C": 5,
-      "consensus": 5
-     }
+    "3": {
+     "how": "enter",
+     "note": "기존 195곳 → 198곳 (내 핀 0 + AI 추천 3)",
+     "at_home": true,
+     "lca": "56.54287647898246"
+    },
+    "4": {
+     "how": "blur",
+     "note": "기존 195곳 → 199곳 (내 핀 0 + AI 추천 4)",
+     "at_home": true,
+     "lca": "46.704745605615805"
+    },
+    "7": {
+     "how": "wait",
+     "note": "기존 195곳 → 202곳 (내 핀 0 + AI 추천 7)",
+     "at_home": true,
+     "lca": "56.217954670187744"
     },
     "10": {
-     "rows": {
-      "consensus": "10곳",
-      "A": "10곳",
-      "B": "10곳",
-      "C": "10곳"
-     },
-     "dots": {
-      "A": 10,
-      "B": 10,
-      "C": 10,
-      "consensus": 10
-     }
+     "how": "enter",
+     "note": "기존 195곳 → 205곳 (내 핀 0 + AI 추천 10)",
+     "at_home": true,
+     "lca": "55.03570451808714"
     }
    }
   },
   {
-   "id": "browser.standard_only.d.std100.slider_sets_same_k_for_all_four",
+   "id": "browser.standard_only.d.std100.k_input_corrects_out_of_range",
    "ok": true,
    "skipped": false,
-   "detail": {
-    "rows": {
-     "consensus": "7곳",
-     "A": "7곳",
-     "B": "7곳",
-     "C": "7곳"
+   "detail": [
+    {
+     "typed": "0",
+     "want": 1,
+     "k": 1,
+     "input": "1",
+     "ok": true
     },
-    "dots": 7
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.k_goes_down_to_1_and_2",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "range": {
-     "min": "1",
-     "max": "10",
-     "ends": [
-      "1",
-      "10"
-     ]
+    {
+     "typed": "11",
+     "want": 10,
+     "k": 10,
+     "input": "10",
+     "ok": true
     },
-    "seen": {
-     "1": {
-      "rows": {
-       "consensus": "1곳",
-       "A": "1곳",
-       "B": "1곳",
-       "C": "1곳"
-      },
-      "dots": {
-       "A": 1,
-       "B": 1,
-       "C": 1,
-       "consensus": 1
-      },
-      "nego": {
-       "n": 1,
-       "consensus": 1,
-       "order": 1,
-       "rounds": 5
-      }
-     },
-     "2": {
-      "rows": {
-       "consensus": "2곳",
-       "A": "2곳",
-       "B": "2곳",
-       "C": "2곳"
-      },
-      "dots": {
-       "A": 2,
-       "B": 2,
-       "C": 2,
-       "consensus": 2
-      },
-      "nego": {
-       "n": 2,
-       "consensus": 2,
-       "order": 2,
-       "rounds": 5
-      }
-     }
+    {
+     "typed": "-3",
+     "want": 1,
+     "k": 1,
+     "input": "1",
+     "ok": true
+    },
+    {
+     "typed": "2.6",
+     "want": 3,
+     "k": 3,
+     "input": "3",
+     "ok": true
+    },
+    {
+     "typed": "",
+     "want": 3,
+     "k": 3,
+     "input": "3",
+     "ok": true
+    },
+    {
+     "typed": "25",
+     "want": 10,
+     "k": 10,
+     "input": "10",
+     "ok": true
     }
-   }
+   ]
   },
   {
    "id": "browser.standard_only.d.std100.five_step_carbon_flow",
@@ -388,35 +504,35 @@
    "detail": [
     {
      "no": "①",
-     "name": "승용차 대체 감축",
+     "name": "승용차 대체",
      "value": "+ 124.1 t",
      "cls": "",
      "color": "rgb(42, 120, 214)"
     },
     {
      "no": "②",
-     "name": "재배치 트럭 연료 차감",
+     "name": "재배치 트럭",
      "value": "− 10.3 t",
      "cls": "",
      "color": "rgb(181, 137, 0)"
     },
     {
      "no": "③",
-     "name": "공식 인정 순감축",
+     "name": "공식 순감축",
      "value": "= 113.7 t",
      "cls": "is-total",
      "color": "rgb(21, 115, 79)"
     },
     {
      "no": "④",
-     "name": "자전거·거치대 제조·수리 LCA 차감",
+     "name": "제조·수리 LCA",
      "value": "− 56.5 t",
      "cls": "",
      "color": "rgb(181, 137, 0)"
     },
     {
      "no": "⑤",
-     "name": "전 과정(LCA) 최종 순감축",
+     "name": "LCA 최종 순감축",
      "value": "= 57.2 t",
      "cls": "is-total is-final",
      "color": "rgb(21, 115, 79)"
@@ -428,11 +544,53 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "be": 124.06909379824899,
-    "reloc": 10.327335130027336,
-    "official": 113.74175866822165,
-    "lcaOnly": 56.5015352809431,
-    "lca": 57.24022338727855
+    "steps": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.carbon_steps_equal_engine",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "new": 5,
+    "shown": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ],
+    "engine": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ],
+    "exact": true,
+    "again": true,
+    "text": true,
+    "chart": true,
+    "kpi": true,
+    "kpi_shown": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
+    },
+    "kpi_engine": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
+    },
+    "title": "현재 배치 실시간 효과 (신규 5곳 반영)"
    }
   },
   {
@@ -487,44 +645,24 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "shown": "+1,025,559건/년",
-    "engine": 1025558.9460515734
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.net_emission_flag_is_red_when_lca_negative",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "plan": {
-     "key": "B",
-     "k": 5
+    "shown": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
     },
-    "lca": -29.569205769941977,
-    "flag": "순배출 · 탄소 적자",
-    "bg": "rgb(192, 57, 43)",
-    "final": {
-     "no": "⑤",
-     "name": "전 과정(LCA) 최종 순감축",
-     "value": "= −29.6 t",
-     "cls": "is-total is-final is-neg",
-     "color": "rgb(192, 57, 43)"
-    }
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.tiny_net_values_keep_a_visible_digit",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "plan": {
-     "key": "A",
-     "k": 3,
-     "field": "er_lca_direct_t",
-     "value": -0.042389785637705964
+    "engine": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
     },
-    "shown": "= −0.04 t",
-    "bad": []
+    "text": [
+     "+1,025,559건/년",
+     "45.6%",
+     "+113.7tCO₂/년",
+     "60만원"
+    ]
    }
   },
   {
@@ -533,276 +671,110 @@
    "skipped": false,
    "detail": {
     "lca": 57.24022338727855,
-    "flag": "전 과정 순감축"
+    "flag": "순감축"
    }
   },
   {
-   "id": "browser.standard_only.d.std100.pin_mode_on",
+   "id": "browser.standard_only.d.std100.zero_new_stations_state_is_clean",
    "ok": true,
    "skipped": false,
    "detail": {
-    "pinMode": true,
-    "plan": "pins",
-    "candidates": true,
-    "note": "내 배치안 · 아직 핀이 없습니다 | 핀 찍기 모드 · 지도를 누르면 핀이 놓입니다 (0/10) | 완료"
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.outside_boundary_blocked_with_toast",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "pins": 0,
-    "toast": "구 경계 밖에는 핀을 놓을 수 없습니다."
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.pins_placed_by_click",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "want": 3,
-    "pins": 3,
-    "marks": 3,
-    "count": "3 / 10곳"
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_labels_use_place_or_dong_names",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    "사용자 지정 #1 · 방화3동",
-    "사용자 지정 #2 · 염창동",
-    "사용자 지정 #3 · 등촌2동"
-   ]
-  },
-  {
-   "id": "browser.standard_only.d.std100.four_agents_review_with_o_triangle_x",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    [
-     "탄소감축",
-     "X 비추천",
-     "승용차 대체 비중이 0.0%로 손익분기 26.9%에 못 미쳐, 제조·수리까지 넣은 전 과정으로는 연 1.5 "
+    "note": "기존 195곳 → 195곳 (내 핀 0 + AI 추천 0)",
+    "status": "목표 5곳 중 현재 0곳 배치됨 (195 → 195곳)",
+    "steps": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
     ],
-    [
-     "교통복지",
-     "O 추천",
-     "평일 하루 약 133건(연 33,207건)의 이용이 새로 생깁니다. 대여소까지 300m 넘게 걷던 주민 2명"
+    "kpis": [
+     "+0건/년",
+     "–%",
+     "+0.0tCO₂/년",
+     "순감축 없음"
     ],
-    [
-     "예산효율",
-     "X 비추천",
-     "한 곳에 연 1,373만 원이 드는데 공식 인정 순감축이 0 이하(연 −0.3 t)입니다. 감축 1톤당 비용"
-    ],
-    [
-     "정책조정",
-     "재검토 권고",
-     "탄소감축과 예산효율은 비추천, 교통복지는 추천으로 갈립니다. 이용은 늘지만 승용차 대체가 적어 탄소 사업으로"
-    ]
-   ]
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_toast_reports_verdict",
-   "ok": true,
-   "skipped": false,
-   "detail": "핀 #3 · 탄소 X · 복지 O · 예산 X → 재검토 권고"
-  },
-  {
-   "id": "browser.standard_only.d.std100.pins_feed_the_engine",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "mine": {
-     "n": 3,
-     "trips": 34586.01673862888,
-     "lca": -1.4422515665926732,
-     "cost": 41190225
-    },
-    "distance": {
-     "shorter": 5,
-     "wrong": 0
-    },
-    "shown": {
-     "trips": "34586"
-    }
+    "flag": "",
+    "at_home": true
    }
   },
   {
-   "id": "browser.standard_only.info.d.std100.pin_click_to_review_ms",
+   "id": "browser.standard_only.info.d.std100.no_tiny_net_value_in_this_district",
    "ok": true,
    "skipped": false,
-   "detail": [
-    97,
-    62,
-    62
-   ]
+   "detail": true
   },
   {
-   "id": "browser.standard_only.d.std100.pin_review_is_immediate",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    97,
-    62,
-    62
-   ]
-  },
-  {
-   "id": "browser.standard_only.d.std100.my_plan_vs_ai_top_n_same_count",
+   "id": "browser.standard_only.d.std100.agents_tab_context_and_satisfaction",
    "ok": true,
    "skipped": false,
    "detail": {
-    "n": 3,
-    "h": "내 배치안(3곳) vs AI 에이전트 합의안(상위 3곳) · 같은 3곳끼리",
-    "heads": [
-     "",
-     "내 배치안 3곳",
-     "AI 에이전트 합의안 상위 3곳"
-    ],
-    "firstRow": [
-     "34586",
-     "728439"
-    ],
-    "mineN": 3,
-    "topN": 3,
-    "mineTrips": 34586,
-    "topTrips": 728439,
-    "pinsRow": "3곳",
-    "aiRows": [
-     "5곳",
-     "5곳",
-     "5곳",
-     "5곳"
-    ],
-    "k": 5
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_row_selects_its_review",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "selected": "pin-1",
-    "first": "pin-1",
-    "card": "pin-1"
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_delete_updates_fair_comparison",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "n": 2,
-    "h": "내 배치안(2곳) vs AI 에이전트 합의안(상위 2곳) · 같은 2곳끼리",
-    "heads": [
-     "",
-     "내 배치안 2곳",
-     "AI 에이전트 합의안 상위 2곳"
-    ],
-    "firstRow": [
-     "34586",
-     "616115"
-    ],
-    "mineN": 2,
-    "topN": 2,
-    "mineTrips": 34586,
-    "topTrips": 616115,
-    "pinsRow": "2곳",
-    "aiRows": [
-     "5곳",
-     "5곳",
-     "5곳",
-     "5곳"
-    ],
-    "k": 5
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_mode_off",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "pinMode": false,
-    "marks": 2
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.before_hides_my_pins_too",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "hidden": {
-     "pinMarks": 0,
-     "boost": 0,
-     "note": "현재 운영 기준 · 기존 대여소 195곳",
-     "review": false
-    },
-    "backMarks": 2
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_within_200m_of_station_gets_budget_x",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "budget": "X",
-    "reason": "중복 투자 경고: 기존 대여소 '1178. 개화산역 2번 출구'에서 101m 거리입니다(기준 200m). 연 1,373만 원을 들여 같은 수요를 나눠 갖게 됩니다.",
-    "hard": "duplicate",
-    "card": "예 예산효율 X 비추천 중복 투자 경고: 기존 대여소 '1178. 개화산역 2번 출구'에서 101m 거리입니다(기준 200m). 연 1,373만 원을 들여 같은 수요를 나눠 갖게 됩니다."
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_limit_is_10",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "pins": 10,
-    "toast": "핀은 최대 10곳까지 놓을 수 있습니다.",
-    "duel": "내 배치안(10곳) vs AI 에이전트 합의안(상위 10곳) · 같은 10곳끼리"
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.agents_tab_leads_with_my_pin_verdicts",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "first": "agents-summary",
-    "pinSummary": true,
-    "pinRows": 10,
     "order": [
-     "pin-summary",
-     "consensus-summary"
+     "nego-head",
+     "issues-card",
+     "log-fold"
+    ],
+    "context": "신규 대여소 5곳 추천을 위한 4인 에이전트 협상 과정",
+    "label": "합의 만족도",
+    "badges": [
+     "탄 탄소감축 79%",
+     "복 교통복지 69%",
+     "예 예산효율 78%"
+    ],
+    "want": [
+     "79%",
+     "69%",
+     "78%"
     ]
    }
   },
   {
-   "id": "browser.standard_only.d.std100.agents_summary_first_with_k_site_cards",
+   "id": "browser.standard_only.d.std100.agents_tab_persuasion_bubbles",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    [
+     "issue-carbon",
+     "제안 · 반박",
+     3,
+     "방신전통시장(방화1동)과 CU 강서파크점(등촌2동)을 넣어야 합니다. 방신전통시장(방화1동) 대여소를 쓰게 될 주민 7명 가운"
+    ],
+    [
+     "issue-welfare",
+     "반박 · 설득",
+     1,
+     "탄소감축 안대로면 추가 이용이 연 82.0만 건으로 제 안(149.6만 건)보다 적습니다. 방신전통시장(방화1동)은 꼭 넣어야"
+    ],
+    [
+     "issue-budget",
+     "견제",
+     1,
+     "교통복지 안의 선교교회(화곡8동)에는 하루 대여·반납 2,332건이 몰려 처리 상한 197건의 11.9배입니다. 넘치는 수요는"
+    ],
+    [
+     "issue-mediate",
+     "중재",
+     2,
+     "어느 단독안을 택해도 누군가의 만족도는 55% 이하에 머뭅니다. 가장 불만이 큰 쪽부터 올린다는 원칙으로, 탄소감축 단독안에서"
+    ],
+    [
+     "issue-decide",
+     "최종 합의",
+     5,
+     "최종 추천은 GS25(화곡3동), CU 강서파크점(등촌2동), 방신전통시장(방화1동), 김포공항역(방화2동), 선교교회(화곡8"
+    ]
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.agents_tab_has_no_controls_or_tables",
    "ok": true,
    "skipped": false,
    "detail": {
-    "first": "agents-summary",
-    "second": "issues-card",
-    "cards": 5,
-    "k": 5
+    "inputs": 0,
+    "tables": 0,
+    "old": [],
+    "buttons": []
    }
-  },
-  {
-   "id": "browser.standard_only.d.std100.map_numbers_match_install_order_cards",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "k": 5,
-    "policy": "tobe"
-   }
-  },
-  {
-   "id": "browser.standard_only.d.std100.key_issue_bubbles_4_to_5",
-   "ok": true,
-   "skipped": false,
-   "detail": 5
   },
   {
    "id": "browser.standard_only.d.std100.full_log_folded_by_default",
@@ -810,35 +782,48 @@
    "skipped": false,
    "detail": {
     "open": false,
-    "summary": "전체 5라운드 협상 기록 펼쳐보기 · 발언 23건"
+    "summary": "전체 라운드 대화 기록 펼쳐보기 · 5라운드 · 발언 23건"
    }
   },
   {
    "id": "browser.standard_only.info.d.std100.agents_tab_height_in_screens",
    "ok": true,
    "skipped": false,
-   "detail": 2.41
+   "detail": 1.15
   },
   {
    "id": "browser.standard_only.d.std100.agents_tab_under_3_screens",
    "ok": true,
    "skipped": false,
    "detail": {
-    "ratio": 2.41,
+    "ratio": 1.15,
     "scroll": [
-     1834,
+     872,
      761
     ]
    }
   },
   {
-   "id": "browser.standard_only.d.std100.site_card_moves_map_to_that_site",
+   "id": "browser.standard_only.d.std100.agents_tab_fits_without_overlap",
    "ok": true,
    "skipped": false,
    "detail": {
-    "m": 2,
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.site_link_moves_map_to_that_site",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "m": 0,
     "zoom": 15,
-    "view": "2d"
+    "view": "2d",
+    "tips": 1
    }
   },
   {
@@ -848,17 +833,1271 @@
    "detail": {
     "rounds": 5,
     "msgs": 23,
-    "solo": 4
+    "controls": {
+     "inputs": 0,
+     "tables": 0,
+     "old": [],
+     "buttons": []
+    }
    }
   },
   {
-   "id": "browser.standard_only.d.std100.solo_plan_applies_with_same_k",
+   "id": "browser.standard_only.d.std100.pin_mode_on",
    "ok": true,
    "skipped": false,
    "detail": {
-    "plan": "budget",
-    "dots": 5,
-    "k": 5
+    "pinMode": true,
+    "pressed": "true",
+    "candidates": true,
+    "toggle": {
+     "pressed": "true",
+     "disabled": true
+    },
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_mode_cancel",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinMode": false,
+    "candidates": false
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.outside_boundary_blocked_with_toast",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 0,
+    "toast": "구 경계 밖에는 핀을 놓을 수 없습니다.",
+    "pinMode": true
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.first_pin_makes_pins_the_base_and_recs_wait_off",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 1,
+    "pinMode": false,
+    "k": 5,
+    "recs": "0000",
+    "note": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+    "status": "목표 5곳 중 현재 1곳 배치됨 (195 → 196곳)",
+    "title": "나머지 4곳 AI 맞춤 추천",
+    "effect": "현재 배치 실시간 효과 (신규 1곳 반영)",
+    "at_home": true,
+    "carbon": true
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_lands_where_pressed",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "px": 0.5,
+    "m": 0,
+    "pressed": [
+     555,
+     666
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_toast_reports_verdict",
+   "ok": true,
+   "skipped": false,
+   "detail": "핀 #1 · 탄소 X · 복지 O · 예산 X → 재검토 권고"
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_card_marks_decision_and_reason",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "pin-1",
+     "open": false,
+     "expanded": "false",
+     "no": "1",
+     "name": "사용자 지정 #1 · 우장산동",
+     "marks": [
+      "carbon:X",
+      "welfare:O",
+      "budget:X"
+     ],
+     "markTexts": [
+      "탄소 X",
+      "복지 O",
+      "예산 X"
+     ],
+     "decision": "재검토 권고",
+     "why": "기존 대여소와 150m · 중복 투자",
+     "del": "✕"
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_labels_use_place_or_dong_names",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "사용자 지정 #1 · 우장산동"
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.recs_avoid_my_pin_and_existing_stations",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinGap": 200,
+    "rule": 200,
+    "recs": [
+     {
+      "id": "osm_node_4681776442_쇼핑시설",
+      "toPin": 831,
+      "toStation": 387
+     },
+     {
+      "id": "osm_node_13911613269_쇼핑시설",
+      "toPin": 1609,
+      "toStation": 226
+     },
+     {
+      "id": "market_7815f98cd27fd4",
+      "toPin": 3982,
+      "toStation": 249
+     },
+     {
+      "id": "bus:115900058",
+      "toPin": 1220,
+      "toStation": 322
+     }
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.map_numbers_match_pin_order",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "pin-1",
+     "pin": true,
+     "order": 1,
+     "drawn": 1
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.net_emission_flag_is_red_when_lca_negative",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "lca": -5.322583308862382,
+    "trips": 57360.4037788849,
+    "flag": "탄소 적자",
+    "bg": "rgb(192, 57, 43)",
+    "final": "= −5.3 t",
+    "insight": "승용차 대체 0.0% < LCA 손익분기 23.3% → 전 과정 연 5.3 t 순배출"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.agents_tab_follows_my_pin",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "context": "내가 지정한 핀 1곳을 반영해 나머지 4곳을 도출한 협상 과정",
+    "badges": [
+     "탄 탄소감축 70%",
+     "복 교통복지 68%",
+     "예 예산효율 80%"
+    ],
+    "bubbles": [
+     [
+      "issue-carbon",
+      "제안 · 반박",
+      "방신전통시장(방화1동)과 CU 강서파크점(등촌2동)을 넣어야 합니다. 방신전통시장(방화1동) 대여소를 쓰게 "
+     ],
+     [
+      "issue-welfare",
+      "반박 · 설득",
+      "탄소감축 안대로면 내 핀 1곳과 합쳐 추가 이용이 연 85.9만 건으로 제 안(138.0만 건)보다 적습니다"
+     ],
+     [
+      "issue-budget",
+      "견제",
+      "교통복지 안의 선교교회(화곡8동)에는 하루 대여·반납 2,332건이 몰려 처리 상한 197건의 11.9배입니"
+     ],
+     [
+      "issue-mediate",
+      "중재",
+      "어느 단독안을 택해도 누군가의 만족도는 61% 이하에 머뭅니다. 가장 불만이 큰 쪽부터 올린다는 원칙으로, "
+     ],
+     [
+      "issue-decide",
+      "최종 합의",
+      "내 핀 1곳에 더할 최종 추천은 GS25(화곡3동), CU 강서파크점(등촌2동), 방신전통시장(방화1동), "
+     ]
+    ],
+    "blocked": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.rec_switch_on_zooms_in_off_returns_and_numbers_match",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "cards": 4,
+    "on_zoom": 15.5,
+    "off_zoom": 13.1,
+    "max_distance_to_site_m": 0,
+    "distinct_final_values": 4
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.rec_switches_accumulate_and_numbers_match",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "steps": 8,
+    "final_values": [
+     "7.313105336547581",
+     "18.688255542564303",
+     "50.9127771954432",
+     "41.38216229675343",
+     "28.746473651343432",
+     "17.371323445326727",
+     "-14.853198207552165",
+     "-5.322583308862382"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.info.d.std100.rec_toggle_trace",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "pass": "한 곳씩",
+     "card": 1,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "17.165304698098424",
+      "-1.1487350187413226",
+      "16.016569679357104",
+      "-8.703464342809522",
+      "7.313105336547581"
+     ],
+     "steps_engine": [
+      "17.165304698098424",
+      "-1.1487350187413226",
+      "16.016569679357104",
+      "-8.703464342809522",
+      "7.313105336547581"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 1,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 3024.5,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 2,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "18.22735233640338",
+      "-1.2056296485855906",
+      "17.02172268781779",
+      "-10.969155790663454",
+      "6.0525668971543345"
+     ],
+     "steps_engine": [
+      "18.22735233640338",
+      "-1.2056296485855906",
+      "17.02172268781779",
+      "-10.969155790663454",
+      "6.0525668971543345"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 2,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 4034.8,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 3,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "64.86261400610725",
+      "-6.210752188846366",
+      "58.65186181726089",
+      "-31.74992347324437",
+      "26.901938344016518"
+     ],
+     "steps_engine": [
+      "64.86261400610725",
+      "-6.210752188846366",
+      "58.65186181726089",
+      "-31.74992347324437",
+      "26.901938344016518"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 3,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 971.6,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 4,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "1.2060729411154694",
+      "-2.831730005522161",
+      "-1.6256570644066914",
+      "-13.227541143145473",
+      "-14.853198207552165"
+     ],
+     "steps_engine": [
+      "1.2060729411154694",
+      "-2.831730005522161",
+      "-1.6256570644066914",
+      "-13.227541143145473",
+      "-14.853198207552165"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 4,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 4328,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 1,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "17.165304698098424",
+      "-1.1487350187413226",
+      "16.016569679357104",
+      "-8.703464342809522",
+      "7.313105336547581"
+     ],
+     "steps_engine": [
+      "17.165304698098424",
+      "-1.1487350187413226",
+      "16.016569679357104",
+      "-8.703464342809522",
+      "7.313105336547581"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 2,
+     "action": "ON",
+     "ok": true,
+     "on_count": 2,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 198곳 (내 핀 1 + AI 추천 2)",
+     "steps_shown": [
+      "35.39265703450181",
+      "-1.776747831845239",
+      "33.615909202656574",
+      "-14.927653660092268",
+      "18.688255542564303"
+     ],
+     "steps_engine": [
+      "35.39265703450181",
+      "-1.776747831845239",
+      "33.615909202656574",
+      "-14.927653660092268",
+      "18.688255542564303"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 3,
+     "action": "ON",
+     "ok": true,
+     "on_count": 3,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 199곳 (내 핀 1 + AI 추천 3)",
+     "steps_shown": [
+      "100.25527104060906",
+      "-7.409883185209929",
+      "92.84538785539911",
+      "-41.932610659955934",
+      "50.9127771954432"
+     ],
+     "steps_engine": [
+      "100.25527104060906",
+      "-7.409883185209929",
+      "92.84538785539911",
+      "-41.932610659955934",
+      "50.9127771954432"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 4,
+     "action": "ON",
+     "ok": true,
+     "on_count": 4,
+     "zoom": 15.5,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 200곳 (내 핀 1 + AI 추천 4)",
+     "steps_shown": [
+      "101.46134398172454",
+      "-9.663996355250418",
+      "91.79734762647412",
+      "-50.4151853297207",
+      "41.38216229675343"
+     ],
+     "steps_engine": [
+      "101.46134398172454",
+      "-9.663996355250418",
+      "91.79734762647412",
+      "-50.4151853297207",
+      "41.38216229675343"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 1,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 3,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 3024.5,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 199곳 (내 핀 1 + AI 추천 3)",
+     "steps_shown": [
+      "84.2960392836261",
+      "-9.092878171990769",
+      "75.20316111163531",
+      "-46.45668746029189",
+      "28.746473651343432"
+     ],
+     "steps_engine": [
+      "84.2960392836261",
+      "-9.092878171990769",
+      "75.20316111163531",
+      "-46.45668746029189",
+      "28.746473651343432"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 2,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 2,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 4034.8,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 198곳 (내 핀 1 + AI 추천 2)",
+     "steps_shown": [
+      "66.06868694722273",
+      "-8.464865358886852",
+      "57.60382158833586",
+      "-40.23249814300914",
+      "17.371323445326727"
+     ],
+     "steps_engine": [
+      "66.06868694722273",
+      "-8.464865358886852",
+      "57.60382158833586",
+      "-40.23249814300914",
+      "17.371323445326727"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 3,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 971.6,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "1.2060729411154694",
+      "-2.831730005522161",
+      "-1.6256570644066914",
+      "-13.227541143145473",
+      "-14.853198207552165"
+     ],
+     "steps_engine": [
+      "1.2060729411154694",
+      "-2.831730005522161",
+      "-1.6256570644066914",
+      "-13.227541143145473",
+      "-14.853198207552165"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 4,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 13.1,
+     "near_zoom": 15.5,
+     "home_zoom": 13.1,
+     "to_site_m": 4328,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.5776168354816743",
+      "-0.5776168354816743",
+      "-4.744966473380708",
+      "-5.322583308862382"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.all_switch_keeps_whole_district",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "want": true,
+     "ok": true,
+     "recs": "1111",
+     "at_home": true,
+     "zoom": 13.1,
+     "lca": "41.38216229675343",
+     "exact": true
+    },
+    {
+     "want": false,
+     "ok": true,
+     "recs": "0000",
+     "at_home": true,
+     "zoom": 13.1,
+     "lca": "-5.322583308862382",
+     "exact": true
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_card_opens_review_and_camera",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "selected": "pin-1",
+    "title": "핀 #1 입지 심사",
+    "cards": [
+     [
+      "탄소감축",
+      "X 비추천",
+      "승용차 대체 비중이 0.0%로 손익분기 23.3%에 못 미쳐, 제조·수리까지 넣은 전 과정"
+     ],
+     [
+      "교통복지",
+      "O 추천",
+      "평일 하루 약 229건(연 57,360건)의 이용이 새로 생깁니다. 표본 주민 1명의 접근"
+     ],
+     [
+      "예산효율",
+      "X 비추천",
+      "중복 투자 경고: 기존 대여소 '3766. 강서문화센터'에서 150m 거리입니다(기준 20"
+     ],
+     [
+      "정책조정",
+      "재검토 권고",
+      "판정은 추천 1 · 조건부 0 · 비추천 2입니다. 기존 대여소나 다른 핀과 200m 넘게"
+     ]
+    ],
+    "zoom": 15.5,
+    "to_pin_m": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_review_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_card_closes_and_returns_to_whole_district",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "selected": null,
+    "at_home": true
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_popover_with_review_link",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "text": "핀 #1 사용자 지정 #1 · 우장산동 탄소 X 복지 O 예산 X 재검토 권고 기존 대여소와 150m · 중복 투자 심사 보기 삭제",
+    "opened": {
+     "selected": "pin-1",
+     "review": true,
+     "popup": false,
+     "tab": "place"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_drag_moves_and_rereviews",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "want": [
+     46,
+     22
+    ],
+    "moved": {
+     "dx": 46,
+     "dy": 22,
+     "pins": 1,
+     "toast": "핀 #1 이동 · 탄소 X · 복지 △ · 예산 X → 재검토 권고",
+     "items": 1,
+     "name": "이마트24 화곡본동점 인근 (화곡본동)",
+     "label": "이마트24 화곡본동점 인근 (화곡본동)"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.before_hides_my_pins_too",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "hidden": {
+     "pinMarks": 0,
+     "dots": 0,
+     "boost": 0,
+     "note": "현재 운영 기준 · 기존 195곳",
+     "items": 1
+    },
+    "backMarks": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.all_on_stays_when_pin_added",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 2,
+    "recs": "111",
+    "note": "기존 195곳 → 200곳 (내 핀 2 + AI 추천 3)",
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_on_station_dot_lands_at_pressed_spot",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "off": {
+     "px": 0.5,
+     "m": 0
+    },
+    "spot": {
+     "toStationPx": 1.41,
+     "toStationM": 23
+    },
+    "pressed_px_from_dot": 1.8
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_within_200m_of_station_gets_budget_x",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "marks": {
+     "carbon": "△",
+     "welfare": "X",
+     "budget": "X"
+    },
+    "why": "기존 대여소와 23m · 중복 투자",
+    "said": 23,
+    "to_station_m": 23
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_alternative_view_and_move",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "labels": [
+     "지도에서 보기",
+     "핀을 이 자리로 옮기기"
+    ],
+    "view": {
+     "m": 0,
+     "zoom": 15.5
+    },
+    "after": {
+     "m": 0,
+     "toast": "핀 #1 이동 · 탄소 △ · 복지 O · 예산 △ → 위치 미세조정 권고",
+     "pins": 2
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_on_candidate_snaps_to_it",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "candidate": "공항동송정중학교",
+    "m": 0,
+    "inRecs": false,
+    "pins": 3,
+    "label": "공항동송정중학교 (공항동)"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pins_placed_by_click",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 5,
+    "marks": 5,
+    "count": "5곳",
+    "items": [
+     [
+      "1",
+      "현대마트 (화곡8동)",
+      "carbon:△ welfare:O budget:△",
+      "위치 미세조정 권고"
+     ],
+     [
+      "2",
+      "사용자 지정 #2 · 방화2동",
+      "carbon:△ welfare:X budget:X",
+      "재검토 권고"
+     ],
+     [
+      "3",
+      "공항동송정중학교 (공항동)",
+      "carbon:△ welfare:△ budget:X",
+      "위치 미세조정 권고"
+     ],
+     [
+      "4",
+      "사용자 지정 #4 · 공항동",
+      "carbon:△ welfare:X budget:X",
+      "재검토 권고"
+     ],
+     [
+      "5",
+      "사용자 지정 #5 · 발산1동",
+      "carbon:△ welfare:X budget:X",
+      "재검토 권고"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.my_pins_fill_target_shows_done_line",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 5,
+    "remaining": 0,
+    "title": "나머지 0곳 AI 맞춤 추천",
+    "done": "목표 5곳을 내 핀으로 모두 채웠습니다.",
+    "all_hidden": true,
+    "note": "기존 195곳 → 200곳 (내 핀 5 + AI 추천 0)",
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.map_numbers_match_pin_order_at_target",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "pin-1",
+     "pin": true,
+     "order": 1,
+     "drawn": 1
+    },
+    {
+     "id": "pin-2",
+     "pin": true,
+     "order": 2,
+     "drawn": 2
+    },
+    {
+     "id": "pin-3",
+     "pin": true,
+     "order": 3,
+     "drawn": 3
+    },
+    {
+     "id": "pin-4",
+     "pin": true,
+     "order": 4,
+     "drawn": 4
+    },
+    {
+     "id": "pin-5",
+     "pin": true,
+     "order": 5,
+     "drawn": 5
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.pins_list_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.info.d.std100.pin_click_to_review_ms",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    127,
+    75,
+    75,
+    51,
+    57,
+    61
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_review_is_immediate",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    127,
+    75,
+    75,
+    51,
+    57,
+    61
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.agents_tab_joint_review_when_pins_fill_target",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "context": "내가 직접 고른 5곳 조합에 대한 4인 에이전트 합동 총평",
+    "label": "핀별 판정",
+    "badges": [
+     "탄 탄소감축 △ 5",
+     "복 교통복지 O 1 · △ 1 · X 3",
+     "예 예산효율 △ 1 · X 4"
+    ],
+    "want": [
+     "△ 5",
+     "O 1 · △ 1 · X 3",
+     "△ 1 · X 4"
+    ],
+    "bubbles": [
+     [
+      "joint-carbon",
+      "총평",
+      "직접 고른 5곳을 함께 놓으면 승용차 대체 비중이 74.8%로 LCA 손익분기 23.6%를 넘어, 전 과정으로는 연 1.0 t"
+     ],
+     [
+      "joint-welfare",
+      "총평",
+      "추가 이용이 연 0.5만 건 늘고, 주민 4명의 대여소가 가까워집니다. 대여소까지 300m 넘게 걷던 주민 24명 가운데 2명"
+     ],
+     [
+      "joint-budget",
+      "총평",
+      "5곳에 연 6,865만 원이 듭니다. 처리 상한을 넣으면 공식 순감축은 연 1.4 t, 감축 1톤당 4,842만 원입니다. 내"
+     ],
+     [
+      "joint-mediator",
+      "종합 · 개선 권고",
+      "직접 고른 5곳의 종합 판정은 위치 미세조정 2곳 · 재검토 3곳입니다. 개선 권고: 내 핀 #2를 seven(방화2동)으로 "
+     ]
+    ],
+    "fold_hidden": true
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.joint_review_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.same_spot_pin_is_refused",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "ok": false,
+    "reason": "same",
+    "pins": 5,
+    "k": 5,
+    "toast": "이미 핀이 있는 자리입니다."
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.k_grows_when_pin_added_at_target",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 6,
+    "k": 6,
+    "input": "6",
+    "status": "목표 6곳 중 현재 6곳 배치됨 (195 → 201곳)",
+    "note": "기존 195곳 → 201곳 (내 핀 6 + AI 추천 0)"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.k_lower_bound_is_my_pin_count",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "typed": 1,
+     "k": 6,
+     "input": "6",
+     "pins": 6
+    },
+    {
+     "typed": 5,
+     "k": 6,
+     "input": "6",
+     "pins": 6
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.d.std100.k_above_pins_brings_recs_back_following_the_switch",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "came_back": {
+     "k": 8,
+     "recs": "11",
+     "title": "나머지 2곳 AI 맞춤 추천",
+     "note": "기존 195곳 → 203곳 (내 핀 6 + AI 추천 2)",
+     "status": "목표 8곳 중 현재 8곳 배치됨 (195 → 203곳)",
+     "context": "내가 지정한 핀 6곳을 반영해 나머지 2곳을 도출한 협상 과정",
+     "all": "true"
+    },
+    "after_switch_off": {
+     "recs": "00",
+     "note": "기존 195곳 → 201곳 (내 핀 6 + AI 추천 0)",
+     "status": "목표 8곳 중 현재 6곳 배치됨 (195 → 201곳)",
+     "at_home": true
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_limit_is_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 10,
+    "marks": 10,
+    "disabled": true,
+    "note": "기존 195곳 → 205곳 (내 핀 10 + AI 추천 0)",
+    "try_more": {
+     "pinMode": false,
+     "toast": "핀은 최대 10곳까지 놓을 수 있습니다.",
+     "pins": 10
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.ten_pins_fit_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_delete_renumbers_and_reopens_a_slot",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 9,
+    "k": 10,
+    "title": "나머지 1곳 AI 맞춤 추천",
+    "numbers": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "note": "기존 195곳 → 204곳 (내 핀 9 + AI 추천 0)"
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.pin_popover_delete",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "before": 9,
+    "after": 8
+   }
+  },
+  {
+   "id": "browser.standard_only.d.std100.reset_returns_to_first_state",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 5,
+    "pins": 0,
+    "recs": "11111",
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "at_home": true
    }
   },
   {
@@ -872,12 +2111,24 @@
    }
   },
   {
+   "id": "browser.standard_only.d.std100.overview_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
    "id": "browser.standard_only.d.std100.playback_advances",
    "ok": true,
    "skipped": false,
    "detail": {
     "from": 639,
-    "to": 639.7332000000008
+    "to": 639.7666000000011
    }
   },
   {
@@ -910,8 +2161,7 @@
    "detail": {
     "rider": 38,
     "moving": 31,
-    "riders": 1,
-    "lines": 0
+    "riders": 1
    }
   },
   {
@@ -931,24 +2181,7 @@
    "id": "browser.standard_only.d.std100.new_station_popover",
    "ok": true,
    "skipped": false,
-   "detail": "신규 대여소 2 AI 합의안 CU 강서파크점 쇼핑시설 · 등촌2동 · 기존 대여소와 226m 이 대여소가 가장 가까워지는 표본 주민 6명(승용차 이용 2명)"
-  },
-  {
-   "id": "browser.standard_only.d.std100.pin_popover_with_review_link",
-   "ok": true,
-   "skipped": false,
-   "detail": "핀 #1 사용자 지정 #1 · 염창동 탄 △ 복 △ 예 X 위치 미세조정 권고 이 자리 한 곳만 놓으면 추가 이용 연 1,379건, 전 과정 순감축 +24 kg 심사 보기 삭제"
-  },
-  {
-   "id": "browser.standard_only.d.std100.clear_all_pins",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "pins": 0,
-    "empty": true,
-    "count": "0 / 10곳",
-    "duel": false
-   }
+   "detail": "AI 추천 1 GS25 쇼핑시설 · 화곡3동 · 기존 대여소와 387m 이 대여소가 가장 가까워지는 표본 주민 4명(승용차 이용 1명)"
   },
   {
    "id": "browser.standard_only.d.std100.no_errors_during_flow",
@@ -962,9 +2195,11 @@
    "skipped": false,
    "detail": {
     "district": "std100",
-    "plan": "consensus",
+    "k": 5,
+    "recs": "11111",
     "dots": 5,
-    "pins": 0
+    "pins": 0,
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
    }
   },
   {
@@ -974,7 +2209,7 @@
    "detail": {
     "district": "std100",
     "fatal": "",
-    "note": "AI 합의안 · 신규 5곳 · 가까워진 주민 28명"
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
    }
   },
   {
@@ -988,24 +2223,28 @@
      "w": 376,
      "h": 304,
      "box": [
-      51,
-      47,
-      326,
-      281
+      40,
+      38,
+      335,
+      290
      ],
-     "zoom": 11.7
-    }
+     "zoom": 11.8
+    },
+    "at_home": true
    }
   },
   {
-   "id": "browser.standard_only.m.std100.first_consensus_k5_on_map",
+   "id": "browser.standard_only.m.std100.first_k_default_all_recs_on",
    "ok": true,
    "skipped": false,
    "detail": {
-    "plan": "consensus",
     "k": 5,
+    "recs": "11111",
     "dots": 5,
-    "note": "AI 합의안 · 신규 5곳 · 가까워진 주민 28명"
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)",
+    "title": "나머지 5곳 AI 맞춤 추천",
+    "effect": "현재 배치 실시간 효과 (신규 5곳 반영)"
    }
   },
   {
@@ -1028,9 +2267,130 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    "입지 실험·비교",
-    "AI 협상",
+    "입지 배치 · 효과",
+    "AI 에이전트 협상",
     "구 현황"
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.four_zones_only_in_order",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "zones": [
+     "k-card",
+     "pin-card",
+     "rec-card",
+     "effect"
+    ],
+    "heads": [
+     "내가 찍은 핀",
+     "나머지 5곳 AI 맞춤 추천",
+     "현재 배치 실시간 효과 (신규 5곳 반영)",
+     "탄소 감축 5단계 tCO₂/년 순감축"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.no_sliders_plan_buttons_or_tables",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "range_inputs": [
+     "time"
+    ],
+    "number_inputs": [
+     "k-input"
+    ],
+    "removed_still_there": [],
+    "tables": 0,
+    "quick_buttons": 0,
+    "pin_buttons": [
+     "pin-add"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.rec_cards_number_name_switch_and_one_line_meta",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "columns": 1,
+    "grid_width": 338,
+    "cards": [
+     [
+      "1",
+      "GS25(화곡3동)",
+      "carbon+budget",
+      "기존 대여소와 387m",
+      true
+     ],
+     [
+      "2",
+      "CU 강서파크점(등촌2동)",
+      "carbon+budget",
+      "기존 대여소와 226m",
+      true
+     ],
+     [
+      "3",
+      "방신전통시장(방화1동)",
+      "carbon+welfare",
+      "기존 대여소와 249m",
+      true
+     ],
+     [
+      "4",
+      "김포공항역(방화2동)",
+      "carbon",
+      "기존 대여소와 468m",
+      true
+     ],
+     [
+      "5",
+      "선교교회(화곡8동)",
+      "welfare",
+      "기존 대여소와 322m",
+      true
+     ]
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.map_numbers_match_rec_cards",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "osm_node_4681776442_쇼핑시설",
+     "pin": false,
+     "order": 1,
+     "drawn": 1
+    },
+    {
+     "id": "osm_node_13911613269_쇼핑시설",
+     "pin": false,
+     "order": 2,
+     "drawn": 2
+    },
+    {
+     "id": "market_7815f98cd27fd4",
+     "pin": false,
+     "order": 3,
+     "drawn": 3
+    },
+    {
+     "id": "subway_2513",
+     "pin": false,
+     "order": 4,
+     "drawn": 4
+    },
+    {
+     "id": "bus:115900058",
+     "pin": false,
+     "order": 5,
+     "drawn": 5
+    }
    ]
   },
   {
@@ -1042,7 +2402,24 @@
     "panelScrollX": 0,
     "toolbarScrollX": 0,
     "overlaps": [],
-    "outside": []
+    "outside": [],
+    "inner": {
+     "overlaps": [],
+     "outside": [],
+     "clipped": [],
+     "noteParts": 1,
+     "noteLines": 1
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.one_line_banner",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "parts": 1,
+    "lines": 1
    }
   },
   {
@@ -1102,155 +2479,129 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "note": "현재 운영 기준 · 기존 대여소 195곳",
-    "want": "현재 운영 기준 · 기존 대여소 195곳",
-    "card": "현재 운영 기준 · 기존 대여소 195곳"
+    "note": "현재 운영 기준 · 기존 195곳",
+    "want": "현재 운영 기준 · 기존 195곳"
    }
   },
   {
-   "id": "browser.standard_only.m.std100.before_panel_follows_single_state",
+   "id": "browser.standard_only.m.std100.before_keeps_panel_and_numbers",
    "ok": true,
    "skipped": false,
    "detail": {
-    "card": "현재 운영 기준 · 기존 대여소 195곳",
     "pressed": [
      "true",
      "false"
     ],
-    "kpis": 0,
-    "wf": false,
-    "chipsPressed": 0
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)",
+    "trips": "1025558.9460515734"
    }
   },
   {
-   "id": "browser.standard_only.m.std100.after_restores_plan",
+   "id": "browser.standard_only.m.std100.after_restores_placement",
    "ok": true,
    "skipped": false,
    "detail": {
     "dots": 5,
     "boost": 28,
-    "note": "AI 합의안 · 신규 5곳 · 가까워진 주민 28명"
+    "improved": 28,
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
    }
   },
   {
-   "id": "browser.standard_only.m.std100.same_k_for_all_four_plans_at_3_5_10",
+   "id": "browser.standard_only.m.std100.placement_action_switches_to_after",
    "ok": true,
    "skipped": false,
    "detail": {
-    "3": {
-     "rows": {
-      "consensus": "3곳",
-      "A": "3곳",
-      "B": "3곳",
-      "C": "3곳"
-     },
-     "dots": {
-      "A": 3,
-      "B": 3,
-      "C": 3,
-      "consensus": 3
-     }
+    "policy": "tobe",
+    "note": "기존 195곳 → 195곳 (내 핀 0 + AI 추천 0)",
+    "back": "11111"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.k_input_sets_target_everywhere",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "1": {
+     "how": "enter",
+     "note": "기존 195곳 → 196곳 (내 핀 0 + AI 추천 1)",
+     "at_home": true,
+     "lca": "16.02677926505307"
     },
-    "5": {
-     "rows": {
-      "consensus": "5곳",
-      "A": "5곳",
-      "B": "5곳",
-      "C": "5곳"
-     },
-     "dots": {
-      "A": 5,
-      "B": 5,
-      "C": 5,
-      "consensus": 5
-     }
+    "3": {
+     "how": "enter",
+     "note": "기존 195곳 → 198곳 (내 핀 0 + AI 추천 3)",
+     "at_home": true,
+     "lca": "56.54287647898246"
+    },
+    "4": {
+     "how": "blur",
+     "note": "기존 195곳 → 199곳 (내 핀 0 + AI 추천 4)",
+     "at_home": true,
+     "lca": "46.704745605615805"
+    },
+    "7": {
+     "how": "wait",
+     "note": "기존 195곳 → 202곳 (내 핀 0 + AI 추천 7)",
+     "at_home": true,
+     "lca": "56.217954670187744"
     },
     "10": {
-     "rows": {
-      "consensus": "10곳",
-      "A": "10곳",
-      "B": "10곳",
-      "C": "10곳"
-     },
-     "dots": {
-      "A": 10,
-      "B": 10,
-      "C": 10,
-      "consensus": 10
-     }
+     "how": "enter",
+     "note": "기존 195곳 → 205곳 (내 핀 0 + AI 추천 10)",
+     "at_home": true,
+     "lca": "55.03570451808714"
     }
    }
   },
   {
-   "id": "browser.standard_only.m.std100.slider_sets_same_k_for_all_four",
+   "id": "browser.standard_only.m.std100.k_input_corrects_out_of_range",
    "ok": true,
    "skipped": false,
-   "detail": {
-    "rows": {
-     "consensus": "7곳",
-     "A": "7곳",
-     "B": "7곳",
-     "C": "7곳"
+   "detail": [
+    {
+     "typed": "0",
+     "want": 1,
+     "k": 1,
+     "input": "1",
+     "ok": true
     },
-    "dots": 7
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.k_goes_down_to_1_and_2",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "range": {
-     "min": "1",
-     "max": "10",
-     "ends": [
-      "1",
-      "10"
-     ]
+    {
+     "typed": "11",
+     "want": 10,
+     "k": 10,
+     "input": "10",
+     "ok": true
     },
-    "seen": {
-     "1": {
-      "rows": {
-       "consensus": "1곳",
-       "A": "1곳",
-       "B": "1곳",
-       "C": "1곳"
-      },
-      "dots": {
-       "A": 1,
-       "B": 1,
-       "C": 1,
-       "consensus": 1
-      },
-      "nego": {
-       "n": 1,
-       "consensus": 1,
-       "order": 1,
-       "rounds": 5
-      }
-     },
-     "2": {
-      "rows": {
-       "consensus": "2곳",
-       "A": "2곳",
-       "B": "2곳",
-       "C": "2곳"
-      },
-      "dots": {
-       "A": 2,
-       "B": 2,
-       "C": 2,
-       "consensus": 2
-      },
-      "nego": {
-       "n": 2,
-       "consensus": 2,
-       "order": 2,
-       "rounds": 5
-      }
-     }
+    {
+     "typed": "-3",
+     "want": 1,
+     "k": 1,
+     "input": "1",
+     "ok": true
+    },
+    {
+     "typed": "2.6",
+     "want": 3,
+     "k": 3,
+     "input": "3",
+     "ok": true
+    },
+    {
+     "typed": "",
+     "want": 3,
+     "k": 3,
+     "input": "3",
+     "ok": true
+    },
+    {
+     "typed": "25",
+     "want": 10,
+     "k": 10,
+     "input": "10",
+     "ok": true
     }
-   }
+   ]
   },
   {
    "id": "browser.standard_only.m.std100.five_step_carbon_flow",
@@ -1259,35 +2610,35 @@
    "detail": [
     {
      "no": "①",
-     "name": "승용차 대체 감축",
+     "name": "승용차 대체",
      "value": "+ 124.1 t",
      "cls": "",
      "color": "rgb(42, 120, 214)"
     },
     {
      "no": "②",
-     "name": "재배치 트럭 연료 차감",
+     "name": "재배치 트럭",
      "value": "− 10.3 t",
      "cls": "",
      "color": "rgb(181, 137, 0)"
     },
     {
      "no": "③",
-     "name": "공식 인정 순감축",
+     "name": "공식 순감축",
      "value": "= 113.7 t",
      "cls": "is-total",
      "color": "rgb(21, 115, 79)"
     },
     {
      "no": "④",
-     "name": "자전거·거치대 제조·수리 LCA 차감",
+     "name": "제조·수리 LCA",
      "value": "− 56.5 t",
      "cls": "",
      "color": "rgb(181, 137, 0)"
     },
     {
      "no": "⑤",
-     "name": "전 과정(LCA) 최종 순감축",
+     "name": "LCA 최종 순감축",
      "value": "= 57.2 t",
      "cls": "is-total is-final",
      "color": "rgb(21, 115, 79)"
@@ -1299,11 +2650,53 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "be": 124.06909379824899,
-    "reloc": 10.327335130027336,
-    "official": 113.74175866822165,
-    "lcaOnly": 56.5015352809431,
-    "lca": 57.24022338727855
+    "steps": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.carbon_steps_equal_engine",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "new": 5,
+    "shown": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ],
+    "engine": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ],
+    "exact": true,
+    "again": true,
+    "text": true,
+    "chart": true,
+    "kpi": true,
+    "kpi_shown": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
+    },
+    "kpi_engine": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
+    },
+    "title": "현재 배치 실시간 효과 (신규 5곳 반영)"
    }
   },
   {
@@ -1358,44 +2751,24 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "shown": "+1,025,559건/년",
-    "engine": 1025558.9460515734
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.net_emission_flag_is_red_when_lca_negative",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "plan": {
-     "key": "B",
-     "k": 5
+    "shown": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
     },
-    "lca": -29.569205769941977,
-    "flag": "순배출 · 탄소 적자",
-    "bg": "rgb(192, 57, 43)",
-    "final": {
-     "no": "⑤",
-     "name": "전 과정(LCA) 최종 순감축",
-     "value": "= −29.6 t",
-     "cls": "is-total is-final is-neg",
-     "color": "rgb(192, 57, 43)"
-    }
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.tiny_net_values_keep_a_visible_digit",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "plan": {
-     "key": "A",
-     "k": 3,
-     "field": "er_lca_direct_t",
-     "value": -0.042389785637705964
+    "engine": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
     },
-    "shown": "= −0.04 t",
-    "bad": []
+    "text": [
+     "+1,025,559건/년",
+     "45.6%",
+     "+113.7tCO₂/년",
+     "60만원"
+    ]
    }
   },
   {
@@ -1404,271 +2777,110 @@
    "skipped": false,
    "detail": {
     "lca": 57.24022338727855,
-    "flag": "전 과정 순감축"
+    "flag": "순감축"
    }
   },
   {
-   "id": "browser.standard_only.m.std100.pin_mode_on",
+   "id": "browser.standard_only.m.std100.zero_new_stations_state_is_clean",
    "ok": true,
    "skipped": false,
    "detail": {
-    "pinMode": true,
-    "plan": "pins",
-    "candidates": true,
-    "note": "내 배치안 · 아직 핀이 없습니다 | 핀 찍기 모드 · 지도를 누르면 핀이 놓입니다 (0/10) | 완료"
+    "note": "기존 195곳 → 195곳 (내 핀 0 + AI 추천 0)",
+    "status": "목표 5곳 중 현재 0곳 배치됨 (195 → 195곳)",
+    "steps": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    "kpis": [
+     "+0건/년",
+     "–%",
+     "+0.0tCO₂/년",
+     "순감축 없음"
+    ],
+    "flag": "",
+    "at_home": true
    }
   },
   {
-   "id": "browser.standard_only.m.std100.outside_boundary_blocked_with_toast",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "pins": 0,
-    "toast": "구 경계 밖에는 핀을 놓을 수 없습니다."
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.pins_placed_by_click",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "want": 3,
-    "pins": 3,
-    "marks": 3,
-    "count": "3 / 10곳"
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.pin_labels_use_place_or_dong_names",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    "사용자 지정 #1 · 표준자료구",
-    "사용자 지정 #2 · 공항동",
-    "사용자 지정 #3 · 발산1동"
-   ]
-  },
-  {
-   "id": "browser.standard_only.m.std100.four_agents_review_with_o_triangle_x",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    [
-     "탄소감축",
-     "X 비추천",
-     "승용차 대체 비중이 0.0%로 손익분기 24.6%에 못 미쳐, 제조·수리까지 넣은 전 과정으로는 연 1.2 "
-    ],
-    [
-     "교통복지",
-     "O 추천",
-     "평일 하루 약 74건(연 18,534건)의 이용이 새로 생깁니다. 대여소까지 300m 넘게 걷던 주민 2명을"
-    ],
-    [
-     "예산효율",
-     "X 비추천",
-     "한 곳에 연 1,373만 원이 드는데 공식 인정 순감축이 0 이하(연 −0.2 t)입니다. 감축 1톤당 비용"
-    ],
-    [
-     "정책조정",
-     "재검토 권고",
-     "탄소감축과 예산효율은 비추천, 교통복지는 추천으로 갈립니다. 이용은 늘지만 승용차 대체가 적어 탄소 사업으로"
-    ]
-   ]
-  },
-  {
-   "id": "browser.standard_only.m.std100.pin_toast_reports_verdict",
-   "ok": true,
-   "skipped": false,
-   "detail": "핀 #3 · 탄소 X · 복지 O · 예산 X → 재검토 권고"
-  },
-  {
-   "id": "browser.standard_only.m.std100.pins_feed_the_engine",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "mine": {
-     "n": 3,
-     "trips": 18533.593125725034,
-     "lca": -1.1862487748761463,
-     "cost": 41190225
-    },
-    "distance": {
-     "shorter": 3,
-     "wrong": 0
-    },
-    "shown": {
-     "trips": "18534"
-    }
-   }
-  },
-  {
-   "id": "browser.standard_only.info.m.std100.pin_click_to_review_ms",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    79,
-    82,
-    73
-   ]
-  },
-  {
-   "id": "browser.standard_only.m.std100.pin_review_is_immediate",
-   "ok": true,
-   "skipped": false,
-   "detail": [
-    79,
-    82,
-    73
-   ]
-  },
-  {
-   "id": "browser.standard_only.m.std100.my_plan_vs_ai_top_n_same_count",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "n": 3,
-    "h": "내 배치안(3곳) vs AI 에이전트 합의안(상위 3곳) · 같은 3곳끼리",
-    "heads": [
-     "",
-     "내 배치안 3곳",
-     "AI 에이전트 합의안 상위 3곳"
-    ],
-    "firstRow": [
-     "18534",
-     "728439"
-    ],
-    "mineN": 3,
-    "topN": 3,
-    "mineTrips": 18534,
-    "topTrips": 728439,
-    "pinsRow": "3곳",
-    "aiRows": [
-     "5곳",
-     "5곳",
-     "5곳",
-     "5곳"
-    ],
-    "k": 5
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.pin_row_selects_its_review",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "selected": "pin-1",
-    "first": "pin-1",
-    "card": "pin-1"
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.pin_delete_updates_fair_comparison",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "n": 2,
-    "h": "내 배치안(2곳) vs AI 에이전트 합의안(상위 2곳) · 같은 2곳끼리",
-    "heads": [
-     "",
-     "내 배치안 2곳",
-     "AI 에이전트 합의안 상위 2곳"
-    ],
-    "firstRow": [
-     "18534",
-     "616115"
-    ],
-    "mineN": 2,
-    "topN": 2,
-    "mineTrips": 18534,
-    "topTrips": 616115,
-    "pinsRow": "2곳",
-    "aiRows": [
-     "5곳",
-     "5곳",
-     "5곳",
-     "5곳"
-    ],
-    "k": 5
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.pin_mode_off",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "pinMode": false,
-    "marks": 2
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.before_hides_my_pins_too",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "hidden": {
-     "pinMarks": 0,
-     "boost": 0,
-     "note": "현재 운영 기준 · 기존 대여소 195곳",
-     "review": false
-    },
-    "backMarks": 2
-   }
-  },
-  {
-   "id": "browser.standard_only.info.m.std100.no_free_spot_near_a_station",
+   "id": "browser.standard_only.info.m.std100.no_tiny_net_value_in_this_district",
    "ok": true,
    "skipped": false,
    "detail": true
   },
   {
-   "id": "browser.standard_only.m.std100.pin_limit_is_10",
+   "id": "browser.standard_only.m.std100.agents_tab_context_and_satisfaction",
    "ok": true,
    "skipped": false,
    "detail": {
-    "pins": 10,
-    "toast": "핀은 최대 10곳까지 놓을 수 있습니다.",
-    "duel": "내 배치안(10곳) vs AI 에이전트 합의안(상위 10곳) · 같은 10곳끼리"
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.agents_tab_leads_with_my_pin_verdicts",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "first": "agents-summary",
-    "pinSummary": true,
-    "pinRows": 10,
     "order": [
-     "pin-summary",
-     "consensus-summary"
+     "nego-head",
+     "issues-card",
+     "log-fold"
+    ],
+    "context": "신규 대여소 5곳 추천을 위한 4인 에이전트 협상 과정",
+    "label": "합의 만족도",
+    "badges": [
+     "탄 탄소감축 79%",
+     "복 교통복지 69%",
+     "예 예산효율 78%"
+    ],
+    "want": [
+     "79%",
+     "69%",
+     "78%"
     ]
    }
   },
   {
-   "id": "browser.standard_only.m.std100.agents_summary_first_with_k_site_cards",
+   "id": "browser.standard_only.m.std100.agents_tab_persuasion_bubbles",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    [
+     "issue-carbon",
+     "제안 · 반박",
+     3,
+     "방신전통시장(방화1동)과 CU 강서파크점(등촌2동)을 넣어야 합니다. 방신전통시장(방화1동) 대여소를 쓰게 될 주민 7명 가운"
+    ],
+    [
+     "issue-welfare",
+     "반박 · 설득",
+     1,
+     "탄소감축 안대로면 추가 이용이 연 82.0만 건으로 제 안(149.6만 건)보다 적습니다. 방신전통시장(방화1동)은 꼭 넣어야"
+    ],
+    [
+     "issue-budget",
+     "견제",
+     1,
+     "교통복지 안의 선교교회(화곡8동)에는 하루 대여·반납 2,332건이 몰려 처리 상한 197건의 11.9배입니다. 넘치는 수요는"
+    ],
+    [
+     "issue-mediate",
+     "중재",
+     2,
+     "어느 단독안을 택해도 누군가의 만족도는 55% 이하에 머뭅니다. 가장 불만이 큰 쪽부터 올린다는 원칙으로, 탄소감축 단독안에서"
+    ],
+    [
+     "issue-decide",
+     "최종 합의",
+     5,
+     "최종 추천은 GS25(화곡3동), CU 강서파크점(등촌2동), 방신전통시장(방화1동), 김포공항역(방화2동), 선교교회(화곡8"
+    ]
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.agents_tab_has_no_controls_or_tables",
    "ok": true,
    "skipped": false,
    "detail": {
-    "first": "agents-summary",
-    "second": "issues-card",
-    "cards": 5,
-    "k": 5
+    "inputs": 0,
+    "tables": 0,
+    "old": [],
+    "buttons": []
    }
-  },
-  {
-   "id": "browser.standard_only.m.std100.map_numbers_match_install_order_cards",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "k": 5,
-    "policy": "tobe"
-   }
-  },
-  {
-   "id": "browser.standard_only.m.std100.key_issue_bubbles_4_to_5",
-   "ok": true,
-   "skipped": false,
-   "detail": 5
   },
   {
    "id": "browser.standard_only.m.std100.full_log_folded_by_default",
@@ -1676,23 +2888,36 @@
    "skipped": false,
    "detail": {
     "open": false,
-    "summary": "전체 5라운드 협상 기록 펼쳐보기 · 발언 23건"
+    "summary": "전체 라운드 대화 기록 펼쳐보기 · 5라운드 · 발언 23건"
    }
   },
   {
    "id": "browser.standard_only.info.m.std100.agents_tab_height_in_screens",
    "ok": true,
    "skipped": false,
-   "detail": 8.1
+   "detail": 3.85
   },
   {
-   "id": "browser.standard_only.m.std100.site_card_moves_map_to_that_site",
+   "id": "browser.standard_only.m.std100.agents_tab_fits_without_overlap",
    "ok": true,
    "skipped": false,
    "detail": {
-    "m": 2,
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.site_link_moves_map_to_that_site",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "m": 0,
     "zoom": 15,
-    "view": "2d"
+    "view": "2d",
+    "tips": 1
    }
   },
   {
@@ -1702,17 +2927,1240 @@
    "detail": {
     "rounds": 5,
     "msgs": 23,
-    "solo": 4
+    "controls": {
+     "inputs": 0,
+     "tables": 0,
+     "old": [],
+     "buttons": []
+    }
    }
   },
   {
-   "id": "browser.standard_only.m.std100.solo_plan_applies_with_same_k",
+   "id": "browser.standard_only.m.std100.pin_mode_on",
    "ok": true,
    "skipped": false,
    "detail": {
-    "plan": "budget",
-    "dots": 5,
-    "k": 5
+    "pinMode": true,
+    "pressed": "true",
+    "candidates": true,
+    "toggle": {
+     "pressed": "true",
+     "disabled": true
+    },
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_mode_cancel",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinMode": false,
+    "candidates": false
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.outside_boundary_blocked_with_toast",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 0,
+    "toast": "구 경계 밖에는 핀을 놓을 수 없습니다.",
+    "pinMode": true
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.first_pin_makes_pins_the_base_and_recs_wait_off",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 1,
+    "pinMode": false,
+    "k": 5,
+    "recs": "0000",
+    "note": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+    "status": "목표 5곳 중 현재 1곳 배치됨 (195 → 196곳)",
+    "title": "나머지 4곳 AI 맞춤 추천",
+    "effect": "현재 배치 실시간 효과 (신규 1곳 반영)",
+    "at_home": true,
+    "carbon": true
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_lands_where_pressed",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "px": 0.5,
+    "m": 0,
+    "pressed": [
+     282,
+     372
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_toast_reports_verdict",
+   "ok": true,
+   "skipped": false,
+   "detail": "핀 #1 · 탄소 X · 복지 O · 예산 X → 재검토 권고"
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_card_marks_decision_and_reason",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "pin-1",
+     "open": false,
+     "expanded": "false",
+     "no": "1",
+     "name": "사용자 지정 #1 · 화곡4동",
+     "marks": [
+      "carbon:X",
+      "welfare:O",
+      "budget:X"
+     ],
+     "markTexts": [
+      "탄소 X",
+      "복지 O",
+      "예산 X"
+     ],
+     "decision": "재검토 권고",
+     "why": "추가 이용 하루 14건 · 승용차 대체 0.0% · 전 과정 −57 kg",
+     "del": "✕"
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_labels_use_place_or_dong_names",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "사용자 지정 #1 · 화곡4동"
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.recs_avoid_my_pin_and_existing_stations",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pinGap": 200,
+    "rule": 200,
+    "recs": [
+     {
+      "id": "osm_node_4681776442_쇼핑시설",
+      "toPin": 2109,
+      "toStation": 387
+     },
+     {
+      "id": "osm_node_13911613269_쇼핑시설",
+      "toPin": 558,
+      "toStation": 226
+     },
+     {
+      "id": "market_7815f98cd27fd4",
+      "toPin": 5078,
+      "toStation": 249
+     },
+     {
+      "id": "bus:115900058",
+      "toPin": 1223,
+      "toStation": 322
+     }
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.map_numbers_match_pin_order",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "pin-1",
+     "pin": true,
+     "order": 1,
+     "drawn": 1
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.net_emission_flag_is_red_when_lca_negative",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "lca": -0.05656658945110963,
+    "trips": 3544.551007468191,
+    "flag": "탄소 적자",
+    "bg": "rgb(192, 57, 43)",
+    "final": "= −0.1 t",
+    "insight": "승용차 대체 0.0% < LCA 손익분기 56.2% → 전 과정 연 0.1 t 순배출"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.agents_tab_follows_my_pin",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "context": "내가 지정한 핀 1곳을 반영해 나머지 4곳을 도출한 협상 과정",
+    "badges": [
+     "탄 탄소감축 70%",
+     "복 교통복지 68%",
+     "예 예산효율 80%"
+    ],
+    "bubbles": [
+     [
+      "issue-carbon",
+      "제안 · 반박",
+      "방신전통시장(방화1동)과 CU 강서파크점(등촌2동)을 넣어야 합니다. 방신전통시장(방화1동) 대여소를 쓰게 "
+     ],
+     [
+      "issue-welfare",
+      "반박 · 설득",
+      "탄소감축 안대로면 내 핀 1곳과 합쳐 추가 이용이 연 80.5만 건으로 제 안(132.7만 건)보다 적습니다"
+     ],
+     [
+      "issue-budget",
+      "견제",
+      "교통복지 안의 선교교회(화곡8동)에는 하루 대여·반납 2,332건이 몰려 처리 상한 197건의 11.9배입니"
+     ],
+     [
+      "issue-mediate",
+      "중재",
+      "어느 단독안을 택해도 누군가의 만족도는 61% 이하에 머뭅니다. 가장 불만이 큰 쪽부터 올린다는 원칙으로, "
+     ],
+     [
+      "issue-decide",
+      "최종 합의",
+      "내 핀 1곳에 더할 최종 추천은 GS25(화곡3동), CU 강서파크점(등촌2동), 방신전통시장(방화1동), "
+     ]
+    ],
+    "blocked": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.rec_switch_on_zooms_in_off_returns_and_numbers_match",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "cards": 4,
+    "on_zoom": 15,
+    "off_zoom": 11.8,
+    "max_distance_to_site_m": 0,
+    "distinct_final_values": 4
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.rec_switches_accumulate_and_numbers_match",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "steps": 8,
+    "final_values": [
+     "12.579122055958853",
+     "23.954272261975575",
+     "56.17879391485447",
+     "46.6481790161647",
+     "34.01249037075471",
+     "22.637340164738006",
+     "-9.587181488140894",
+     "-0.05656658945110963"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.info.m.std100.rec_toggle_trace",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "pass": "한 곳씩",
+     "card": 1,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "17.165304698098424",
+      "-0.6068116617091641",
+      "16.55849303638926",
+      "-3.9793709804304083",
+      "12.579122055958853"
+     ],
+     "steps_engine": [
+      "17.165304698098424",
+      "-0.6068116617091641",
+      "16.55849303638926",
+      "-3.9793709804304083",
+      "12.579122055958853"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 1,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 3211.9,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 2,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "18.22735233640338",
+      "-0.6637062915534322",
+      "17.563646044849946",
+      "-6.24506242828434",
+      "11.318583616565608"
+     ],
+     "steps_engine": [
+      "18.22735233640338",
+      "-0.6637062915534322",
+      "17.563646044849946",
+      "-6.24506242828434",
+      "11.318583616565608"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 2,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 4150.8,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 3,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "64.86261400610725",
+      "-5.668828831814207",
+      "59.19378517429305",
+      "-27.02583011086526",
+      "32.16795506342779"
+     ],
+     "steps_engine": [
+      "64.86261400610725",
+      "-5.668828831814207",
+      "59.19378517429305",
+      "-27.02583011086526",
+      "32.16795506342779"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 3,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 905.2,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 4,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "1.2060729411154694",
+      "-2.2898066484900026",
+      "-1.0837337073745332",
+      "-8.503447780766361",
+      "-9.587181488140894"
+     ],
+     "steps_engine": [
+      "1.2060729411154694",
+      "-2.2898066484900026",
+      "-1.0837337073745332",
+      "-8.503447780766361",
+      "-9.587181488140894"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "한 곳씩",
+     "card": 4,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 4497.8,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 1,
+     "action": "ON",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "17.165304698098424",
+      "-0.6068116617091641",
+      "16.55849303638926",
+      "-3.9793709804304083",
+      "12.579122055958853"
+     ],
+     "steps_engine": [
+      "17.165304698098424",
+      "-0.6068116617091641",
+      "16.55849303638926",
+      "-3.9793709804304083",
+      "12.579122055958853"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 2,
+     "action": "ON",
+     "ok": true,
+     "on_count": 2,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 198곳 (내 핀 1 + AI 추천 2)",
+     "steps_shown": [
+      "35.39265703450181",
+      "-1.23482447481308",
+      "34.157832559688735",
+      "-10.203560297713153",
+      "23.954272261975575"
+     ],
+     "steps_engine": [
+      "35.39265703450181",
+      "-1.23482447481308",
+      "34.157832559688735",
+      "-10.203560297713153",
+      "23.954272261975575"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 3,
+     "action": "ON",
+     "ok": true,
+     "on_count": 3,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 199곳 (내 핀 1 + AI 추천 3)",
+     "steps_shown": [
+      "100.25527104060906",
+      "-6.867959828177772",
+      "93.3873112124313",
+      "-37.20851729757682",
+      "56.17879391485447"
+     ],
+     "steps_engine": [
+      "100.25527104060906",
+      "-6.867959828177772",
+      "93.3873112124313",
+      "-37.20851729757682",
+      "56.17879391485447"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 4,
+     "action": "ON",
+     "ok": true,
+     "on_count": 4,
+     "zoom": 15,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 0,
+     "at_site": true,
+     "at_home": false,
+     "banner": "기존 195곳 → 200곳 (내 핀 1 + AI 추천 4)",
+     "steps_shown": [
+      "101.46134398172454",
+      "-9.12207299821826",
+      "92.33927098350628",
+      "-45.69109196734159",
+      "46.6481790161647"
+     ],
+     "steps_engine": [
+      "101.46134398172454",
+      "-9.12207299821826",
+      "92.33927098350628",
+      "-45.69109196734159",
+      "46.6481790161647"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 1,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 3,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 3211.9,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 199곳 (내 핀 1 + AI 추천 3)",
+     "steps_shown": [
+      "84.2960392836261",
+      "-8.550954814958612",
+      "75.74508446866747",
+      "-41.73259409791277",
+      "34.01249037075471"
+     ],
+     "steps_engine": [
+      "84.2960392836261",
+      "-8.550954814958612",
+      "75.74508446866747",
+      "-41.73259409791277",
+      "34.01249037075471"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 2,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 2,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 4150.8,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 198곳 (내 핀 1 + AI 추천 2)",
+     "steps_shown": [
+      "66.06868694722273",
+      "-7.922942001854695",
+      "58.14574494536803",
+      "-35.50840478063002",
+      "22.637340164738006"
+     ],
+     "steps_engine": [
+      "66.06868694722273",
+      "-7.922942001854695",
+      "58.14574494536803",
+      "-35.50840478063002",
+      "22.637340164738006"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 3,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 1,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 905.2,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 197곳 (내 핀 1 + AI 추천 1)",
+     "steps_shown": [
+      "1.2060729411154694",
+      "-2.2898066484900026",
+      "-1.0837337073745332",
+      "-8.503447780766361",
+      "-9.587181488140894"
+     ],
+     "steps_engine": [
+      "1.2060729411154694",
+      "-2.2898066484900026",
+      "-1.0837337073745332",
+      "-8.503447780766361",
+      "-9.587181488140894"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    },
+    {
+     "pass": "차례로 누적",
+     "card": 4,
+     "action": "OFF",
+     "ok": true,
+     "on_count": 0,
+     "zoom": 11.8,
+     "near_zoom": 15,
+     "home_zoom": 11.8,
+     "to_site_m": 4497.8,
+     "at_site": false,
+     "at_home": true,
+     "banner": "기존 195곳 → 196곳 (내 핀 1 + AI 추천 0)",
+     "steps_shown": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "steps_engine": [
+      "0",
+      "-0.03569347844951587",
+      "-0.03569347844951587",
+      "-0.02087311100159376",
+      "-0.05656658945110963"
+     ],
+     "exact": true,
+     "recomputed": true,
+     "kpi_exact": true
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.all_switch_keeps_whole_district",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "want": true,
+     "ok": true,
+     "recs": "1111",
+     "at_home": true,
+     "zoom": 11.8,
+     "lca": "46.6481790161647",
+     "exact": true
+    },
+    {
+     "want": false,
+     "ok": true,
+     "recs": "0000",
+     "at_home": true,
+     "zoom": 11.8,
+     "lca": "-0.05656658945110963",
+     "exact": true
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_card_opens_review_and_camera",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "selected": "pin-1",
+    "title": "핀 #1 입지 심사",
+    "cards": [
+     [
+      "탄소감축",
+      "X 비추천",
+      "승용차 대체 비중이 0.0%로 손익분기 56.2%에 못 미쳐, 제조·수리까지 넣은 전 과정"
+     ],
+     [
+      "교통복지",
+      "O 추천",
+      "평일 하루 약 14건(연 3,545건)의 이용이 새로 생깁니다. 대여소까지 300m 넘게 "
+     ],
+     [
+      "예산효율",
+      "X 비추천",
+      "한 곳에 연 1,373만 원이 드는데 공식 인정 순감축이 0 이하(연 −36 kg)입니다."
+     ],
+     [
+      "정책조정",
+      "재검토 권고",
+      "탄소감축과 예산효율은 비추천, 교통복지는 추천으로 갈립니다. 이용은 늘지만 승용차 대체가 "
+     ]
+    ],
+    "zoom": 15,
+    "to_pin_m": 0
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_review_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_card_closes_and_returns_to_whole_district",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "selected": null,
+    "at_home": true
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_popover_with_review_link",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "text": "핀 #1 사용자 지정 #1 · 화곡4동 탄소 X 복지 O 예산 X 재검토 권고 추가 이용 하루 14건 · 승용차 대체 0.0% · 전 과정 −57 kg 심사 보기 삭제",
+    "opened": {
+     "selected": "pin-1",
+     "review": true,
+     "popup": false,
+     "tab": "place"
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.before_hides_my_pins_too",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "hidden": {
+     "pinMarks": 0,
+     "dots": 0,
+     "boost": 0,
+     "note": "현재 운영 기준 · 기존 195곳",
+     "items": 1
+    },
+    "backMarks": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.all_on_stays_when_pin_added",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 2,
+    "recs": "111",
+    "note": "기존 195곳 → 200곳 (내 핀 2 + AI 추천 3)",
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_on_station_dot_lands_at_pressed_spot",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "off": {
+     "px": 0.5,
+     "m": 0
+    },
+    "spot": {
+     "toStationPx": 2.24,
+     "toStationM": 62
+    },
+    "pressed_px_from_dot": 1.8
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_within_200m_of_station_gets_budget_x",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "marks": {
+     "carbon": "△",
+     "welfare": "X",
+     "budget": "X"
+    },
+    "why": "기존 대여소와 62m · 중복 투자",
+    "said": 62,
+    "to_station_m": 62
+   }
+  },
+  {
+   "id": "browser.standard_only.info.m.std100.no_alternative_offered_for_these_pins",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    "재검토 권고",
+    "재검토 권고"
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_on_candidate_snaps_to_it",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "candidate": "오쇠동꽃단지",
+    "m": 0,
+    "inRecs": false,
+    "pins": 3,
+    "label": "오쇠동꽃단지 (공항동)"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pins_placed_by_click",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 5,
+    "marks": 5,
+    "count": "5곳",
+    "items": [
+     [
+      "1",
+      "사용자 지정 #1 · 화곡4동",
+      "carbon:X welfare:O budget:X",
+      "재검토 권고"
+     ],
+     [
+      "2",
+      "사용자 지정 #2 · 방화2동",
+      "carbon:△ welfare:X budget:X",
+      "재검토 권고"
+     ],
+     [
+      "3",
+      "오쇠동꽃단지 (공항동)",
+      "carbon:△ welfare:△ budget:X",
+      "위치 미세조정 권고"
+     ],
+     [
+      "4",
+      "사용자 지정 #4 · 표준자료구",
+      "carbon:△ welfare:X budget:X",
+      "재검토 권고"
+     ],
+     [
+      "5",
+      "사용자 지정 #5 · 공항동",
+      "carbon:△ welfare:X budget:X",
+      "재검토 권고"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.my_pins_fill_target_shows_done_line",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 5,
+    "remaining": 0,
+    "title": "나머지 0곳 AI 맞춤 추천",
+    "done": "목표 5곳을 내 핀으로 모두 채웠습니다.",
+    "all_hidden": true,
+    "note": "기존 195곳 → 200곳 (내 핀 5 + AI 추천 0)",
+    "status": "목표 5곳 중 현재 5곳 배치됨 (195 → 200곳)"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.map_numbers_match_pin_order_at_target",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "id": "pin-1",
+     "pin": true,
+     "order": 1,
+     "drawn": 1
+    },
+    {
+     "id": "pin-2",
+     "pin": true,
+     "order": 2,
+     "drawn": 2
+    },
+    {
+     "id": "pin-3",
+     "pin": true,
+     "order": 3,
+     "drawn": 3
+    },
+    {
+     "id": "pin-4",
+     "pin": true,
+     "order": 4,
+     "drawn": 4
+    },
+    {
+     "id": "pin-5",
+     "pin": true,
+     "order": 5,
+     "drawn": 5
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.pins_list_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.info.m.std100.pin_click_to_review_ms",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    116,
+    73,
+    65,
+    44,
+    45,
+    51
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_review_is_immediate",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    116,
+    73,
+    65,
+    44,
+    45,
+    51
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.agents_tab_joint_review_when_pins_fill_target",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "context": "내가 직접 고른 5곳 조합에 대한 4인 에이전트 합동 총평",
+    "label": "핀별 판정",
+    "badges": [
+     "탄 탄소감축 △ 4 · X 1",
+     "복 교통복지 O 1 · △ 1 · X 3",
+     "예 예산효율 X 5"
+    ],
+    "want": [
+     "△ 4 · X 1",
+     "O 1 · △ 1 · X 3",
+     "X 5"
+    ],
+    "bubbles": [
+     [
+      "joint-carbon",
+      "총평",
+      "직접 고른 5곳을 함께 놓으면 승용차 대체 비중이 0.0%로 LCA 손익분기 56.2%에 못 미쳐, 전 과정으로는 연 0.1 "
+     ],
+     [
+      "joint-welfare",
+      "총평",
+      "추가 이용이 연 0.4만 건 늘고, 주민 2명의 대여소가 가까워집니다. 대여소까지 300m 넘게 걷던 주민 24명은 그대로 남"
+     ],
+     [
+      "joint-budget",
+      "총평",
+      "5곳에 연 6,865만 원이 듭니다. 처리 상한을 넣으면 공식 순감축은 연 −0.0 t, 감축 1톤당 산정 불가(순감축 없음)"
+     ],
+     [
+      "joint-mediator",
+      "종합 · 개선 권고",
+      "직접 고른 5곳의 종합 판정은 위치 미세조정 1곳 · 재검토 4곳입니다. 개선 권고: 내 핀 #2를 seven(방화2동)으로 "
+     ]
+    ],
+    "fold_hidden": true
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.joint_review_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.same_spot_pin_is_refused",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "ok": false,
+    "reason": "same",
+    "pins": 5,
+    "k": 5,
+    "toast": "이미 핀이 있는 자리입니다."
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.k_grows_when_pin_added_at_target",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 6,
+    "k": 6,
+    "input": "6",
+    "status": "목표 6곳 중 현재 6곳 배치됨 (195 → 201곳)",
+    "note": "기존 195곳 → 201곳 (내 핀 6 + AI 추천 0)"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.k_lower_bound_is_my_pin_count",
+   "ok": true,
+   "skipped": false,
+   "detail": [
+    {
+     "typed": 1,
+     "k": 6,
+     "input": "6",
+     "pins": 6
+    },
+    {
+     "typed": 5,
+     "k": 6,
+     "input": "6",
+     "pins": 6
+    }
+   ]
+  },
+  {
+   "id": "browser.standard_only.m.std100.k_above_pins_brings_recs_back_following_the_switch",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "came_back": {
+     "k": 8,
+     "recs": "11",
+     "title": "나머지 2곳 AI 맞춤 추천",
+     "note": "기존 195곳 → 203곳 (내 핀 6 + AI 추천 2)",
+     "status": "목표 8곳 중 현재 8곳 배치됨 (195 → 203곳)",
+     "context": "내가 지정한 핀 6곳을 반영해 나머지 2곳을 도출한 협상 과정",
+     "all": "true"
+    },
+    "after_switch_off": {
+     "recs": "00",
+     "note": "기존 195곳 → 201곳 (내 핀 6 + AI 추천 0)",
+     "status": "목표 8곳 중 현재 6곳 배치됨 (195 → 201곳)",
+     "at_home": true
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_limit_is_10",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 10,
+    "marks": 10,
+    "disabled": true,
+    "note": "기존 195곳 → 205곳 (내 핀 10 + AI 추천 0)",
+    "try_more": {
+     "pinMode": false,
+     "toast": "핀은 최대 10곳까지 놓을 수 있습니다.",
+     "pins": 10
+    }
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.ten_pins_fit_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_delete_renumbers_and_reopens_a_slot",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins": 9,
+    "k": 10,
+    "title": "나머지 1곳 AI 맞춤 추천",
+    "numbers": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9"
+    ],
+    "note": "기존 195곳 → 204곳 (내 핀 9 + AI 추천 0)"
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.pin_popover_delete",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "before": 9,
+    "after": 8
+   }
+  },
+  {
+   "id": "browser.standard_only.m.std100.reset_returns_to_first_state",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "k": 5,
+    "pins": 0,
+    "recs": "11111",
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "at_home": true
    }
   },
   {
@@ -1726,12 +4174,24 @@
    }
   },
   {
+   "id": "browser.standard_only.m.std100.overview_fits_without_overlap",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "overlaps": [],
+    "outside": [],
+    "clipped": [],
+    "noteParts": 1,
+    "noteLines": 1
+   }
+  },
+  {
    "id": "browser.standard_only.m.std100.playback_advances",
    "ok": true,
    "skipped": false,
    "detail": {
     "from": 639,
-    "to": 639.733400000001
+    "to": 639.750000000001
    }
   },
   {
@@ -1764,8 +4224,7 @@
    "detail": {
     "rider": 31,
     "moving": 25,
-    "riders": 1,
-    "lines": 0
+    "riders": 1
    }
   },
   {
@@ -1785,24 +4244,7 @@
    "id": "browser.standard_only.m.std100.new_station_popover",
    "ok": true,
    "skipped": false,
-   "detail": "신규 대여소 2 AI 합의안 CU 강서파크점 쇼핑시설 · 등촌2동 · 기존 대여소와 226m 이 대여소가 가장 가까워지는 표본 주민 6명(승용차 이용 2명)"
-  },
-  {
-   "id": "browser.standard_only.m.std100.pin_popover_with_review_link",
-   "ok": true,
-   "skipped": false,
-   "detail": "핀 #1 사용자 지정 #1 · 공항동 탄 △ 복 X 예 X 재검토 권고 이 자리 한 곳만 놓으면 추가 이용 연 0건, 전 과정 순감축 0 t 심사 보기 삭제"
-  },
-  {
-   "id": "browser.standard_only.m.std100.clear_all_pins",
-   "ok": true,
-   "skipped": false,
-   "detail": {
-    "pins": 0,
-    "empty": true,
-    "count": "0 / 10곳",
-    "duel": false
-   }
+   "detail": "AI 추천 1 GS25 쇼핑시설 · 화곡3동 · 기존 대여소와 387m 이 대여소가 가장 가까워지는 표본 주민 4명(승용차 이용 1명)"
   },
   {
    "id": "browser.standard_only.m.std100.no_errors_during_flow",
@@ -1816,9 +4258,11 @@
    "skipped": false,
    "detail": {
     "district": "std100",
-    "plan": "consensus",
+    "k": 5,
+    "recs": "11111",
     "dots": 5,
-    "pins": 0
+    "pins": 0,
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
    }
   },
   {
@@ -1854,9 +4298,6 @@
       "routes": 0,
       "dongs": false,
       "zones": false
-     },
-     {
-      "precomputed": false
      }
     ],
     "reference": [
@@ -1866,9 +4307,6 @@
       "routes": 100,
       "dongs": true,
       "zones": true
-     },
-     {
-      "precomputed": true
      }
     ]
    }
@@ -1896,11 +4334,9 @@
    "skipped": false,
    "detail": {
     "plans": 12,
-    "computed_here": true,
-    "stored_in_reference": true,
-    "same_sites_listed_in_another_order": [
-     "B:10"
-    ]
+    "summary_file_here": false,
+    "summary_file_in_reference": true,
+    "same_sites_listed_in_another_order": []
    }
   },
   {
@@ -1930,6 +4366,19 @@
      "O△X",
      "△OO",
      "XOX"
+    ]
+   }
+  },
+  {
+   "id": "browser.standard_only.same.recommendations_given_my_pin",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "pins_compared": 3,
+    "recs_each": [
+     4,
+     4,
+     4
     ]
    }
   },
@@ -2012,12 +4461,24 @@
    "detail": null
   },
   {
+   "id": "browser.standard_only.phrases.조작 설명 문구",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.standard_only.phrases.지워진 조작기 · 비교 화면",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
    "id": "browser.standard_only.info.phrases.checked",
    "ok": true,
    "skipped": false,
    "detail": {
-    "strings": 2785,
-    "characters": 245285,
+    "strings": 2225,
+    "characters": 207235,
     "convenience_store_names_not_counted": 0
    }
   },
@@ -2026,6 +4487,15 @@
    "ok": true,
    "skipped": false,
    "detail": []
+  },
+  {
+   "id": "browser.standard_only.phrases.removed_controls_not_in_source",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "files": [],
+    "controls": []
+   }
   },
   {
    "id": "browser.standard_only.info.phrases.source_files_checked",
@@ -2046,8 +4516,8 @@
    "detail": [
     "all.no_console_or_page_errors",
     "d.return_to_first_district",
-    "d.std100.after_restores_plan",
-    "d.std100.agents_summary_first_with_k_site_cards"
+    "d.std100.after_restores_placement",
+    "d.std100.agents_tab_context_and_satisfaction"
    ]
   },
   {
@@ -2070,19 +4540,30 @@
    "detail": {
     "view": "3d",
     "canvas": true,
-    "pinBtn": "none",
     "candBtn": "none",
     "pressed": "true",
-    "note": "AI 에이전트 합의안 · 신규 5곳 · 대여소가 가까워진 주민 28명 재생하면 따릉이 확률이 오른 주민 8명이 초록 자전거로 움직입니다"
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "tools": [
+     "전체",
+     "동네",
+     "따라가기"
+    ],
+    "stations": 195,
+    "k": 5
    }
   },
   {
-   "id": "browser.world.3d.pin_tools_hidden_in_3d",
+   "id": "browser.world.3d.candidate_toggle_hidden_and_banner_stays_one_line",
    "ok": true,
    "skipped": false,
    "detail": {
-    "pin": "none",
-    "candidates": "none"
+    "candidates": "none",
+    "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)",
+    "tools": [
+     "전체",
+     "동네",
+     "따라가기"
+    ]
    }
   },
   {
@@ -2462,7 +4943,7 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "advanced_min": 4.23
+    "advanced_min": 3.87
    }
   },
   {
@@ -2488,7 +4969,72 @@
    "id": "browser.world.3d.before_after_works_in_3d",
    "ok": true,
    "skipped": false,
-   "detail": "현재 운영 기준 · 기존 대여소 195곳"
+   "detail": "현재 운영 기준 · 기존 195곳"
+  },
+  {
+   "id": "browser.world.3d.rec_switch_moves_3d_camera",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "off": {
+     "view": "3d",
+     "camera": "overview",
+     "standing": false,
+     "on": false,
+     "meshes": 199,
+     "count": 4,
+     "note": "기존 195곳 → 199곳 (내 핀 0 + AI 추천 4)"
+    },
+    "on": {
+     "view": "3d",
+     "camera": "station",
+     "standing": true,
+     "on": true,
+     "meshes": 200,
+     "count": 5,
+     "note": "기존 195곳 → 200곳 (내 핀 0 + AI 추천 5)"
+    }
+   }
+  },
+  {
+   "id": "browser.world.3d.numbers_follow_switch_in_3d",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "new": 5,
+    "shown": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ],
+    "engine": [
+     "124.06909379824899",
+     "-10.327335130027336",
+     "113.74175866822165",
+     "-56.5015352809431",
+     "57.24022338727855"
+    ],
+    "exact": true,
+    "again": true,
+    "text": true,
+    "chart": true,
+    "kpi": true,
+    "kpi_shown": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
+    },
+    "kpi_engine": {
+     "trips": "1025558.9460515734",
+     "car": "45.57770674927785",
+     "er": "113.74175866822165",
+     "cost": "603563.5091615675"
+    },
+    "title": "현재 배치 실시간 효과 (신규 5곳 반영)"
+   }
   },
   {
    "id": "browser.world.3d.pin_mode_returns_to_2d_map",
@@ -2496,7 +5042,8 @@
    "skipped": false,
    "detail": {
     "view": "2d",
-    "pinMode": true
+    "pinMode": true,
+    "map": true
    }
   },
   {
@@ -2589,12 +5136,24 @@
    "detail": null
   },
   {
+   "id": "browser.world.phrases.조작 설명 문구",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
+   "id": "browser.world.phrases.지워진 조작기 · 비교 화면",
+   "ok": true,
+   "skipped": false,
+   "detail": null
+  },
+  {
    "id": "browser.world.info.phrases.checked",
    "ok": true,
    "skipped": false,
    "detail": {
-    "strings": 658,
-    "characters": 22221,
+    "strings": 514,
+    "characters": 15358,
     "convenience_store_names_not_counted": 0
    }
   },
@@ -2603,6 +5162,15 @@
    "ok": true,
    "skipped": false,
    "detail": []
+  },
+  {
+   "id": "browser.world.phrases.removed_controls_not_in_source",
+   "ok": true,
+   "skipped": false,
+   "detail": {
+    "files": [],
+    "controls": []
+   }
   },
   {
    "id": "browser.world.info.phrases.source_files_checked",
