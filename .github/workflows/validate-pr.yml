@@ -46,3 +46,5 @@ jobs:
         run: python scripts/check_site.py
       - name: 하루 기록과 실내 기록 시험 (주민 이동, 3D 실내 기록의 시간표)
         run: node scripts/test_world_day.mjs
+      - name: 핀 계산과 입지 심사 시험 (지도에 직접 찍은 지점이 이 자치구 자료로 계산되는지)
+        run: node scripts/test_pins_review.mjs

@@ -105,13 +105,13 @@
    "id": "browser.root",
    "ok": true,
    "skipped": true,
-   "detail": "node·playwright 없음"
+   "detail": "node·playwright 없음 또는 VERIFY_SKIP_BROWSER"
   },
   {
    "id": "browser.subpath",
    "ok": true,
    "skipped": true,
-   "detail": "node·playwright 없음"
+   "detail": "node·playwright 없음 또는 VERIFY_SKIP_BROWSER"
   }
  ]
 }

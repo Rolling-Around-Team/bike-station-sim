@@ -1,12 +1,55 @@
 {
  "district": "gangseo",
  "passed": true,
- "total": 39,
+ "total": 73,
  "failed": 0,
  "per_n": [
   {
+   "n": 1,
+   "ms": 12.7,
+   "valid": true,
+   "min": 0.39312257025322694,
+   "soloMin": 0.3618743021870693,
+   "swaps": 195,
+   "better": 0,
+   "dominating": 0,
+   "messages": 23,
+   "badText": 0,
+   "missingLabel": 0,
+   "satisfaction": {
+    "carbon": 0.4973,
+    "welfare": 0.4293,
+    "budget": 0.3931
+   },
+   "consensus": [
+    "seven(방화2동)"
+   ]
+  },
+  {
+   "n": 2,
+   "ms": 27.5,
+   "valid": true,
+   "min": 0.693245606544785,
+   "soloMin": 0.48624575748764154,
+   "swaps": 381,
+   "better": 0,
+   "dominating": 0,
+   "messages": 23,
+   "badText": 0,
+   "missingLabel": 0,
+   "satisfaction": {
+    "carbon": 0.9932,
+    "welfare": 0.7866,
+    "budget": 0.6932
+   },
+   "consensus": [
+    "방신전통시장(방화1동)",
+    "GS25(화곡3동)"
+   ]
+  },
+  {
    "n": 3,
-   "ms": 57.2,
+   "ms": 41.4,
    "valid": true,
    "min": 0.6376743626378382,
    "soloMin": 0.6376743626378382,
@@ -29,7 +72,7 @@
   },
   {
    "n": 4,
-   "ms": 41.2,
+   "ms": 72.4,
    "valid": true,
    "min": 0.6820331140125355,
    "soloMin": 0.6059844519486189,
@@ -53,7 +96,7 @@
   },
   {
    "n": 5,
-   "ms": 42.9,
+   "ms": 82,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -78,7 +121,7 @@
   },
   {
    "n": 6,
-   "ms": 57.7,
+   "ms": 109.4,
    "valid": true,
    "min": 0.6924189421441371,
    "soloMin": 0.5193051770978366,
@@ -104,7 +147,7 @@
   },
   {
    "n": 7,
-   "ms": 64.2,
+   "ms": 127.3,
    "valid": true,
    "min": 0.6959412444415342,
    "soloMin": 0.4924405387494266,
@@ -131,7 +174,7 @@
   },
   {
    "n": 8,
-   "ms": 89.6,
+   "ms": 169.5,
    "valid": true,
    "min": 0.7091227578661398,
    "soloMin": 0.4706554945420328,
@@ -159,7 +202,7 @@
   },
   {
    "n": 9,
-   "ms": 120.3,
+   "ms": 208,
    "valid": true,
    "min": 0.6980434701104169,
    "soloMin": 0.45149841451106315,
@@ -188,7 +231,7 @@
   },
   {
    "n": 10,
-   "ms": 109.7,
+   "ms": 228.8,
    "valid": true,
    "min": 0.6910602800378368,
    "soloMin": 0.4322444208977939,
@@ -217,6 +260,61 @@
    ]
   }
  ],
+ "per_pins": [
+  {
+   "case": "one_near_top",
+   "pins": 1,
+   "n": 4,
+   "ms": 57,
+   "blocked": 1,
+   "min_gap_to_pin_m": 1500,
+   "satisfaction": {
+    "carbon": 0.7467,
+    "welfare": 0.7288,
+    "budget": 0.6925
+   },
+   "consensus": [
+    "CU 강서파크점(등촌2동)",
+    "방신전통시장(방화1동)",
+    "김포공항역(방화2동)",
+    "민남기한의원(화곡8동)"
+   ]
+  },
+  {
+   "case": "two_on_candidates",
+   "pins": 2,
+   "n": 3,
+   "ms": 30,
+   "blocked": 5,
+   "min_gap_to_pin_m": 1005,
+   "satisfaction": {
+    "carbon": 1,
+    "welfare": 0.6377,
+    "budget": 0.7707
+   },
+   "consensus": [
+    "CU 강서파크점(등촌2동)",
+    "김포공항역(방화2동)",
+    "방신전통시장(방화1동)"
+   ]
+  },
+  {
+   "case": "four_on_consensus",
+   "pins": 4,
+   "n": 1,
+   "ms": 9.7,
+   "blocked": 14,
+   "min_gap_to_pin_m": 223,
+   "satisfaction": {
+    "carbon": 0.3588,
+    "welfare": 0.1645,
+    "budget": 0.1467
+   },
+   "consensus": [
+    "안스베이커리(방화2동)"
+   ]
+  }
+ ],
  "checks": [
   {
    "id": "fast_evaluator_matches_engine",
@@ -230,15 +328,89 @@
    "id": "search_reproduces_part5_strategies",
    "ok": true,
    "detail": {
-    "n": "3~10",
+    "n": "1~10",
     "mismatched": []
    }
   },
   {
-   "id": "in_browser_strategies_match_part5(A_B_C,K3-15)",
+   "id": "in_browser_strategies_match_part5(A_B_C,K1-15)",
    "ok": true,
    "detail": {
     "mismatched": []
+   }
+  },
+  {
+   "id": "same_result_without_precomputed_summary",
+   "ok": true,
+   "detail": {
+    "n": "1~10",
+    "differs": []
+   }
+  },
+  {
+   "id": "n1.consensus_valid",
+   "ok": true,
+   "detail": {
+    "ids": 1
+   }
+  },
+  {
+   "id": "n1.min_satisfaction_not_below_solo_plans",
+   "ok": true,
+   "detail": {
+    "consensus_min": 0.3931,
+    "best_solo_min": 0.3619
+   }
+  },
+  {
+   "id": "n1.no_better_single_swap(engine_recheck)",
+   "ok": true,
+   "detail": {
+    "swaps_checked": 195,
+    "better": 0,
+    "dominating": 0
+   }
+  },
+  {
+   "id": "n1.dialogue_wellformed",
+   "ok": true,
+   "detail": {
+    "messages": 23,
+    "bad": 0,
+    "labels_missing": 0
+   }
+  },
+  {
+   "id": "n2.consensus_valid",
+   "ok": true,
+   "detail": {
+    "ids": 2
+   }
+  },
+  {
+   "id": "n2.min_satisfaction_not_below_solo_plans",
+   "ok": true,
+   "detail": {
+    "consensus_min": 0.6932,
+    "best_solo_min": 0.4862
+   }
+  },
+  {
+   "id": "n2.no_better_single_swap(engine_recheck)",
+   "ok": true,
+   "detail": {
+    "swaps_checked": 381,
+    "better": 0,
+    "dominating": 0
+   }
+  },
+  {
+   "id": "n2.dialogue_wellformed",
+   "ok": true,
+   "detail": {
+    "messages": 23,
+    "bad": 0,
+    "labels_missing": 0
    }
   },
   {
@@ -510,15 +682,22 @@
    "ok": true,
    "detail": {
     "N_DEFAULT": 5,
-    "N_MIN": 3,
+    "N_MIN": 1,
     "N_MAX": 10
+   }
+  },
+  {
+   "id": "single_site_consensus_has_no_install_order_sentence",
+   "ok": true,
+   "detail": {
+    "text": " 대여소는 하루 대여·반납이 상한의 4.9배로 잡혀 있어 거치대를 늘리지 않으면 그만큼은 실현되지 않습니다."
    }
   },
   {
    "id": "negotiation_under_500ms_each",
    "ok": true,
    "detail": {
-    "slowest_ms": 120.3
+    "slowest_ms": 228.8
    }
   },
   {
@@ -542,6 +721,226 @@
      "./geo.js",
      "./model.js"
     ]
+   }
+  },
+  {
+   "id": "pins.one_near_top.rest_avoids_my_pins",
+   "ok": true,
+   "detail": {
+    "pins": 1,
+    "n": 4,
+    "blocked": 1,
+    "min_gap_to_pin_m": 1500,
+    "gap_m": 200
+   }
+  },
+  {
+   "id": "pins.one_near_top.numbers_are_whole_layout_engine_values",
+   "ok": true,
+   "detail": {
+    "lca_t": 58.719,
+    "pins_only_lca_t": 13.832,
+    "added_lca_t": 44.887
+   }
+  },
+  {
+   "id": "pins.one_near_top.fast_evaluator_matches_engine",
+   "ok": true,
+   "detail": {
+    "sets": 100,
+    "max_rel_diff": 1.2545520178264269e-14
+   }
+  },
+  {
+   "id": "pins.one_near_top.min_satisfaction_not_below_solo_plans",
+   "ok": true,
+   "detail": {
+    "consensus_min": 0.6925,
+    "best_solo_min": 0.5772
+   }
+  },
+  {
+   "id": "pins.one_near_top.no_better_single_swap(engine_recheck)",
+   "ok": true,
+   "detail": {
+    "rechecked": true,
+    "swaps_checked": 704,
+    "better": 0,
+    "dominating": 0
+   }
+  },
+  {
+   "id": "pins.one_near_top.dialogue_wellformed",
+   "ok": true,
+   "detail": {
+    "messages": 24,
+    "bad": 0,
+    "labels_missing": 0,
+    "opening": "내 핀 #1 1곳은 이미 놓인 것으로 보고 나머지 4곳을 정합니다. 내 핀만 놓은 배치는 "
+   }
+  },
+  {
+   "id": "pins.one_near_top.deterministic",
+   "ok": true,
+   "detail": {
+    "consensus": [
+     "CU 강서파크점(등촌2동)",
+     "방신전통시장(방화1동)",
+     "김포공항역(방화2동)",
+     "민남기한의원(화곡8동)"
+    ]
+   }
+  },
+  {
+   "id": "pins.two_on_candidates.rest_avoids_my_pins",
+   "ok": true,
+   "detail": {
+    "pins": 2,
+    "n": 3,
+    "blocked": 5,
+    "min_gap_to_pin_m": 1005,
+    "gap_m": 200
+   }
+  },
+  {
+   "id": "pins.two_on_candidates.numbers_are_whole_layout_engine_values",
+   "ok": true,
+   "detail": {
+    "lca_t": 56.517,
+    "pins_only_lca_t": -0.026,
+    "added_lca_t": 56.543
+   }
+  },
+  {
+   "id": "pins.two_on_candidates.fast_evaluator_matches_engine",
+   "ok": true,
+   "detail": {
+    "sets": 100,
+    "max_rel_diff": 2.429662025650579e-14
+   }
+  },
+  {
+   "id": "pins.two_on_candidates.min_satisfaction_not_below_solo_plans",
+   "ok": true,
+   "detail": {
+    "consensus_min": 0.6377,
+    "best_solo_min": 0.6377
+   }
+  },
+  {
+   "id": "pins.two_on_candidates.no_better_single_swap(engine_recheck)",
+   "ok": true,
+   "detail": {
+    "rechecked": true,
+    "swaps_checked": 525,
+    "better": 0,
+    "dominating": 0
+   }
+  },
+  {
+   "id": "pins.two_on_candidates.dialogue_wellformed",
+   "ok": true,
+   "detail": {
+    "messages": 20,
+    "bad": 0,
+    "labels_missing": 0,
+    "opening": "내 핀 #1, 내 핀 #2 2곳은 이미 놓인 것으로 보고 나머지 3곳을 정합니다. 내 핀만"
+   }
+  },
+  {
+   "id": "pins.two_on_candidates.deterministic",
+   "ok": true,
+   "detail": {
+    "consensus": [
+     "CU 강서파크점(등촌2동)",
+     "김포공항역(방화2동)",
+     "방신전통시장(방화1동)"
+    ]
+   }
+  },
+  {
+   "id": "pins.four_on_consensus.rest_avoids_my_pins",
+   "ok": true,
+   "detail": {
+    "pins": 4,
+    "n": 1,
+    "blocked": 14,
+    "min_gap_to_pin_m": 223,
+    "gap_m": 200
+   }
+  },
+  {
+   "id": "pins.four_on_consensus.numbers_are_whole_layout_engine_values",
+   "ok": true,
+   "detail": {
+    "lca_t": 68.909,
+    "pins_only_lca_t": 66.771,
+    "added_lca_t": 2.138
+   }
+  },
+  {
+   "id": "pins.four_on_consensus.fast_evaluator_matches_engine",
+   "ok": true,
+   "detail": {
+    "sets": 100,
+    "max_rel_diff": 9.848439140968929e-13
+   }
+  },
+  {
+   "id": "pins.four_on_consensus.min_satisfaction_not_below_solo_plans",
+   "ok": true,
+   "detail": {
+    "consensus_min": 0.1467,
+    "best_solo_min": 0.0838
+   }
+  },
+  {
+   "id": "pins.four_on_consensus.no_better_single_swap(engine_recheck)",
+   "ok": true,
+   "detail": {
+    "rechecked": true,
+    "swaps_checked": 168,
+    "better": 0,
+    "dominating": 0
+   }
+  },
+  {
+   "id": "pins.four_on_consensus.dialogue_wellformed",
+   "ok": true,
+   "detail": {
+    "messages": 24,
+    "bad": 0,
+    "labels_missing": 0,
+    "opening": "내 핀 #1, 내 핀 #2, 내 핀 #3, 내 핀 #4 4곳은 이미 놓인 것으로 보고 나머"
+   }
+  },
+  {
+   "id": "pins.four_on_consensus.deterministic",
+   "ok": true,
+   "detail": {
+    "consensus": [
+     "안스베이커리(방화2동)"
+    ]
+   }
+  },
+  {
+   "id": "pins.negotiation_under_500ms_each(including_setup)",
+   "ok": true,
+   "detail": {
+    "slowest_ms": 57
+   }
+  },
+  {
+   "id": "pins.empty_fixed_is_the_plain_negotiation",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "id": "pins.nothing_left_when_every_candidate_is_blocked",
+   "ok": true,
+   "detail": {
+    "error": null,
+    "text": "내 핀에서 200m 안에 후보지가 모두 들어 있어 더 놓을 수 있는 후보지가 없습니다."
    }
   }
  ]

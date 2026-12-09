@@ -84,6 +84,9 @@ def compare(tag: str, made: Path) -> None:
     check(f"{tag}.boundary_and_dongs_byte_identical", (EXISTING / "boundary.geojson").read_bytes() == (made / "boundary.geojson").read_bytes()
           and (EXISTING / "dongs.geojson").read_bytes() == (made / "dongs.geojson").read_bytes())
     sa, sb = load(EXISTING, "precomputed_summary.json"), load(made, "precomputed_summary.json")
+    # 제한구역 도형: 입력에 있으면 화면이 읽을 수 있게 그대로 넣고 선택 파일 목록에 적는다(지도에 직접 찍은 지점의 심사가 쓴다)
+    masks_ok = (made / "exclusion_masks.geojson").exists() and (EXISTING / "exclusion_masks.geojson").read_bytes() == (made / "exclusion_masks.geojson").read_bytes()
+    check(f"{tag}.restricted_zones_copied_and_listed", masks_ok and "exclusion_masks.geojson" in sb.get("optional_files", []), sb.get("optional_files"))
     if "strategies" in sb:
         pairs = [(s, k) for s in "ABC" for k in sb["strategies"][s]]
         different = [f"{s}{k}" for s, k in pairs if set(sa["strategies"][s][k]) != set(sb["strategies"][s][k])]

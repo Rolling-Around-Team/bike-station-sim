@@ -7,7 +7,8 @@
 - 협상 엔진 시험(Node): 합의안의 규칙 준수, 5편 전략 재현, 1곳 교체 전수 검산, 대화 형식, 같은 입력 같은 결과, 키 없는 실행
 - 엔진 대조(Phase 2)가 그대로 통과하는지
 - 정적 점검: 깨진 참조, LLM 키 문자열이 저장소에 없는지
-- 브라우저: 협상 탭, 한 번에 바꾸는 입지안 비교, N 조절, 후보지 이름 누르기, 재생, 가짜 서버로 본 LLM 요청 형식과 실패 처리, 3D, 모바일
+- 브라우저: 기본 자치구에서 「AI 에이전트 협상」 탭(협상 조건 한 줄과 만족도, 핵심 설득 대화, 접어 둔 전체 기록, 합동 총평), 핀 심사,
+  가짜 서버로 본 LLM 요청 형식과 실패 처리. 화면 전수 점검(scripts/browser_check.cjs)의 flow · llm 구간을 돌린다
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_site  # noqa: E402
-from _verify_common import APP, REPO, Checks, LocalServer, run_browser_checks  # noqa: E402
+from _verify_common import APP, REPO, Checks, LocalServer, add_browser_result, run_browser_checks  # noqa: E402
 
 KEY_PATTERN = re.compile(r"sk-ant-[A-Za-z0-9_-]{20,}|sk-(?:proj-)?[A-Za-z0-9]{32,}")
 
@@ -65,12 +66,10 @@ def main() -> int:
     c.add("static.sdk_bundle_vendored_with_license", (APP / "vendor/anthropic/anthropic-sdk.mjs").exists() and (APP / "vendor/anthropic/LICENSE").exists())
 
     print("브라우저 점검")
+    default = json.loads((APP / "data" / "app-config.json").read_text(encoding="utf-8"))["default_district"]
     with LocalServer("/bike-station-sim/") as srv:
-        result = run_browser_checks(srv.url, 3, "phase3", timeout=1500)
-    if result is None:
-        c.add("browser", True, "node·playwright 없음", skipped=True)
-    else:
-        c.extend("browser", result["checks"])
+        result = run_browser_checks(srv.url, "phase3", timeout=900, only="flow,llm", districts=default)
+    add_browser_result(c, "browser", result)
     return c.finish("phase3_verification.json")
 
 

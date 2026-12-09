@@ -20,6 +20,7 @@ export function loadDistrictFromDir(folder, id = path.basename(folder)) {
     candidateRules: candidatesFile?.rules ?? null,
     routes: read('routes.json')?.routes ?? {},
     summary: read('precomputed_summary.json'),
+    name: id, boundary: read('boundary.geojson'), dongs: read('dongs.geojson'), zones: read('exclusion_masks.geojson'),
   };
 }
 
@@ -37,6 +38,9 @@ export function loadDistrictFromDisk(id) {
     candidateRules: candidatesFile?.rules ?? null,
     routes: optional(dir + 'routes.json')?.routes ?? {},
     summary: optional(dir + 'precomputed_summary.json'),
+    // 지도에 직접 찍은 지점의 심사(engine/review.js)가 쓰는 도형
+    name: readJson('app/data/app-config.json').districts.find(d => d.id === id)?.name ?? id,
+    boundary: optional(dir + 'boundary.geojson'), dongs: optional(dir + 'dongs.geojson'), zones: optional(dir + 'exclusion_masks.geojson'),
   };
 }
 

@@ -8,7 +8,8 @@
 - 자료 검사 도구가 정상 자료는 통과시키고 고의로 망가뜨린 자료는 잡아내는지
 - CSV 변환 도구가 견본 CSV를 표준 파일로 바꾸고 그 결과가 검사를 통과하는지
 - 서울 자치구 경계 원본과 출처 표기, 배포 워크플로, QR 생성, 문서가 가리키는 파일이 실제로 있는지
-- 브라우저: 탭 4개, 상태별 화면, 설정으로 이름 바꾸기, 자치구별 모바일 화면
+- 브라우저: 등록된 자치구 모두(견본 포함)를 넓은 화면과 휴대폰 화면에서 처음부터 끝까지, 주소 인자, 모형·기준 창과 QR 창.
+  화면 전수 점검(scripts/browser_check.cjs)의 flow · url · dialogs 구간을 돌린다
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _district_lib as lib  # noqa: E402
 import validate_district_data as validator  # noqa: E402
-from _verify_common import APP, REPO, Checks, LocalServer, run_browser_checks  # noqa: E402
+from _verify_common import APP, REPO, Checks, LocalServer, add_browser_result, run_browser_checks  # noqa: E402
 
 
 def broken_copies(c: Checks) -> None:
@@ -118,12 +119,13 @@ def main() -> int:
     print("경계 원본, 배포 구성, 문서")
     index = lib.boundary_index()
     c.add("boundaries.seoul_25_with_license", len(index) == 25 and all((lib.BOUNDARY_SOURCE / f"kr-{d['code']}.geojson").exists() for d in index) and (lib.BOUNDARY_SOURCE / "LICENSE-DATA.txt").exists(), {"count": len(index)})
-    attribution = (APP / "index.html").read_text(encoding="utf-8")
+    # 출처 표기는 ⓘ 모형·기준 창의 「자료와 한계」에 있다
+    attribution = (APP / "js" / "ui" / "info-modal.js").read_text(encoding="utf-8")
     c.add("boundaries.attribution_on_page", "SGIS" in attribution and "admdongkor" in attribution)
     wf_path = REPO / ".github" / "workflows" / "deploy-pages.yml"
     wf = wf_path.read_text(encoding="utf-8") if wf_path.exists() else ""
     need = ["pages: write", "id-token: write", "actions/upload-pages-artifact", "path: app", "actions/deploy-pages", "github-pages", "scripts/check_site.py", "scripts/validate_district_data.py",
-            "scripts/test_engine_parity.mjs", "scripts/test_negotiation.mjs", "branches: [main]"]
+            "scripts/test_engine_parity.mjs", "scripts/test_negotiation.mjs", "scripts/test_pins_review.mjs", "branches: [main]"]
     c.add("deploy.workflow_has_required_parts", bool(wf) and all(x in wf for x in need), [x for x in need if x not in wf])
     try:
         import yaml  # type: ignore
@@ -150,6 +152,13 @@ def main() -> int:
             except ImportError:
                 c.add("qr.decodes_to_the_address", True, "QR 해독기(opencv) 없음", skipped=True)
 
+    # 화면의 「QR 시연」 창에 쓰는 그림이 설정의 배포 주소와 맞는가
+    proc = subprocess.run([sys.executable, str(REPO / "scripts" / "make_qr.py"), "--app", "--check"], capture_output=True, text=True, cwd=REPO)
+    if proc.returncode == 3:
+        c.add("qr.app_image_matches_site_url", True, "segno 없음(pip install segno)", skipped=True)
+    else:
+        c.add("qr.app_image_matches_site_url", proc.returncode == 0 and bool(config.get("site_url")), proc.stdout.strip()[-200:])
+
     # 문서가 가리키는 파일이 실제로 있는지
     for doc in ("README.md", "TEAM_DISTRICT_GUIDE.md"):
         path = REPO / doc
@@ -166,11 +175,8 @@ def main() -> int:
 
     print("브라우저 점검")
     with LocalServer("/bike-station-sim/") as srv:
-        result = run_browser_checks(srv.url, 4, "phase4", timeout=1200, only="4")
-    if result is None:
-        c.add("browser", True, "건너뜀", skipped=True)
-    else:
-        c.extend("browser", result["checks"])
+        result = run_browser_checks(srv.url, "phase4", timeout=1800, only="flow,url,dialogs")
+    add_browser_result(c, "browser", result)
     return c.finish("phase4_verification.json")
 
 

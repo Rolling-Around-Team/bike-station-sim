@@ -1,0 +1,1069 @@
+{
+ "passed": true,
+ "total": 113,
+ "failed": 0,
+ "summary": {
+  "gangseo": {
+   "pins": 8,
+   "review_ms": 161.4,
+   "marks": [
+    "X△X",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△△X",
+    "XOX"
+   ]
+  },
+  "yangcheon": {
+   "pins": 8,
+   "review_ms": 49.4,
+   "marks": [
+    "XOX",
+    "XOX",
+    "X△X",
+    "XOX",
+    "△△X",
+    "△XX",
+    "△XX",
+    "△△X"
+   ]
+  },
+  "gwangjin": {
+   "pins": 8,
+   "review_ms": 36,
+   "marks": [
+    "XOX",
+    "△XX",
+    "X△X",
+    "X△X",
+    "X△X",
+    "△XX",
+    "△XX",
+    "△XX"
+   ]
+  },
+  "songpa": {
+   "pins": 8,
+   "review_ms": 31.6,
+   "marks": [
+    "XOX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "△XX",
+    "XOX",
+    "△XX",
+    "△XX"
+   ]
+  }
+ },
+ "checks": [
+  {
+   "id": "gangseo.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 44,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "gangseo.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -0.04141555719395137
+   }
+  },
+  {
+   "id": "gangseo.starts_with_all_5_recommendations_on",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "gangseo.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "gangseo.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "gangseo.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "gangseo.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 1500,
+    "gap_m": 200,
+    "blocked": 1
+   }
+  },
+  {
+   "id": "gangseo.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "gangseo.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 58.719
+   }
+  },
+  {
+   "id": "gangseo.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": true,
+    "on": 1
+   }
+  },
+  {
+   "id": "gangseo.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "gangseo.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "gangseo.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "gangseo.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "gangseo.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
+   }
+  },
+  {
+   "id": "gangseo.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 148
+   }
+  },
+  {
+   "id": "gangseo.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "k": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "gangseo.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 3
+   }
+  },
+  {
+   "id": "gangseo.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0,
+    "k": 10
+   }
+  },
+  {
+   "id": "gangseo.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 161.4,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "gangseo.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "gangseo.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다. ",
+    "b": "설치제한구역(공항 제한구역) 안이라 대여소를 놓을 수 없는 자리입니다. "
+   }
+  },
+  {
+   "id": "gangseo.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider"
+    ]
+   }
+  },
+  {
+   "id": "gangseo.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -0.04,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.03,
+     -0.03
+    ]
+   }
+  },
+  {
+   "id": "gangseo.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "등촌중학교.백석초등학교 (등촌2동)",
+     "사용자 지정 #2 · 방화2동",
+     "사용자 지정 #3 · 공항동",
+     "사용자 지정 #4 · 공항동"
+    ]
+   }
+  },
+  {
+   "id": "gangseo.zone_point_found",
+   "ok": true,
+   "detail": {
+    "inside_points": 148
+   }
+  },
+  {
+   "id": "gangseo.restricted_zone_is_X_and_reconsider",
+   "ok": true,
+   "detail": {
+    "zone": "군사 구역",
+    "decision": "재검토 권고"
+   }
+  },
+  {
+   "id": "gangseo.key_dialogue_4_to_5_bubbles_in_order",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "gangseo.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "1곳: #1 → seven(방화2동)",
+     "2곳: #2 → seven(방화2동)",
+     "6곳: #2 → seven(방화2동)"
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 60,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "yangcheon.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -19.19979341528787
+   }
+  },
+  {
+   "id": "yangcheon.starts_with_all_5_recommendations_on",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "yangcheon.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "yangcheon.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "yangcheon.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 978,
+    "gap_m": 200,
+    "blocked": 2
+   }
+  },
+  {
+   "id": "yangcheon.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "yangcheon.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 30.961
+   }
+  },
+  {
+   "id": "yangcheon.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": true,
+    "on": 1
+   }
+  },
+  {
+   "id": "yangcheon.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "yangcheon.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "yangcheon.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "yangcheon.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "yangcheon.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
+   }
+  },
+  {
+   "id": "yangcheon.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 137
+   }
+  },
+  {
+   "id": "yangcheon.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "k": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "yangcheon.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 3
+   }
+  },
+  {
+   "id": "yangcheon.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0,
+    "k": 10
+   }
+  },
+  {
+   "id": "yangcheon.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 49.4,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "yangcheon.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "yangcheon.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "중복 투자 경고: 내 핀 #7과 53m 거리입니다(기준 200m). 두 ",
+    "b": "중복 투자 경고: 내 핀 #8과 53m 거리입니다(기준 200m). 두 "
+   }
+  },
+  {
+   "id": "yangcheon.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "adjust",
+     "reconsider",
+     "reconsider",
+     "adjust"
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -1.04,
+     -1.4,
+     -0.01,
+     -0.38,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "샘플 후보지 001 (양천구)",
+     "사용자 지정 #2 · 양천구",
+     "사용자 지정 #3 · 양천구",
+     "사용자 지정 #4 · 양천구"
+    ]
+   }
+  },
+  {
+   "id": "yangcheon.review_works_without_zone_file",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "yangcheon.key_dialogue_4_to_5_bubbles_in_order",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "yangcheon.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "2곳: #2 → 샘플 후보지 009",
+     "6곳: #2 → 샘플 후보지 009"
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 60,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "gwangjin.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -31.69558327254679
+   }
+  },
+  {
+   "id": "gwangjin.starts_with_all_5_recommendations_on",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "gwangjin.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "gwangjin.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "gwangjin.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 1684,
+    "gap_m": 200,
+    "blocked": 1
+   }
+  },
+  {
+   "id": "gwangjin.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "gwangjin.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 368.277
+   }
+  },
+  {
+   "id": "gwangjin.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": false,
+    "on": 0
+   }
+  },
+  {
+   "id": "gwangjin.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "gwangjin.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "gwangjin.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "gwangjin.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "gwangjin.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
+   }
+  },
+  {
+   "id": "gwangjin.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 158
+   }
+  },
+  {
+   "id": "gwangjin.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "k": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "gwangjin.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 2
+   }
+  },
+  {
+   "id": "gwangjin.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0,
+    "k": 10
+   }
+  },
+  {
+   "id": "gwangjin.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 36,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "gwangjin.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "gwangjin.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "중복 투자 경고: 기존 대여소 '샘플 대여소 010'에서 189m 거리입",
+    "b": "중복 투자 경고: 내 핀 #8과 53m 거리입니다(기준 200m). 두 "
+   }
+  },
+  {
+   "id": "gwangjin.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider"
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -1.62,
+     0,
+     -0.13,
+     -0.06,
+     -0.01,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "샘플 후보지 001 (광진구)",
+     "사용자 지정 #2 · 광진구",
+     "사용자 지정 #3 · 광진구",
+     "사용자 지정 #4 · 광진구"
+    ]
+   }
+  },
+  {
+   "id": "gwangjin.review_works_without_zone_file",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "gwangjin.key_dialogue_4_to_5_bubbles_in_order",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "gwangjin.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "1곳: #1 → 샘플 후보지 006",
+     "2곳: #2 → 샘플 후보지 013",
+     "6곳: #3 → 샘플 후보지 013"
+    ]
+   }
+  },
+  {
+   "id": "songpa.extra_point_equals_candidate",
+   "ok": true,
+   "detail": {
+    "compared": 60,
+    "max_diff": 0
+   }
+  },
+  {
+   "id": "songpa.no_pins_changes_nothing",
+   "ok": true,
+   "detail": {
+    "lca_t": -24.636893322626424
+   }
+  },
+  {
+   "id": "songpa.starts_with_all_5_recommendations_on",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "on": 5,
+    "new_in_day": 5
+   }
+  },
+  {
+   "id": "songpa.recommendations_follow_k_in_install_order(K1-10)",
+   "ok": true,
+   "detail": {
+    "mismatched": []
+   }
+  },
+  {
+   "id": "songpa.k_input_is_clamped_to_1_10",
+   "ok": true,
+   "detail": {
+    "seen": [
+     1,
+     10,
+     10,
+     7,
+     3
+    ]
+   }
+  },
+  {
+   "id": "songpa.first_pin_puts_recommendations_on_standby",
+   "ok": true,
+   "detail": {
+    "k": 5,
+    "pins": 1,
+    "recs": 4,
+    "on": 0
+   }
+  },
+  {
+   "id": "songpa.recommendations_are_conditional_on_my_pins",
+   "ok": true,
+   "detail": {
+    "min_gap_to_pin_m": 761,
+    "gap_m": 200,
+    "blocked": 1
+   }
+  },
+  {
+   "id": "songpa.toggling_each_recommendation_matches_engine",
+   "ok": true,
+   "detail": {
+    "toggled": 4,
+    "bad": []
+   }
+  },
+  {
+   "id": "songpa.all_on_and_all_off",
+   "ok": true,
+   "detail": {
+    "whole_lca_t": 16.363
+   }
+  },
+  {
+   "id": "songpa.chosen_recommendation_stays_on_when_k_changes",
+   "ok": true,
+   "detail": {
+    "still_recommended": true,
+    "on": 1
+   }
+  },
+  {
+   "id": "songpa.k_cannot_go_below_my_pins",
+   "ok": true,
+   "detail": {
+    "k": 2,
+    "pins": 2
+   }
+  },
+  {
+   "id": "songpa.pin_beyond_target_raises_k",
+   "ok": true,
+   "detail": {
+    "k": 3
+   }
+  },
+  {
+   "id": "songpa.removing_pins_keeps_k_and_last_removal_turns_all_on",
+   "ok": true,
+   "detail": {
+    "k": 3,
+    "on": 3
+   }
+  },
+  {
+   "id": "songpa.set_pins_and_reset",
+   "ok": true,
+   "detail": {
+    "k": 5
+   }
+  },
+  {
+   "id": "songpa.zero_new_stations_is_a_valid_state",
+   "ok": true,
+   "detail": {
+    "count": 0
+   }
+  },
+  {
+   "id": "songpa.pin_outside_boundary_is_refused",
+   "ok": true,
+   "detail": {
+    "reason": "outside",
+    "inside_points": 119
+   }
+  },
+  {
+   "id": "songpa.pins_up_to_10_then_refused",
+   "ok": true,
+   "detail": {
+    "placed": 10,
+    "k": 10,
+    "eleventh": "full"
+   }
+  },
+  {
+   "id": "songpa.pins_stand_as_stations_in_the_day",
+   "ok": true,
+   "detail": {
+    "standing": 10,
+    "riders": 3
+   }
+  },
+  {
+   "id": "songpa.pin_remove_move_clear",
+   "ok": true,
+   "detail": {
+    "after_clear": 0,
+    "k": 10
+   }
+  },
+  {
+   "id": "songpa.review_wellformed",
+   "ok": true,
+   "detail": {
+    "pins": 8,
+    "ms": 31.6,
+    "bad_text": []
+   }
+  },
+  {
+   "id": "songpa.review_duplicate_with_existing_station_is_X",
+   "ok": true,
+   "detail": {
+    "dist_m": 26,
+    "budget": "X"
+   }
+  },
+  {
+   "id": "songpa.review_duplicate_between_pins_is_X",
+   "ok": true,
+   "detail": {
+    "a": "중복 투자 경고: 기존 대여소 '샘플 대여소 063'에서 119m 거리입",
+    "b": "중복 투자 경고: 기존 대여소 '샘플 대여소 063'에서 151m 거리입"
+   }
+  },
+  {
+   "id": "songpa.mediator_follows_the_three_verdicts",
+   "ok": true,
+   "detail": {
+    "decisions": [
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider",
+     "reconsider"
+    ]
+   }
+  },
+  {
+   "id": "songpa.carbon_verdict_follows_lca_sign",
+   "ok": true,
+   "detail": {
+    "lca_t": [
+     -3.7,
+     0,
+     0,
+     0,
+     0,
+     -7.44,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "songpa.pin_labels",
+   "ok": true,
+   "detail": {
+    "labels": [
+     "샘플 후보지 001 (송파구)",
+     "사용자 지정 #2 · 송파구",
+     "사용자 지정 #3 · 송파구",
+     "사용자 지정 #4 · 송파구"
+    ]
+   }
+  },
+  {
+   "id": "songpa.review_works_without_zone_file",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "id": "songpa.key_dialogue_4_to_5_bubbles_in_order",
+   "ok": true,
+   "detail": {
+    "bad": []
+   }
+  },
+  {
+   "id": "songpa.joint_review_when_pins_fill_the_target",
+   "ok": true,
+   "detail": {
+    "bad": [],
+    "suggestions": [
+     "2곳: #2 → 샘플 후보지 012",
+     "6곳: #3 → 샘플 후보지 012"
+    ]
+   }
+  }
+ ]
+}

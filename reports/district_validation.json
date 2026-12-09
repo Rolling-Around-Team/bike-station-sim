@@ -20,7 +20,8 @@
      "dongs.geojson",
      "routes.json",
      "basemap.json",
-     "indoor.json"
+     "indoor.json",
+     "exclusion_masks.geojson"
     ],
     "engine": "통과",
     "consensus_n5": [
@@ -76,9 +77,9 @@
     "consensus_n5": [
      "샘플 후보지 009",
      "샘플 후보지 006",
-     "샘플 후보지 019",
+     "샘플 후보지 002",
      "샘플 후보지 016",
-     "샘플 후보지 002"
+     "샘플 후보지 019"
     ]
    }
   },

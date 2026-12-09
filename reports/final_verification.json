@@ -1,80 +1,137 @@
 {
- "generated_at": "2026-11-30T18:29:47",
+ "generated_at": "2026-12-09T00:29:21",
  "passed": true,
  "failures": [],
  "skipped": [],
  "phases": [
   {
    "phase": 1,
+   "own_browser": false,
    "total": 15,
    "failed": 0,
    "skipped": 2,
-   "failures": []
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 2,
+   "own_browser": false,
    "total": 15,
    "failed": 0,
    "skipped": 1,
-   "failures": []
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 3,
+   "own_browser": false,
    "total": 7,
    "failed": 0,
    "skipped": 1,
-   "failures": []
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 4,
-   "total": 41,
+   "own_browser": false,
+   "total": 43,
    "failed": 0,
    "skipped": 1,
-   "failures": []
+   "failures": [],
+   "browser_checks": 0
   },
   {
    "phase": 5,
-   "total": 13,
+   "own_browser": true,
+   "total": 255,
    "failed": 0,
-   "skipped": 1,
-   "failures": []
+   "skipped": 0,
+   "failures": [],
+   "browser_checks": 242
   },
   {
    "phase": 6,
-   "total": 49,
+   "own_browser": true,
+   "total": 236,
    "failed": 0,
    "skipped": 0,
-   "failures": []
+   "failures": [],
+   "browser_checks": 193
   }
  ],
  "static": {
-  "files": 164,
-  "total_mb": 30.0,
-  "references_checked": 489,
+  "files": 171,
+  "total_mb": 30.35,
+  "references_checked": 526,
   "broken_references": 0,
   "root_absolute_references": 0
  },
  "http_server": {
-  "files": 164,
-  "megabytes": 30.0,
+  "files": 171,
+  "megabytes": 30.35,
   "index_ok": true,
   "not_200": 0
  },
  "browser_root": {
   "ran": true,
-  "total": 159,
+  "total": 799,
   "failed": [],
-  "pages_opened": 17,
-  "requests_total": 1076,
-  "failed_requests": []
+  "districts": [
+   "gangseo",
+   "yangcheon",
+   "gwangjin",
+   "songpa"
+  ],
+  "sections": [
+   "first",
+   "dialogs",
+   "flow",
+   "parity",
+   "3d",
+   "sizes",
+   "url",
+   "llm"
+  ],
+  "pages_opened": 29,
+  "requests_total": 1502,
+  "failed_requests": [],
+  "problems": 0,
+  "phrases": {
+   "strings": 7488,
+   "characters": 879795,
+   "hits": 0,
+   "storeNames": 0
+  },
+  "seconds": 696
  },
  "browser_subpath": {
   "ran": true,
-  "total": 100,
+  "total": 296,
   "failed": [],
-  "pages_opened": 11,
-  "requests_total": 659,
-  "failed_requests": []
+  "districts": [
+   "gangseo"
+  ],
+  "sections": [
+   "first",
+   "dialogs",
+   "flow",
+   "parity",
+   "3d",
+   "sizes",
+   "url",
+   "llm"
+  ],
+  "pages_opened": 29,
+  "requests_total": 1439,
+  "failed_requests": [],
+  "problems": 0,
+  "phrases": {
+   "strings": 2727,
+   "characters": 295655,
+   "hits": 0,
+   "storeNames": 0
+  },
+  "seconds": 271
  },
  "engine_parity": {
   "passed": true,
@@ -83,17 +140,17 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 16.186384,
-   "evaluate_median_with_bootstrap": 1.6391360000000077,
+   "engine_setup": 16.317601000000003,
+   "evaluate_median_with_bootstrap": 1.7383210000000133,
    "under_100ms": true
   }
  },
  "negotiation": {
   "passed": true,
-  "checks": 39,
+  "checks": 73,
   "n5": {
    "n": 5,
-   "ms": 42.9,
+   "ms": 82,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
@@ -117,6 +174,10 @@
    ]
   }
  },
+ "pins_review": {
+  "passed": true,
+  "checks": 113
+ },
  "districts": [
   {
    "id": "gangseo",
@@ -135,7 +196,8 @@
      "dongs.geojson",
      "routes.json",
      "basemap.json",
-     "indoor.json"
+     "indoor.json",
+     "exclusion_masks.geojson"
     ],
     "engine": "통과",
     "consensus_n5": [
@@ -189,9 +251,9 @@
     "consensus_n5": [
      "샘플 후보지 009",
      "샘플 후보지 006",
-     "샘플 후보지 019",
+     "샘플 후보지 002",
      "샘플 후보지 016",
-     "샘플 후보지 002"
+     "샘플 후보지 019"
     ]
    }
   },
@@ -221,16 +283,13 @@
   }
  ],
  "first_load": {
-  "desktop": {
-   "count": 134,
-   "megabytes": 29.42,
-   "external_hosts": [
-    "tile.openstreetmap.org"
-   ]
+  "phone": {
+   "requests": 43,
+   "megabytes": 1.26
   },
-  "mobile": {
-   "count": 37,
-   "megabytes": 0.91
+  "wide": {
+   "requests": 43,
+   "megabytes": 1.26
   }
  },
  "world_day": {
@@ -274,7 +333,7 @@
  },
  "district_pack": {
   "passed": true,
-  "checks": 59,
+  "checks": 62,
   "max_abs_diff": {
    "info.example.max_abs_diff": {
     "U": 7.105427357601002e-14,

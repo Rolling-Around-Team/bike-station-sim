@@ -13,10 +13,15 @@
 // 절차: ① 단독안 발표 → ② 서로의 안을 자기 잣대로 평가 → ③ 초안을 놓고 한 곳씩 교환 → ④ 마지막 요구와 판정 → ⑤ 합의와 조건.
 // 탐색(탐욕 + 1-교환 국소 탐색, 신규 대여소끼리 250m 이상)은 5편 optimize_and_evaluate_step5.py와 같은 방식이고,
 // 탐색에는 빠른 평가기를 쓰되 화면에 적는 수치는 모두 계산 엔진(engine.evaluate)의 값이다.
+//
+// 내 핀이 있을 때(negotiate(n, { fixed: [{lon, lat}] })): "기존 대여소 + 내 핀"이 이미 놓였다고 보고 나머지 n곳을 같은 절차로 정한다.
+//   - 내 핀에서 200m(후보지 규칙의 min_gap_existing_m) 안에 있는 후보지는 같은 수요를 나눠 갖는 자리라 처음부터 뺀다.
+//   - 세 잣대와 만족도는 "내 핀 위에 더 얹는 효과"로 잰다. 화면에 적는 절대 수치는 내 핀까지 넣은 배치 전체의 값이다.
+//   - 핀이 없으면 이전과 한 치도 다르지 않은 결과를 낸다.
 import { distanceMatrix } from './geo.js';
 import { TT } from './model.js';
 
-export const N_MIN = 3, N_MAX = 10, N_DEFAULT = 5;
+export const N_MIN = 1, N_MAX = 10, N_DEFAULT = 5;
 export const ADVOCATES = ['carbon', 'welfare', 'budget'];
 export const AGENTS = {
   carbon: { id: 'carbon', name: '탄소감축', initial: '탄', color: '#1baf7a', ink: '#ffffff',
@@ -38,6 +43,7 @@ const DEFAULTS = {
   sum_step: 0.01,        // 최저 만족도가 같을 때는 세 만족도의 합이 이만큼(1%p) 넘게 오를 때
   max_passes: 200,
   tol: 1e-9,
+  max_contexts: 6,       // 핀 조합별 계산 결과를 몇 개까지 기억해 둘지(가장 오래 안 쓴 것부터 버린다)
 };
 
 // --- 숫자 표기 ------------------------------------------------------------------
@@ -67,12 +73,14 @@ export function josa(word, pair) {
 }
 const list = (labels, max = 10) => (labels.length <= max ? labels.join(', ') : `${labels.slice(0, max).join(', ')} 외 ${labels.length - max}곳`);
 
-export function createNegotiator(engine, district, options = {}) {
+// --- 핀 조합과 무관한 준비물: 주민별 계수, 후보지 사이 거리, 이름표 -------------------------------------
+function prepare(engine, district, options) {
   const opt = { ...DEFAULTS, ...options };
   const model = engine.model, P = engine.params;
   const nRes = model.n, cands = model.candidates, C = cands.length;
-  const { Dh, Dp, h0, g0 } = model;
+  const { h0, g0 } = model;
   const spacing = options.spacing_m ?? district.candidateRules?.spacing_new_m ?? 250;
+  const pinGap = options.pin_gap_m ?? district.candidateRules?.min_gap_existing_m ?? 200;   // 내 핀과 이보다 가까운 후보지는 추천에서 뺀다
   const weight = model.population.weight_per_resident;
   const F = weight * P.weekdays_per_year;                          // 표본 하루 → 자치구 연간
   const capPerStation = 2 * P.ops_weekday_rentals / P.ops_stations;  // 대여 + 반납, 평일
@@ -98,24 +106,63 @@ export function createNegotiator(engine, district, options = {}) {
   });
   const dpAt = (i, a) => { const e = wTT[i] * Math.exp(model.slope[i] * (a - a0[i])); return e / (other[i] + e) - pBase[i]; };
 
-  // 후보지별로 영향을 받을 수 있는 주민(설치 전보다 가까운 주민)만 추려 둔다
+  let Dcc = null;
+  const gap = (c1, c2) => { Dcc ??= distanceMatrix(cands.map(c => [c.lon, c.lat]), cands); return Dcc[c1 * C + c2]; };
+
+  // 이름표: 같은 이름의 후보지가 여럿이라 행정동을 붙이고, 그래도 겹치면 번호를 단다
+  const labels = (() => {
+    const groups = new Map();
+    const dongOf = c => (!c.admin_dong || c.admin_dong === '해당없음' ? '' : c.admin_dong);      // 행정동 자료가 없는 자치구는 이름만 쓴다
+    cands.forEach((c, k) => { const key = `${c.name}|${dongOf(c)}`; (groups.get(key) ?? groups.set(key, []).get(key)).push(k); });
+    const out = new Array(C);
+    for (const ks of groups.values()) ks.forEach((k, order) => {
+      const c = cands[k], dong = dongOf(c);
+      const tag = ks.length > 1 ? `${dong}${dong ? ' ' : ''}${order + 1}번` : dong;
+      out[k] = tag ? `${c.name}(${tag})` : c.name;
+    });
+    return out;
+  })();
+
+  return { engine, district, opt, model, P, nRes, cands, C, spacing, pinGap, weight, F, capPerStation, lv, unitCost, active, cOff, cLca, dpAt, gap, labels };
+}
+
+// --- 한 가지 핀 조합(fixed)에 대한 탐색 · 수치 · 협상. 핀이 없으면(fixed = []) 설치 전이 기준선이다 ---------------
+function createContext(shared, fixed) {
+  const { engine, district, opt, model, P, nRes, cands, C, spacing, pinGap, weight, F, capPerStation, unitCost, active, cOff, cLca, dpAt, gap, labels } = shared;
+  const { Dh, Dp, h0, g0 } = model;
+  const M = fixed.length;
+  const pinIdx = fixed.map((_, k) => C + k);               // 계산 엔진과 같은 번호: 후보지 수 C부터 이어 붙인다
+  const pinLabel = fixed.map(p => p.label);
+
+  // 기준선: 기존 대여소 + 내 핀. 핀에서 pinGap 안에 있는 후보지는 추천 대상에서 뺀다.
+  let hB = h0, gB = g0, hiB = null, giB = null, pinDist = null;
+  const blocked = new Uint8Array(C);
+  if (M) {
+    const r0 = engine.evaluate([], { bootstrap: false, extra: fixed });
+    hB = r0.dist.h; gB = r0.dist.g; hiB = r0.dist.hi; giB = r0.dist.gi;
+    const Dpc = distanceMatrix(fixed.map(p => [p.lon, p.lat]), cands);
+    pinDist = new Float64Array(C).fill(Infinity);
+    for (let k = 0; k < M; k++) for (let c = 0; c < C; c++) if (Dpc[k * C + c] < pinDist[c]) pinDist[c] = Dpc[k * C + c];
+    for (let c = 0; c < C; c++) if (pinDist[c] < pinGap) blocked[c] = 1;
+  }
+
+  // 후보지별로 영향을 받을 수 있는 주민(기준선보다 가까운 주민)만 추려 둔다
   const near = new Array(C);
   const pool = [];
   for (let c = 0; c < C; c++) {
     const hit = [];
-    for (const i of active) if (Dh[i * C + c] < h0[i] || Dp[i * C + c] < g0[i]) hit.push(i);
+    if (!blocked[c]) for (const i of active) if (Dh[i * C + c] < hB[i] || Dp[i * C + c] < gB[i]) hit.push(i);
     near[c] = hit;
     if (hit.length) pool.push(c);
   }
-  let Dcc = null;
-  const gap = (c1, c2) => { Dcc ??= distanceMatrix(cands.map(c => [c.lon, c.lat]), cands); return Dcc[c1 * C + c2]; };
-  const feasible = (sel, c) => { for (const s of sel) if (s === c || gap(s, c) < spacing) return false; return true; };
-  const isFeasibleSet = sel => sel.every((c, k) => c >= 0 && sel.slice(k + 1).every(s => s !== c && gap(s, c) >= spacing));
+  const feasible = (sel, c) => { if (blocked[c]) return false; for (const s of sel) if (s === c || gap(s, c) < spacing) return false; return true; };
+  const isFeasibleSet = sel => sel.every((c, k) => c >= 0 && !blocked[c] && sel.slice(k + 1).every(s => s !== c && gap(s, c) >= spacing));
 
   // 예산 잣대: 대여소마다 평일 대여·반납이 상한(기존 평균의 대여 + 반납)을 넘지 못한다고 보고,
   // 넘는 대여소를 쓰는 주민의 증분은 그 비율만큼만 실현된다고 센다(집 쪽·목적지 쪽 가운데 더 막히는 쪽 기준).
-  const load = new Float64Array(C), sd = new Float64Array(nRes), sh = new Int32Array(nRes), sg = new Int32Array(nRes);
+  const load = new Float64Array(C + M), sd = new Float64Array(nRes), sh = new Int32Array(nRes), sg = new Int32Array(nRes);
   function cappedOff(d, hi, gi, stations) {
+    for (const c of pinIdx) load[c] = 0;
     for (const c of stations) load[c] = 0;
     for (const i of active) {
       if (!(d[i] > 0)) continue;
@@ -133,20 +180,24 @@ export function createNegotiator(engine, district, options = {}) {
     }
     return sum;
   }
+  // 주민별 상태. 거리는 기준선(기존 + 내 핀)에서 출발하고, 확률 변화 d는 언제나 설치 전과 견준 값이다.
   function stateOf(sel) {
-    const h = Float64Array.from(h0), g = Float64Array.from(g0), d = new Float64Array(nRes);
-    const hi = new Int32Array(nRes).fill(-1), gi = new Int32Array(nRes).fill(-1);
+    const h = Float64Array.from(hB), g = Float64Array.from(gB), d = new Float64Array(nRes);
+    const hi = hiB ? Int32Array.from(hiB) : new Int32Array(nRes).fill(-1), gi = giB ? Int32Array.from(giB) : new Int32Array(nRes).fill(-1);
     let trips = 0, off = 0, lca = 0;
     for (const i of active) {
-      let hh = h0[i], gg = g0[i];
+      let hh = hB[i], gg = gB[i];
       for (const c of sel) { const a = Dh[i * C + c]; if (a < hh) { hh = a; hi[i] = c; } const b = Dp[i * C + c]; if (b < gg) { gg = b; gi[i] = c; } }
       h[i] = hh; g[i] = gg;
       if (hh !== h0[i] || gg !== g0[i]) { d[i] = dpAt(i, hh + gg); trips += d[i]; off += d[i] * cOff[i]; lca += d[i] * cLca[i]; }
     }
     return { sel, h, g, hi, gi, d, trips, off, lca };
   }
-  const finish = (trips, off, lca, capped) => ({ carbon: lca * F / 1e6, welfare: trips * P.legs_per_day * F, budget: capped * F / 1e6, official: off * F / 1e6 });
+  // 점수는 "내 핀 위에 더 얹는 효과"다: 내 핀만 놓은 값(zero)을 뺀다. 핀이 없으면 zero가 모두 0이라 값이 그대로다.
+  let zero = { trips: 0, off: 0, lca: 0, capped: 0 };
+  const finish = (trips, off, lca, capped) => ({ carbon: (lca - zero.lca) * F / 1e6, welfare: (trips - zero.trips) * P.legs_per_day * F, budget: (capped - zero.capped) * F / 1e6, official: (off - zero.off) * F / 1e6 });
   const scoresOf = sel => { const s = stateOf(sel); return finish(s.trips, s.off, s.lca, cappedOff(s.d, s.hi, s.gi, sel)); };
+  if (M) { const s = stateOf([]); zero = { trips: s.trips, off: s.off, lca: s.lca, capped: cappedOff(s.d, s.hi, s.gi, []) }; }
   function scoresWith(state, c) {
     let { trips, off, lca } = state;
     sd.set(state.d); sh.set(state.hi); sg.set(state.gi);
@@ -231,10 +282,14 @@ export function createNegotiator(engine, district, options = {}) {
   }
   // 전략 A(5편 select_strategy_a): 대중교통 거점 가운데 기존·신규 대여소와 500m 이상 떨어진 곳을 주변 상권·업무 시설이 많은 순으로.
   // 모자라면 이격 기준을 단계적으로 낮춘다. 후보지에 transit_hub·nearest_existing_m·density_300m 이 있어야 한다.
+  const densityOrder = () => {
+    const dens = c => cands[c].density_300m ?? 0, far = c => cands[c].nearest_existing_m ?? 0;
+    return cands.map((_, c) => c).sort((p, q) => (dens(q) - dens(p)) || (far(q) - far(p)) || (cands[p].id < cands[q].id ? -1 : cands[p].id > cands[q].id ? 1 : 0));
+  };
   function strategyA(k) {
     const ladder = district.candidateRules?.spacing_a_ladder_m ?? [500, 400, 300, 250];
-    const dens = c => cands[c].density_300m ?? 0, far = c => cands[c].nearest_existing_m ?? 0;
-    const order = cands.map((_, c) => c).sort((p, q) => (dens(q) - dens(p)) || (far(q) - far(p)) || (cands[p].id < cands[q].id ? -1 : cands[p].id > cands[q].id ? 1 : 0));
+    const far = c => cands[c].nearest_existing_m ?? 0;
+    const order = densityOrder();
     const sel = [];
     for (const step of ladder) {
       for (const c of order) {
@@ -246,6 +301,23 @@ export function createNegotiator(engine, district, options = {}) {
     }
     return sel;
   }
+  // 전략 A·B·C(5편과 같은 규칙). 5편은 조건에 맞는 곳이 모자라면(A) 또는 더 놓아도 순감축이 늘지 않으면(C) K곳을 다 채우지 않는다.
+  // fill: 같은 곳수로 견줄 수 있게 모자란 만큼을 채운다. A는 거점 조건을 풀고 같은 순서(주변 시설이 많은 순)로, C는 순감축이 가장 덜 줄어드는 곳부터.
+  //       5편 규칙만으로 K곳이 다 나오면 fill 여부와 상관없이 결과가 같다.
+  function strategySel(key, k, fill = false) {
+    let sel;
+    if (key === 'A') {
+      sel = strategyA(k);
+      if (fill && sel.length < k) for (const c of densityOrder()) { if (sel.length >= k) break; if (feasible(sel, c)) sel.push(c); }
+    } else if (key === 'B') {
+      sel = optimize(s => [s.welfare], k, false);
+    } else if (key === 'C') {
+      const objective = s => [s.official];
+      sel = optimize(objective, k, true);
+      while (fill && sel.length < k) { const b = bestAddition(sel, objective); if (!b) break; sel.push(b.c); }
+    } else return [];
+    return sel;
+  }
 
   // 자기 잣대에 대한 기여(하나를 뺐을 때 줄어드는 양)가 큰 순
   function orderByContribution(sel, key) {
@@ -254,33 +326,21 @@ export function createNegotiator(engine, district, options = {}) {
     return sel.slice().sort((p, q) => (contrib.get(q) - contrib.get(p)) || (cands[p].id < cands[q].id ? -1 : 1));
   }
 
-  // --- 이름표: 같은 이름의 후보지가 여럿이라 행정동을 붙이고, 그래도 겹치면 번호를 단다 ---------------------
-  const labels = (() => {
-    const groups = new Map();
-    const dongOf = c => (!c.admin_dong || c.admin_dong === '해당없음' ? '' : c.admin_dong);      // 행정동 자료가 없는 자치구는 이름만 쓴다
-    cands.forEach((c, k) => { const key = `${c.name}|${dongOf(c)}`; (groups.get(key) ?? groups.set(key, []).get(key)).push(k); });
-    const out = new Array(C);
-    for (const ks of groups.values()) ks.forEach((k, order) => {
-      const c = cands[k], dong = dongOf(c);
-      const tag = ks.length > 1 ? `${dong}${dong ? ' ' : ''}${order + 1}번` : dong;
-      out[k] = tag ? `${c.name}(${tag})` : c.name;
-    });
-    return out;
-  })();
   const idx = id => model.candidateIndex(id);
   const idsOf = sel => sel.map(c => cands[c].id);
   const names = sel => list(sel.map(c => labels[c]));
 
-
   // --- 화면에 적을 수치: 계산 엔진의 값 --------------------------------------------------------
+  // 절대 수치(lca_t · trips · cost_krw …)는 내 핀까지 넣은 배치 전체의 값이고, scores만 내 핀 위에 더 얹는 효과다.
   const summaries = new Map();
+  let zeroScores = { carbon: 0, welfare: 0, budget: 0 };
   function summarize(sel) {
     const key = sel.slice().sort((p, q) => p - q).join(',');
     if (summaries.has(key)) return summaries.get(key);
-    const r = engine.evaluate(idsOf(sel), { bootstrap: false });
+    const r = engine.evaluate(idsOf(sel), M ? { bootstrap: false, extra: fixed } : { bootstrap: false });
     const a = r.annual, m = r.metrics, th = a.throughput;
     // 대여소별 하루 대여·반납과, 대여소마다 상한을 넣은 공식 순감축(엔진의 주민별 기여로 계산)
-    const loads = new Map(sel.map(c => [c, 0]));
+    const loads = new Map([...sel, ...pinIdx].map(c => [c, 0]));
     for (let i = 0; i < nRes; i++) {
       if (!(r.dp[i] > 0)) continue;
       const e = P.legs_per_day * r.dp[i] * weight;
@@ -298,15 +358,16 @@ export function createNegotiator(engine, district, options = {}) {
       if (h0[i] > opt.blind_m || g0[i] > opt.blind_m) { blind0++; if (r.dist.h[i] > opt.blind_m || r.dist.g[i] > opt.blind_m) blind1++; }
     });
     const capped = cappedG * engine.yearly / 1e6;
-    const heaviest = [...loads].sort((p, q) => q[1] - p[1])[0] ?? null;
+    const heaviestOf = among => { const top = [...loads].filter(([c]) => among.includes(c)).sort((p, q) => q[1] - p[1])[0]; return top ? { c: top[0], label: top[0] >= C ? pinLabel[top[0] - C] : labels[top[0]], load_per_day: top[1], ratio: top[1] / capPerStation } : null; };
     const out = {
-      sel: sel.slice(), ids: idsOf(sel), n: sel.length, result: r, loads,
-      scores: { carbon: a.er_lca_direct_t, welfare: a.delta_trips_per_year, budget: capped },
+      sel: sel.slice(), ids: idsOf(sel), n: sel.length, n_total: sel.length + M, result: r, loads,
+      scores: { carbon: a.er_lca_direct_t - zeroScores.carbon, welfare: a.delta_trips_per_year - zeroScores.welfare, budget: capped - zeroScores.budget },
       lca_t: a.er_lca_direct_t, lca_survey_t: a.er_lca_survey_t, official_t: a.er_official_direct_t, official_survey_t: a.er_official_survey_t,
       trips: a.delta_trips_per_year, car_share_pct: m.share_car_candidates_pct, walk_bike_pct: m.share_walk_bike_pct, transit_pct: m.share_transit_pct,
+      car_share_pkm_pct: m.share_car_pkm_pct, breakeven_lca_pct: m.breakeven_car_share_lca_pct,      // 화면의 '승용차 대체 비중'·'LCA 손익분기'와 같은 정의(인km 기준)
       cost_krw: a.annual_cost_krw, per_station_per_day: th.induced_per_station_per_day, cap_per_station: th.per_station,
       capped_t: capped, cost_per_capped_t: capped > 0 ? a.annual_cost_krw / capped : null, cost_per_official_t: a.cost_per_t__er_official_direct_t,
-      heaviest: heaviest ? { c: heaviest[0], label: labels[heaviest[0]], load_per_day: heaviest[1], ratio: heaviest[1] / capPerStation } : null,
+      heaviest: heaviestOf(sel), heaviest_pin: heaviestOf(pinIdx),
       over_cap: [...loads].filter(([, v]) => v > capPerStation).length,
       improved, improved_car: improvedCar, blind_before: blind0, blind_after: blind1,
       hubs: sel.filter(c => cands[c].transit_hub).length, gaps: sel.filter(c => (cands[c].nearest_existing_m ?? 0) >= opt.gap_m).length,
@@ -314,21 +375,26 @@ export function createNegotiator(engine, district, options = {}) {
     summaries.set(key, out);
     return out;
   }
+  // 내 핀만 놓은 배치(추천 0곳). 이 값이 scores의 0점이다.
+  let pinsOnly = null;
+  if (M) { pinsOnly = summarize([]); zeroScores = { carbon: pinsOnly.lca_t, welfare: pinsOnly.trips, budget: pinsOnly.capped_t }; pinsOnly.scores = { carbon: 0, welfare: 0, budget: 0 }; }
+
   // 집합 안에서 한 곳이 하는 일: 빼면 줄어드는 양, 이 대여소를 쓰게 되는 주민, 하루 대여·반납
   function siteFacts(sel, c) {
     const full = summarize(sel), rest = summarize(sel.filter(x => x !== c));
     const r = full.result;
-    let users = 0, carUsers = 0;
+    let users = 0, carUsers = 0, blindUsers = 0;
     model.residents.forEach((res, i) => {
       if (!(r.dp[i] > 0) || (r.dist.hi[i] !== c && r.dist.gi[i] !== c)) return;
       users++; if (res.direct_car) carUsers++;
+      if (h0[i] > opt.blind_m || g0[i] > opt.blind_m) blindUsers++;
     });
     const cand = cands[c], load = full.loads.get(c) ?? 0;
     return {
       id: cand.id, label: labels[c], name: cand.name, dong: cand.admin_dong ?? null, category: cand.category ?? null,
-      transit_hub: Boolean(cand.transit_hub), nearest_existing_m: cand.nearest_existing_m ?? null,
+      transit_hub: Boolean(cand.transit_hub), nearest_existing_m: cand.nearest_existing_m ?? null, nearest_pin_m: pinDist ? pinDist[c] : null,
       marginal: { carbon: full.scores.carbon - rest.scores.carbon, welfare: full.scores.welfare - rest.scores.welfare, budget: full.scores.budget - rest.scores.budget, official: full.official_t - rest.official_t },
-      users, car_users: carUsers, load_per_day: load, load_ratio: load / capPerStation,
+      users, car_users: carUsers, blind_users: blindUsers, load_per_day: load, load_ratio: load / capPerStation,
     };
   }
 
@@ -336,19 +402,29 @@ export function createNegotiator(engine, district, options = {}) {
   const cache = new Map();
   const A = AGENTS;
   const won = v => (Math.abs(v) >= 1e8 ? `${num(v / 1e8, 2)}억 원` : `${num(man(v))}만 원`);
+  const blockedIds = idsOf([...blocked.keys()].filter(c => blocked[c]));
+  const fixedInfo = () => ({ count: M, labels: pinLabel.slice(), gap_m: pinGap, blocked: blockedIds, base: pinsOnly });
+  // 수치 앞에 붙이는 말: 내 핀이 있으면 화면의 수치는 내 핀까지 넣은 배치 전체의 값이다
+  const WITH = M ? `내 핀 ${M}곳과 합쳐 ` : '';
+  const ONTOP = M ? '내 핀 위에 ' : '';
 
   function negotiate(nWanted = N_DEFAULT) {
     const n = Math.min(N_MAX, Math.max(N_MIN, Math.round(nWanted)));
     if (cache.has(n)) return cache.get(n);
     const t0 = (globalThis.performance ?? Date).now();
-    const stored = key => (district.summary?.strategies?.[key]?.[String(n)] ?? []).map(idx).filter(c => c >= 0);
+    if (blockedIds.length === C) { const r = nothingLeft(n); cache.set(n, r); return r; }      // 더 놓을 수 있는 후보지가 하나도 없을 때
+    const stored = key => (M ? [] : (district.summary?.strategies?.[key]?.[String(n)] ?? []).map(idx).filter(c => c >= 0));
+    // 단독안 탐색의 출발점으로 쓰는 전략 B·C. 자료에 미리 계산한 것이 없으면 같은 규칙으로 여기서 계산한다.
+    // 그래야 요약 파일이 있는 구와 없는 구(표준 자료 네 파일만 있는 구)가 같은 자료에서 같은 합의안을 낸다.
+    const seeds = {};
+    const seed = key => (seeds[key] ??= stored(key).length ? stored(key) : strategySel(key, n));
     const objOf = key => s => [s[key]];
 
     // 단독안: 각자 자기 잣대만으로 고른 N곳(서로의 해에서도 출발해 더 좋은 해가 없는지 본다)
     let solo = {
-      carbon: optimize(objOf('carbon'), n, true, [stored('C')]),
-      welfare: optimize(objOf('welfare'), n, false, [stored('B')]),
-      budget: optimize(objOf('budget'), n, true, [stored('C')]),
+      carbon: optimize(objOf('carbon'), n, true, [seed('C')]),
+      welfare: optimize(objOf('welfare'), n, false, [seed('B')]),
+      budget: optimize(objOf('budget'), n, true, [seed('C')]),
     };
     solo = {
       carbon: optimize(objOf('carbon'), n, true, [solo.carbon, solo.budget, solo.welfare]),
@@ -376,25 +452,34 @@ export function createNegotiator(engine, district, options = {}) {
     const three = u => `탄소감축 ${pct(u.carbon)}, 교통복지 ${pct(u.welfare)}, 예산효율 ${pct(u.budget)}`;
 
     const rounds = [];
-    let serial = 0;
+    let serial = 0, compactInfo = null;
     const say = (round, agent, kind, text, sites = [], facts = {}, to = null) => {
       // sites: 문장에 이름이 실제로 나오는 후보지(화면에서 눌러 지도로 갈 수 있다)
-      const m = { id: `m${++serial}`, agent, kind, text, sites: [...new Set(sites)].filter(c => text.includes(labels[c])).map(c => cands[c].id), facts, to };
+      const m = { id: `m${++serial}`, agent, kind, text, sites: [...new Set(sites)].filter(c => c < C && text.includes(labels[c])).map(c => cands[c].id), facts, to };
       round.messages.push(m);
       return m;
     };
     const same = (p, q) => p.length === q.length && p.every(c => q.includes(c));
 
     // ===== 1라운드: 단독안 발표 =====
-    const r1 = { id: 'r1', title: '1라운드 · 각자의 단독안', lead: `세 에이전트가 자기 잣대만으로 고른 ${n}곳을 내놓습니다.`, messages: [] };
+    const r1 = { id: 'r1', title: '1라운드 · 각자의 단독안', lead: M ? `내 핀 ${M}곳이 이미 놓였다고 보고, 세 에이전트가 자기 잣대만으로 고른 나머지 ${n}곳을 내놓습니다.` : `세 에이전트가 자기 잣대만으로 고른 ${n}곳을 내놓습니다.`, messages: [] };
     rounds.push(r1);
+    if (M) {
+      const b = pinsOnly;
+      say(r1, 'mediator', 'mediate',
+        `${list(pinLabel)} ${M}곳은 이미 놓인 것으로 보고 나머지 ${n}곳을 정합니다. 내 핀만 놓은 배치는 추가 이용 연 ${num(man(b.trips), 1)}만 건, 확장 LCA 순감축 연 ${sgn(b.lca_t)} t입니다.`
+        + `${blockedIds.length ? ` 내 핀에서 ${num(pinGap)}m 안에 있는 후보지 ${blockedIds.length}곳은 같은 수요를 나눠 갖는 자리라 처음부터 뺍니다.` : ''} 만족도는 내 핀 위에 더 얹는 효과로 잽니다.`,
+        [], { fixed_pins: M, pins_only: { trips: b.trips, lca_t: b.lca_t, official_t: b.official_t, capped_t: b.capped_t }, blocked_candidates: blockedIds.length, pin_gap_m: pinGap });
+    }
     {
       const s = S.carbon, carRes = model.residents.map((r, i) => (r.base_alt === 'car' && r.model ? i : -1)).filter(i => i >= 0);
       const stick = carRes.length ? carRes.reduce((acc, i) => acc + engine.asis.P[i][3], 0) / carRes.length : null;
       const fewer = s.n < n ? ` ${n}곳을 다 채우지 않았습니다. 더 놓으면 순감축이 줄어듭니다.` : '';
+      const opening = stick !== null ? `승용차로 다니는 주민 ${carRes.length}명은 지금도 ${num(stick * 100, 1)}%가 다시 승용차를 고릅니다. 이 사람들이 갈아타는 곳에 놓아야 감축이 생깁니다. ` : '';
       say(r1, 'carbon', 'propose',
-        `${stick !== null ? `승용차로 다니는 주민 ${carRes.length}명은 지금도 ${num(stick * 100, 1)}%가 다시 승용차를 고릅니다. 이 사람들이 갈아타는 곳에 놓아야 감축이 생깁니다. ` : ''}`
-        + `제 안은 ${names(s.sel)} ${s.n}곳입니다.${fewer} 늘어나는 이용의 ${num(s.car_share_pct, 1)}%가 승용차를 타던 사람이고, 자전거 제조·유지보수 배출까지 뺀 확장 LCA 순감축이 연 ${sgn(s.lca_t)} t입니다.`,
+        s.n === 0
+          ? `${opening}제 잣대로는 ${ONTOP}더 놓을 곳이 없습니다. 후보지 어디를 더해도 확장 LCA 순감축이 줄어듭니다.${M ? ` 내 핀만 놓은 배치의 확장 LCA 순감축은 연 ${sgn(s.lca_t)} t입니다.` : ''}`
+          : `${opening}제 안은 ${names(s.sel)} ${s.n}곳입니다.${fewer} ${WITH}늘어나는 이용의 ${num(s.car_share_pct, 1)}%가 승용차를 타던 사람이고, 자전거 제조·유지보수 배출까지 뺀 확장 LCA 순감축이 연 ${sgn(s.lca_t)} t입니다.`,
         s.sel, { plan: 'carbon', sites: s.sel.map(c => labels[c]), car_stickiness_pct: stick === null ? null : stick * 100, car_residents: carRes.length, car_share_pct: s.car_share_pct, lca_t: s.lca_t, official_t: s.official_t });
     }
     {
@@ -402,18 +487,22 @@ export function createNegotiator(engine, district, options = {}) {
       const blind = s.blind_before ? ` 집이나 목적지에서 대여소까지 ${opt.blind_m}m 넘게 걷던 주민 ${s.blind_before}명 가운데 ${s.blind_before - s.blind_after}명이 ${opt.blind_m}m 안으로 들어옵니다.` : '';
       const hub = s.hubs ? ` ${s.hubs}곳은 버스정류장이나 지하철역 앞이라 환승에 바로 쓸 수 있습니다.` : '';
       say(r1, 'welfare', 'propose',
-        `따릉이는 탄소 사업이기 전에 생활 교통입니다. 제 안은 ${names(s.sel)} ${s.n}곳입니다. 추가 이용이 연 ${num(man(s.trips), 1)}만 건으로 가장 많고, 주민 ${s.improved}명의 대여소가 가까워집니다.${blind}${hub}`,
+        `따릉이는 탄소 사업이기 전에 생활 교통입니다. 제 안은 ${names(s.sel)} ${s.n}곳입니다. ${WITH}추가 이용이 연 ${num(man(s.trips), 1)}만 건으로 가장 많고, 주민 ${s.improved}명의 대여소가 가까워집니다.${blind}${hub}`,
         s.sel, { plan: 'welfare', sites: s.sel.map(c => labels[c]), trips: s.trips, improved: s.improved, blind_before: s.blind_before, blind_resolved: s.blind_before - s.blind_after, hubs: s.hubs });
     }
     {
       const s = S.budget;
-      // 압축안: 자기 안의 앞쪽 몇 곳만으로 상한 적용 순감축의 대부분을 얻는지
+      // 압축안: 자기 안의 앞쪽 몇 곳만으로 (내 핀 위에 더해지는) 상한 적용 순감축의 대부분을 얻는지
       let m = s.n;
-      if (s.capped_t > 0) for (let k = 1; k <= s.n; k++) if (summarize(solo.budget.slice(0, k)).capped_t >= opt.phase1_share * s.capped_t) { m = k; break; }
-      const compact = m < s.n ? ` 앞의 ${m}곳만 놓아도 그 ${num(100 * summarize(solo.budget.slice(0, m)).capped_t / s.capped_t)}%를 얻습니다. 곳수는 적을수록 좋다는 것이 제 입장입니다.` : '';
+      if (s.scores.budget > 0) for (let k = 1; k <= s.n; k++) if (summarize(solo.budget.slice(0, k)).scores.budget >= opt.phase1_share * s.scores.budget) { m = k; break; }
+      compactInfo = { sites: m, share: s.scores.budget > 0 && m >= 1 ? summarize(solo.budget.slice(0, m)).scores.budget / s.scores.budget : null };
+      const compact = m < s.n ? ` 앞의 ${m}곳만 놓아도 ${M ? '더해지는 감축의' : '그'} ${num(100 * summarize(solo.budget.slice(0, m)).scores.budget / s.scores.budget)}%를 얻습니다. 곳수는 적을수록 좋다는 것이 제 입장입니다.` : '';
+      const dup = M && blockedIds.length ? ` 내 핀에서 ${num(pinGap)}m 안의 후보지 ${blockedIds.length}곳은 중복 투자라 뺐습니다.` : '';
+      const opening = `대여소 1곳을 굴리는 데 연 ${won(unitCost)}이 듭니다(운영비 ${won(P.station_opex_krw)}에 자전거 ${P.bikes_per_station}대의 감가). 기존 대여소는 평일 하루 평균 ${num(P.ops_weekday_rentals / P.ops_stations, 1)}건을 빌려 줍니다. 새 대여소도 그만큼, 곧 대여와 반납을 합쳐 하루 ${num(capPerStation)}건까지만 처리한다고 보고 넘치는 수요는 실적으로 치지 않겠습니다. `;
       say(r1, 'budget', 'propose',
-        `대여소 1곳을 굴리는 데 연 ${won(unitCost)}이 듭니다(운영비 ${won(P.station_opex_krw)}에 자전거 ${P.bikes_per_station}대의 감가). 기존 대여소는 평일 하루 평균 ${num(P.ops_weekday_rentals / P.ops_stations, 1)}건을 빌려 줍니다. 새 대여소도 그만큼, 곧 대여와 반납을 합쳐 하루 ${num(capPerStation)}건까지만 처리한다고 보고 넘치는 수요는 실적으로 치지 않겠습니다. `
-        + `그렇게 세면 제 안 ${names(s.sel)} ${s.n}곳이 가장 쌉니다. 상한 적용 순감축 연 ${sgn(s.capped_t)} t, 톤당 ${s.cost_per_capped_t ? won(s.cost_per_capped_t) : '값 없음'}입니다.${compact}`,
+        s.n === 0
+          ? `${opening}그렇게 세면 ${ONTOP}어디를 더해도 상한 적용 순감축이 늘지 않습니다. 제 잣대로는 더 놓지 않는 편이 가장 쌉니다.${dup}`
+          : `${opening}그렇게 세면 제 안 ${names(s.sel)} ${s.n}곳이 가장 쌉니다. ${WITH}상한 적용 순감축 연 ${sgn(s.capped_t)} t, 톤당 ${s.cost_per_capped_t ? won(s.cost_per_capped_t) : '값 없음'}입니다.${compact}${dup}`,
         s.sel, { plan: 'budget', sites: s.sel.map(c => labels[c]), unit_cost_krw: unitCost, rentals_per_station_per_weekday: P.ops_weekday_rentals / P.ops_stations, cap_rentals_plus_returns: capPerStation, capped_t: s.capped_t, cost_per_capped_t: s.cost_per_capped_t, cost_krw: s.cost_krw, compact_sites: m });
     }
     {
@@ -430,7 +519,7 @@ export function createNegotiator(engine, district, options = {}) {
     }
 
     // ===== 2라운드: 서로의 안 평가 =====
-    const r2 = { id: 'r2', title: '2라운드 · 서로의 안 검증', lead: '각자 자기 잣대로 다른 안을 재고 반박합니다.', messages: [] };
+    const r2 = { id: 'r2', title: '2라운드 · 서로의 안 따져 보기', lead: '각자 자기 잣대로 다른 안을 재고 반박합니다.', messages: [] };
     rounds.push(r2);
     const matrix = {};
     for (const k of ADVOCATES) matrix[k] = U(solo[k]);
@@ -443,8 +532,8 @@ export function createNegotiator(engine, district, options = {}) {
         const tail = w.f.marginal.carbon < 0
           ? ` 특히 ${w.f.label} 대여소는 쓰게 될 주민 ${w.f.users}명 가운데 승용차를 타던 사람이 ${w.f.car_users ? `${w.f.car_users}명뿐이라` : '없어서'}, 넣으면 LCA 순감축이 ${num(-w.f.marginal.carbon, 1)} t 줄어듭니다.` : '';
         say(r2, 'carbon', 'object',
-          `교통복지 안은 이용은 가장 많지만, 늘어나는 이용의 ${num(s.car_share_pct, 1)}%만 승용차를 타던 사람입니다. 나머지는 걷거나 대중교통을 타던 사람이라 감축은 없고 자전거 제조·재배치 배출만 늘어납니다. `
-          + `${s.lca_t < 0 ? `확장 LCA로는 연 ${num(-s.lca_t, 1)} t 순배출입니다.` : `확장 LCA 순감축이 연 ${sgn(s.lca_t)} t로 제 안의 ${pct(u.carbon)}입니다.`}${tail}`,
+          `교통복지 안은 이용은 가장 많지만, ${WITH}늘어나는 이용의 ${num(s.car_share_pct, 1)}%만 승용차를 타던 사람입니다. 나머지는 걷거나 대중교통을 타던 사람이라 감축은 없고 자전거 제조·재배치 배출만 늘어납니다. `
+          + `${s.lca_t < 0 ? `확장 LCA로는 연 ${num(-s.lca_t, 1)} t 순배출입니다.` : M ? (s.scores.carbon < 0 ? `확장 LCA 순감축이 연 ${sgn(s.lca_t)} t로, 내 핀만 놓았을 때보다 ${num(-s.scores.carbon, 1)} t 줄어듭니다.` : `확장 LCA 순감축이 연 ${sgn(s.lca_t)} t이고, 내 핀 위에 더해지는 몫은 제 안의 ${pct(u.carbon)}입니다.`) : `확장 LCA 순감축이 연 ${sgn(s.lca_t)} t로 제 안의 ${pct(u.carbon)}입니다.`}${tail}`,
           tail ? [w.c] : [], { target_plan: 'welfare', car_share_pct: s.car_share_pct, walk_bike_pct: s.walk_bike_pct, transit_pct: s.transit_pct, lca_t: s.lca_t, satisfaction: u.carbon, worst_site: tail ? { site: w.f.label, users: w.f.users, car_users: w.f.car_users, lca_change_t: w.f.marginal.carbon } : null }, 'welfare');
       }
     }
@@ -455,7 +544,7 @@ export function createNegotiator(engine, district, options = {}) {
         const fewer = s.improved < mine.improved ? ` 대여소가 가까워지는 주민도 ${s.improved}명으로 제 안(${mine.improved}명)보다 적습니다.` : '';
         const left = s.blind_after > mine.blind_after ? ` ${opt.blind_m}m 넘게 걷던 주민 ${s.blind_before}명 가운데 ${s.blind_after}명이 그대로 남습니다(제 안은 ${mine.blind_after}명).` : '';
         say(r2, 'welfare', 'object',
-          `탄소감축 안은 추가 이용이 연 ${num(man(s.trips), 1)}만 건으로 제 안의 ${pct(u.welfare)}입니다.${fewer}${left} 승용차를 타던 사람만 보고 고르면 버스와 도보로 다니는 주민은 계속 멀리 걷습니다.`,
+          `${M ? `탄소감축 안은 ${WITH}추가 이용이 연 ${num(man(s.trips), 1)}만 건이고, 내 핀 위에 더해지는 몫은 제 안의 ${pct(u.welfare)}입니다.` : `탄소감축 안은 추가 이용이 연 ${num(man(s.trips), 1)}만 건으로 제 안의 ${pct(u.welfare)}입니다.`}${fewer}${left} 승용차를 타던 사람만 보고 고르면 버스와 도보로 다니는 주민은 계속 멀리 걷습니다.`,
           [], { target_plan: 'carbon', trips: s.trips, satisfaction: u.welfare, improved: s.improved, improved_in_own_plan: mine.improved, blind_left: s.blind_after, blind_left_in_own_plan: mine.blind_after }, 'carbon');
       }
     }
@@ -465,11 +554,11 @@ export function createNegotiator(engine, district, options = {}) {
       const parts = [], cite = [];
       if (!same(solo.welfare, solo.budget)) {
         const hv = w.heaviest;
-        parts.push(`${hv && hv.ratio > 1 ? `교통복지 안의 ${hv.label} 대여소에는 하루 대여·반납 ${num(hv.load_per_day)}건이 몰려야 합니다. 상한의 ${num(hv.ratio, 1)}배입니다. ` : ''}대여소마다 상한을 넣으면 교통복지 안은 ${kept(w)}.`);
+        parts.push(`${hv && hv.ratio > 1 ? `교통복지 안의 ${hv.label} 대여소에는 하루 대여·반납 ${num(hv.load_per_day)}건이 몰려야 합니다. 상한의 ${num(hv.ratio, 1)}배입니다. ` : ''}대여소마다 상한을 넣으면 교통복지 안은 ${WITH}${kept(w)}.`);
         if (hv && hv.ratio > 1) cite.push(hv.c);
       }
-      if (!same(solo.carbon, solo.budget) && !same(solo.carbon, solo.welfare)) parts.push(`탄소감축 안은 ${kept(c)}.`);
-      parts.push(`제 안은 톤당 ${mine.cost_per_capped_t ? won(mine.cost_per_capped_t) : '–'}입니다.`);
+      if (!same(solo.carbon, solo.budget) && !same(solo.carbon, solo.welfare)) parts.push(`탄소감축 안은 ${WITH}${kept(c)}.`);
+      parts.push(`제 안은 ${WITH}톤당 ${mine.cost_per_capped_t ? won(mine.cost_per_capped_t) : '–'}입니다.`);
       say(r2, 'budget', 'object', parts.join(' '), cite,
         { welfare_plan: { official_t: w.official_t, capped_t: w.capped_t, cost_per_capped_t: w.cost_per_capped_t, satisfaction: matrix.welfare.budget, heaviest_site: w.heaviest ? { site: w.heaviest.label, load_per_day: w.heaviest.load_per_day, times_cap: w.heaviest.ratio } : null },
           carbon_plan: { official_t: c.official_t, capped_t: c.capped_t, cost_per_capped_t: c.cost_per_capped_t, satisfaction: matrix.carbon.budget }, own_cost_per_capped_t: mine.cost_per_capped_t });
@@ -478,7 +567,7 @@ export function createNegotiator(engine, district, options = {}) {
       const rows = ADVOCATES.map(k => `${A[k].name} 안은 ${ADVOCATES.filter(j => j !== k).map(j => `${A[j].name} ${pct(matrix[k][j])}`).join(', ')}`);
       const bestMin = Math.max(...ADVOCATES.map(k => matrix[k].min));
       say(r2, 'mediator', 'mediate',
-        `각자의 단독안을 100%로 놓고 서로의 안을 재면 이렇습니다. ${rows.join('. ')}. 어느 안을 택해도 누군가는 ${pct(bestMin)} 이하에 머뭅니다. 조정안을 만들겠습니다. 원칙은 하나입니다. 가장 불만이 큰 쪽의 만족도를 먼저 올립니다.`,
+        `${M ? '내 핀 위에 더 얹는 효과만 놓고, ' : ''}각자의 단독안을 100%로 놓고 서로의 안을 재면 이렇습니다. ${rows.join('. ')}. 어느 안을 택해도 누군가는 ${pct(bestMin)} 이하에 머뭅니다. 조정안을 만들겠습니다. 원칙은 하나입니다. 가장 불만이 큰 쪽의 만족도를 먼저 올립니다.`,
         [], { satisfaction_matrix: Object.fromEntries(ADVOCATES.map(k => [A[k].name + ' 단독안', Object.fromEntries(ADVOCATES.map(j => [A[j].name, matrix[k][j]]))])), best_min_among_solo_plans: bestMin });
     }
 
@@ -579,47 +668,59 @@ export function createNegotiator(engine, district, options = {}) {
         order.push(pick); rest = rest.filter(c => c !== pick);
       } }
     const cum = order.map((_, k) => summarize(order.slice(0, k + 1)));
+    // 1단계 권고: (내 핀 위에 더해지는) 상한 적용 순감축의 대부분을 채우는 최소 곳수
     let phase1 = order.length;
-    if (cs.capped_t > 0) for (let k = 0; k < order.length; k++) if (cum[k].capped_t >= opt.phase1_share * cs.capped_t) { phase1 = k + 1; break; }
+    if (cs.scores.budget > 0) for (let k = 0; k < order.length; k++) if (cum[k].scores.budget >= opt.phase1_share * cs.scores.budget) { phase1 = k + 1; break; }
+    const phase1Share = cs.scores.budget > 0 && phase1 >= 1 ? cum[phase1 - 1].scores.budget / cs.scores.budget : null;
     const reference = {};
-    for (const key of ['A', 'B', 'C']) { const sel = stored(key).length ? stored(key) : key === 'A' ? strategyA(n) : []; if (sel.length) reference[key] = { key, sel, u: U(sel) }; }
+    if (!M) for (const key of ['A', 'B', 'C']) { const sel = stored(key).length ? stored(key) : key === 'A' ? strategySel('A', n, true) : []; if (sel.length) reference[key] = { key, sel, u: U(sel) }; }
     const dominatedBy = [...ADVOCATES.map(k => ({ name: A[k].name + ' 단독안', u: matrix[k] })), ...Object.values(reference).map(r => ({ name: '전략 ' + r.key, u: r.u }))]
       .filter(p => p.u.carbon >= finalU.carbon && p.u.welfare >= finalU.welfare && p.u.budget >= finalU.budget && p.u.sum > finalU.sum + opt.sum_step).map(p => p.name);
     const bestSoloMin = Math.max(...ADVOCATES.map(k => matrix[k].min));
     say(r5, 'mediator', 'decide',
-      `최종 합의안은 ${names(consensus)} ${consensus.length}곳입니다. 만족도는 ${three(finalU)}이고, 최저 만족도는 단독안 가운데 가장 나았던 ${span(bestSoloMin, finalU.min)} 올랐습니다. `
+      `${M ? `내 핀 ${M}곳에 더할 ` : ''}최종 합의안은 ${names(consensus)} ${consensus.length}곳입니다. 만족도는 ${three(finalU)}이고, 최저 만족도는 단독안 가운데 가장 나았던 ${span(bestSoloMin, finalU.min)} 올랐습니다. `
       + `${dominating === 0 && !dominatedBy.length ? `한 곳을 바꾼 ${num(swapsChecked)}가지 조합과 세 단독안 가운데 세 잣대가 모두 이보다 좋은 안은 없습니다.` : `세 잣대가 모두 더 좋은 안이 ${dominating + dominatedBy.length}개 남아 있어 추가 검토가 필요합니다.`}`,
       consensus, { consensus: consensus.map(c => labels[c]), satisfaction: { 탄소감축: finalU.carbon, 교통복지: finalU.welfare, 예산효율: finalU.budget }, min_satisfaction: finalU.min, best_min_among_solo_plans: bestSoloMin, swaps_checked: swapsChecked, dominating_alternatives: dominating + dominatedBy.length });
     say(r5, 'carbon', cs.lca_t >= 0 ? 'accept' : 'warn',
-      `${cs.lca_t >= 0 ? '수용합니다.' : '조건을 달아 수용합니다.'} 확장 LCA 순감축은 연 ${sgn(cs.lca_t)} t로 제 단독안의 ${pct(finalU.carbon)}입니다. 늘어나는 이용의 ${num(cs.car_share_pct, 1)}%가 승용차를 타던 사람입니다. `
+      `${cs.lca_t >= 0 ? '수용합니다.' : '조건을 달아 수용합니다.'} ${M ? (cs.scores.carbon < 0 ? `${WITH}확장 LCA 순감축은 연 ${sgn(cs.lca_t)} t로, 내 핀만 놓았을 때보다 ${num(-cs.scores.carbon, 1)} t 줄어듭니다.` : `${WITH}확장 LCA 순감축은 연 ${sgn(cs.lca_t)} t이고, 더해지는 몫은 제 단독안의 ${pct(finalU.carbon)}입니다.`) : `확장 LCA 순감축은 연 ${sgn(cs.lca_t)} t로 제 단독안의 ${pct(finalU.carbon)}입니다.`} 늘어나는 이용의 ${num(cs.car_share_pct, 1)}%가 승용차를 타던 사람입니다. `
       + `다만 승용차 대체를 설문값 ${num(P.survey_car_share_pct, 2)}%로 낮춰 잡으면 확장 LCA로는 연 ${num(Math.abs(cs.lca_survey_t), 1)} t ${cs.lca_survey_t < 0 ? '순배출' : '순감축'}입니다. 승용차를 타던 사람이 실제로 갈아타는지 설치 뒤에 이용자 설문으로 확인해야 합니다.`,
       [], { lca_t: cs.lca_t, satisfaction: finalU.carbon, car_share_pct: cs.car_share_pct, lca_survey_t: cs.lca_survey_t, official_t: cs.official_t });
     say(r5, 'welfare', 'accept',
-      `수용합니다. 추가 이용은 연 ${num(man(cs.trips), 1)}만 건으로 제 단독안의 ${pct(finalU.welfare)}이고, 주민 ${cs.improved}명의 대여소가 가까워집니다.`
+      `${M ? `수용합니다. ${WITH}추가 이용은 연 ${num(man(cs.trips), 1)}만 건이고 더해지는 몫은 제 단독안의 ${pct(finalU.welfare)}입니다. 주민 ${cs.improved}명의 대여소가 가까워집니다.` : `수용합니다. 추가 이용은 연 ${num(man(cs.trips), 1)}만 건으로 제 단독안의 ${pct(finalU.welfare)}이고, 주민 ${cs.improved}명의 대여소가 가까워집니다.`}`
       + `${cs.blind_after ? ` 대여소까지 ${opt.blind_m}m 넘게 걷는 주민이 ${cs.blind_after}명 남습니다. 다음 차수 후보로 남겨 주십시오.` : cs.blind_before ? ` ${opt.blind_m}m 넘게 걷던 주민 ${cs.blind_before}명이 모두 ${opt.blind_m}m 안으로 들어옵니다.` : ''}`,
       [], { trips: cs.trips, satisfaction: finalU.welfare, improved: cs.improved, blind_left: cs.blind_after });
     say(r5, 'budget', 'accept',
-      `수용합니다. ${consensus.length}곳에 연 ${won(cs.cost_krw)}이 들고, 상한 적용 순감축은 연 ${sgn(cs.capped_t)} t, 톤당 ${cs.cost_per_capped_t ? won(cs.cost_per_capped_t) : '값을 낼 수 없는 수준'}입니다. `
+      (`수용합니다. ${M ? `내 핀까지 ${M + consensus.length}곳` : `${consensus.length}곳`}에 연 ${won(cs.cost_krw)}이 들고, 상한 적용 순감축은 연 ${sgn(cs.capped_t)} t, 톤당 ${cs.cost_per_capped_t ? won(cs.cost_per_capped_t) : '값을 낼 수 없는 수준'}입니다. `
       + `${cs.heaviest && cs.heaviest.ratio > 1 ? `${cs.heaviest.label} 대여소는 하루 대여·반납이 상한의 ${num(cs.heaviest.ratio, 1)}배로 잡혀 있어 거치대를 늘리지 않으면 그만큼은 실현되지 않습니다. ` : ''}`
-      + `${phase1 < order.length ? `설치는 ${names(order.slice(0, phase1))}부터 하십시오. 이 ${phase1}곳만으로 상한 적용 순감축의 ${num(100 * cum[phase1 - 1].capped_t / cs.capped_t)}%를 얻습니다.` : '설치는 감축이 빨리 쌓이는 순서로 하십시오.'}`,
-      [...order.slice(0, phase1), ...(cs.heaviest ? [cs.heaviest.c] : [])], { cost_krw: cs.cost_krw, capped_t: cs.capped_t, cost_per_capped_t: cs.cost_per_capped_t, heaviest_site: cs.heaviest ? { site: cs.heaviest.label, times_cap: cs.heaviest.ratio } : null, phase1_sites: order.slice(0, phase1).map(c => labels[c]), phase1_share: cs.capped_t > 0 ? cum[phase1 - 1].capped_t / cs.capped_t : null });
+      // 한 곳뿐이면 설치 순서를 말할 것이 없다
+      + `${phase1 < order.length ? `설치는 ${names(order.slice(0, phase1))}부터 하십시오. 이 ${phase1}곳만으로 ${M ? '더해지는 ' : ''}상한 적용 순감축의 ${num(100 * cum[phase1 - 1].scores.budget / cs.scores.budget)}%를 얻습니다.` : order.length > 1 ? '설치는 감축이 빨리 쌓이는 순서로 하십시오.' : ''}`).trimEnd(),
+      [...order.slice(0, phase1), ...(cs.heaviest ? [cs.heaviest.c] : [])], { cost_krw: cs.cost_krw, capped_t: cs.capped_t, cost_per_capped_t: cs.cost_per_capped_t, heaviest_site: cs.heaviest ? { site: cs.heaviest.label, times_cap: cs.heaviest.ratio } : null, phase1_sites: order.slice(0, phase1).map(c => labels[c]), phase1_share: phase1Share });
 
     const supporters = c => ADVOCATES.filter(k => solo[k].includes(c));
-    const plan = (key, title, sel, extra = {}) => ({ key, title, ids: idsOf(sel), summary: summarize(sel), satisfaction: U(sel), ...extra });
+    // 자리별 사실(sites)은 읽을 때 계산한다. 탭 2의 핵심 대화만 쓰는 값이라, 곳수를 바꿀 때마다 미리 계산하지 않는다.
+    const plan = (key, title, sel, extra = {}) => {
+      let sites = null;
+      return { key, title, ids: idsOf(sel), summary: summarize(sel), satisfaction: U(sel), ...extra, get sites() { return (sites ??= sel.map(c => siteFacts(sel, c))); } };
+    };
     const result = {
-      n, spacing_m: spacing, pool_size: pool.length, candidates: C, cap_per_station_per_day: capPerStation, unit_cost_krw: unitCost,
-      agents: AGENTS, best,
+      n, spacing_m: spacing, pool_size: pool.length, candidates: C, cap_per_station_per_day: capPerStation, unit_cost_krw: unitCost, blind_m: opt.blind_m,
+      agents: AGENTS, best, fixed: fixedInfo(),
       plans: {
         carbon: plan('carbon', '탄소감축 단독안', solo.carbon, { agent: 'carbon', matches: matchNote(solo.carbon, stored('C'), '전략 C') }),
         welfare: plan('welfare', '교통복지 단독안', solo.welfare, { agent: 'welfare', matches: matchNote(solo.welfare, stored('B'), '전략 B') }),
-        budget: plan('budget', '예산효율 단독안', solo.budget, { agent: 'budget', matches: null }),
+        budget: plan('budget', '예산효율 단독안', solo.budget, { agent: 'budget', matches: null, compact: compactInfo }),
         consensus: plan('consensus', '최종 합의안', consensus, { agent: 'mediator', matches: null }),
       },
       reference: Object.fromEntries(Object.values(reference).map(r => [r.key, plan(r.key, '전략 ' + r.key, r.sel)])),
       starts: starts.map(st => ({ key: st.key, name: st.name, min_start: st.min_start, min_final: st.min_final, moves: st.moves, chosen: st === win })),
+      // 채택한 초안과, 거기서 한 곳씩 바꿔 온 교환(탭 2의 핵심 대화가 인용한다)
+      draft: {
+        key: win.key, name: win.name, ids: idsOf(win.sel), min_start: win.min_start, min_final: win.min_final, best_solo_min: bestSoloMin,
+        moves: win.run.moves.map(mv => ({ kind: mv.kind, out: mv.out === undefined ? null : cands[mv.out].id, in: mv.in === undefined ? null : cands[mv.in].id, min_before: U(mv.before).min, min_after: U(mv.after).min })),
+      },
       rounds,
       consensus: {
-        ids: idsOf(consensus), order: idsOf(order), phase1,
+        ids: idsOf(consensus), order: idsOf(order), phase1, phase1_share: phase1Share,
         cumulative_capped_t: cum.map(s => s.capped_t),
         sites: order.map((c, k) => ({ ...siteFacts(consensus, c), order: k + 1, supporters: supporters(c) })),
         satisfaction: finalU,
@@ -636,18 +737,29 @@ export function createNegotiator(engine, district, options = {}) {
     const hit = sel.filter(c => storedSel.includes(c)).length;
     return hit === sel.length && sel.length === storedSel.length ? `${name}와 같은 입지` : `${name}와 ${Math.max(sel.length, storedSel.length)}곳 중 ${hit}곳이 같음`;
   }
+  // 내 핀이 후보지를 모두 가려 더 놓을 자리가 없을 때의 빈 결과(화면이 같은 모양으로 읽는다)
+  function nothingLeft(n) {
+    const empty = summarize([]), u = { carbon: 1, welfare: 1, budget: 1, min: 1, sum: 3, lowest: 'carbon' };
+    const plan = (key, title, agent) => ({ key, title, ids: [], summary: empty, satisfaction: u, sites: [], agent, matches: null });
+    return {
+      n, spacing_m: spacing, pool_size: 0, candidates: C, cap_per_station_per_day: capPerStation, unit_cost_krw: unitCost, blind_m: opt.blind_m,
+      agents: AGENTS, best: { carbon: 0, welfare: 0, budget: 0 }, fixed: fixedInfo(),
+      plans: { carbon: plan('carbon', '탄소감축 단독안', 'carbon'), welfare: plan('welfare', '교통복지 단독안', 'welfare'), budget: plan('budget', '예산효율 단독안', 'budget'), consensus: plan('consensus', '최종 합의안', 'mediator') },
+      reference: {}, starts: [], draft: null,
+      rounds: [{ id: 'r1', title: '1라운드 · 각자의 단독안', lead: '', messages: [{ id: 'm1', agent: 'mediator', kind: 'decide', text: `${M ? `내 핀에서 ${num(pinGap)}m 안에 후보지가 모두 들어 있어 ` : ''}더 놓을 수 있는 후보지가 없습니다.`, sites: [], facts: { candidates: C, blocked_candidates: blockedIds.length }, to: null }] }],
+      consensus: { ids: [], order: [], phase1: 0, phase1_share: null, cumulative_capped_t: [], sites: [], satisfaction: u, pareto: { swaps_checked: 0, dominating: 0, dominated_by: [] } },
+      labelOf: id => labels[idx(id)] ?? id, elapsed_ms: 0,
+    };
+  }
 
   return {
     negotiate,
-    spacing_m: spacing, pool: () => idsOf(pool), labelOf: id => labels[idx(id)] ?? id,
+    pool: () => idsOf(pool), blocked: () => blockedIds.slice(), pinsOnly: () => pinsOnly,
     isFeasible: ids => isFeasibleSet(ids.map(idx)),
-    // 미리 계산한 전략이 없는 자치구에서 쓰는 전략 A·B·C(5편과 같은 규칙)
-    strategy(key, k) {
-      if (key === 'A') return idsOf(strategyA(k));
-      if (key === 'B') return idsOf(optimize(s => [s.welfare], k, false));
-      if (key === 'C') return idsOf(optimize(s => [s.official], k, true));
-      return [];
-    },
+    // 미리 계산한 전략이 없는 자치구에서 쓰는 전략 A·B·C(5편과 같은 규칙). fill: true 면 모자란 곳을 채워 K곳을 맞춘다(같은 곳수 비교용).
+    strategy(key, k, { fill = false } = {}) { return idsOf(strategySel(key, k, fill)); },
+    // 배치 전체(내 핀 + ids)의 수치 요약. 화면과 대화가 같은 값을 쓴다.
+    summary: ids => summarize(ids.map(idx)),
     // 시험용 창구: 빠른 평가기와 탐색을 바깥에서 불러 본다
     lab: {
       scores: ids => scoresOf(ids.map(idx)),
@@ -655,5 +767,37 @@ export function createNegotiator(engine, district, options = {}) {
       optimize: (objective, n, requireGain, starts = []) => idsOf(optimize(objective, n, requireGain, starts.map(st => st.map(idx)))),
       localSearch: (ids, objective, n) => { const r = localSearch(ids.map(idx), objective, n, false); return { ids: idsOf(r.sel), moves: r.moves.length }; },
     },
+  };
+}
+
+export function createNegotiator(engine, district, options = {}) {
+  const shared = prepare(engine, district, options);
+  const { labels, model, opt } = shared;
+  const idx = id => model.candidateIndex(id);
+  const base = createContext(shared, []);
+  // 핀 조합별 맥락. 좌표(소수 6자리)와 순서가 같으면 같은 맥락을 다시 쓴다.
+  const recent = [];
+  function context(fixed = []) {
+    if (!fixed?.length) return base;
+    const points = fixed.map((p, k) => ({ lon: Number(p.lon), lat: Number(p.lat), label: p.label ?? `내 핀 #${k + 1}` }));
+    if (points.some(p => !Number.isFinite(p.lon) || !Number.isFinite(p.lat))) throw new Error('내 핀의 좌표가 올바르지 않습니다');
+    const key = points.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)},${p.label}`).join(';');
+    const at = recent.findIndex(x => x.key === key);
+    const hit = at >= 0 ? recent.splice(at, 1)[0] : { key, ctx: createContext(shared, points) };
+    recent.unshift(hit);
+    if (recent.length > opt.max_contexts) recent.length = opt.max_contexts;
+    return hit.ctx;
+  }
+
+  return {
+    /** n곳을 협상한다. options.fixed: 이미 놓인 것으로 보는 내 핀 [{lon, lat}] (없으면 기존 대여소만 전제) */
+    negotiate: (n, { fixed = [] } = {}) => context(fixed).negotiate(n),
+    context,
+    spacing_m: shared.spacing, pin_gap_m: shared.pinGap,
+    pool: () => base.pool(), labelOf: id => labels[idx(id)] ?? id,
+    isFeasible: ids => base.isFeasible(ids),
+    strategy: (key, k, o) => base.strategy(key, k, o),
+    labelsOf: ids => ids.map(id => labels[idx(id)] ?? id),
+    lab: base.lab,
   };
 }
