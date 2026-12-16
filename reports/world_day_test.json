@@ -460,11 +460,12 @@
    "detail": null
   },
   {
-   "id": "playback.speeds_from_1x_to_60x",
+   "id": "playback.speeds_from_1x_to_60x_default_20x",
    "ok": true,
    "detail": [
     1,
     10,
+    20,
     30,
     60,
     300,

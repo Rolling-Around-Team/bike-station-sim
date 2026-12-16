@@ -210,6 +210,15 @@ button:disabled { cursor: not-allowed; }
 .pop-kv .up { color: #0b5c40; }
 .pop-note { font-size: 12px; color: var(--ink-3); }
 .pop-note.good { color: #0b5c40; font-weight: 650; }
+/* 주민 프로필(2D 말풍선 · 3D 카드 공용): 나이 · 성별 · 사는 동, 직업 · 학력 · 혼인 · 가구 꼬리표, 평소 통행, 취미 */
+.pf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; }
+.pf-head b { font-weight: 780; }
+.pf-dong { font-size: 12.5px; font-weight: 650; color: var(--ink-2); }
+.pf-id { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pf-tags, .pf-likes { display: flex; flex-wrap: wrap; gap: 3px; margin: 1px 0 2px !important; }
+.pf-tags span { padding: 0 7px; border: 1px solid #d3ddd7; border-radius: 6px; background: #fff; color: var(--ink); font-size: 11.5px; font-weight: 650; line-height: 1.6; }
+.pf-likes span { padding: 0 6px; border-radius: 6px; background: #f3f1ea; color: var(--ink-2); font-size: 11px; line-height: 1.6; }
+.pf-purpose { font-size: 12px; color: var(--ink-3); } .pf-place { white-space: nowrap; }
 .pop-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 2px 0 !important; }
 .pop-actions { display: flex; gap: 6px; margin-top: 6px !important; }
 .pop-actions button { border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 8px; padding: 4px 11px; font-size: 12.5px; font-weight: 650; }

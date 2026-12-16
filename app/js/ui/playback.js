@@ -3,12 +3,13 @@
 export const SPEEDS = [
   { value: 1, label: '1배 (실제 속도)' },
   { value: 10, label: '10배' },
+  { value: 20, label: '20배' },
   { value: 30, label: '30배' },
   { value: 60, label: '60배 (1초 = 1분)' },
   { value: 300, label: '300배 (1초 = 5분)' },
   { value: 900, label: '900배 (1초 = 15분)' },
 ];
-export const DEFAULT_SPEED = 60;
+export const DEFAULT_SPEED = 20;
 
 export function createPlayback({ start = 480, speed = 300, range = () => ({ first: 0, last: 1440 }), onTick }) {
   let time = start, playing = false, last = null, raf = 0, rate = speed;

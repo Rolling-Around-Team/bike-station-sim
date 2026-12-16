@@ -240,9 +240,18 @@ def build(args) -> int:
         if is_model:
             row["check_p_asis"] = P[i]
         rows.append(row)
+    # 선택 입력: 주민 프로필(원본 페르소나와 시나리오 값). 계산에는 쓰지 않고 지도 말풍선에만 보인다
+    profiles_path = inputs_root / "resident_profiles.json"
+    profiles = json.loads(profiles_path.read_text(encoding="utf-8")) if profiles_path.exists() else None
+    if profiles:
+        for row in rows:
+            if row["id"] in profiles["profiles"]:
+                row["profile"] = profiles["profiles"][row["id"]]
+        say(f"  주민 프로필 {sum('profile' in row for row in rows)}명분을 붙임({profiles_path.name})")
     lib.write_json(out_dir / "residents.json", {
         "schema": lib.SCHEMA["residents"], "district_id": district_id,
         "synthetic_notice": "합성 주민 자료다. 실제 개인이나 실제 거주지가 아니며, 집 위치는 통계에 맞춰 배정한 가상 지점이다.",
+        **({"profile_note": profiles["note"]} if profiles else {}),
         "population": {"population_13_plus": profile["population_13_plus"], "sample_size": len(residents), "weight_per_resident": weight, "reference_year": profile.get("reference_year"),
                        **({"sample_under_min_age": len(residents) - len(in_scope)} if len(in_scope) != len(residents) else {})},
         "model": {

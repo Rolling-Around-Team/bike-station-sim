@@ -4,7 +4,7 @@
 import { createScenario, PIN_MAX, K_DEFAULT } from './scenario.js';
 import { placePanel } from './ui/place-panel.js';
 import { agentsPanel } from './ui/agents-panel.js';
-import { DECISION_MARK, marksWords, decisionBadge, pinWhy } from './ui/review-cards.js';
+import { DECISION_MARK } from './ui/review-cards.js';
 import { esc, fmt } from './ui/panels.js';
 import { residentAt, MODE_LABEL } from './world/day-builder.js';
 import { TT } from './engine/index.js';
@@ -17,6 +17,8 @@ const PIN_FAIL = {
 const MOVING_TEXT = { walk: '걸어서 이동 중', private_bicycle: '개인 자전거로 이동 중', shared_bicycle: '따릉이로 이동 중', car: '승용차로 이동 중', public_transport: '대중교통으로 이동 중' };
 const PHASE_TEXT = { rent: '대여소에서 따릉이를 빌리는 중', push: '따릉이를 반납하는 중' };
 const shortMode = text => String(text ?? '').split(',')[0].trim();
+// 프로필 꼬리표: 원자료의 '해당없음'은 빼고, 합성 표본 표시 괄호는 떼어 낸다(값 자체는 residents.json에 그대로 있다)
+const profileTag = v => (String(v ?? '').startsWith('해당없음') ? '' : String(v ?? '').replace(/\s*\(합성[^)]*\)\s*$/, '').trim());
 
 /**
  * @param toast (text, tone) 지도 위 짧은 알림
@@ -65,13 +67,14 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     if (s.moving) return (s.bike && PHASE_TEXT[s.phase]) || MOVING_TEXT[s.mode] || `${MODE_LABEL[s.mode] ?? ''} 이동 중`;
     return s.atHome ? '집에 있음' : `${r.place_name ?? '목적지'}에 머무는 중`;
   }
-  /** 주민 아이콘의 작은 말풍선 */
+  /** 주민 아이콘의 작은 말풍선(3D 카드도 같은 내용). residents.json의 profile(원본 페르소나 · 시나리오 값)이 있으면 프로필로 그린다 */
   function residentInfo(id) {
     const d = scenario.residentDetail(id);
     if (!d) return '';
-    const r = d.resident, post = tobe();
+    const r = d.resident, post = tobe(), pf = r.profile ?? null;
     const who = [r.age_band, r.sex].filter(Boolean).join(' ');
-    const trip = `${esc(r.depart ?? '')} 출발 → ${esc(r.place_name ?? '목적지')}`;
+    const dest = [r.place_name ?? '목적지', pf?.external_region].filter(Boolean).map(t => `<span class="pf-place">${esc(t)}</span>`).join(' → ');
+    const trip = `${esc(r.depart ?? '')} 출발 → ${dest}`;
     let prob = '';
     if (!r.model) {
       // 만 13세 미만은 따릉이를 혼자 빌릴 수 없어 계산에서 뺀다(변환 도구가 under_min_age로 표시해 둔다)
@@ -86,11 +89,19 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
         <dt>따릉이 선택 확률</dt><dd>${up ? `${fmt(p0, 1)}% → <b class="up">${fmt(p1, 1)}%</b>` : `${fmt(p0, 1)}%`}</dd>
         <dt>대여소까지(집 쪽)</dt><dd>${near(d.h0, d.h)}</dd>
         <dt>대여소까지(목적지 쪽)</dt><dd>${near(d.g0, d.g)}</dd>
-      </dl>${up ? `<p class="pop-note good">새 대여소 덕분에 따릉이 선택 확률이 ${fmt(d.dp * 100, 1)}%p 오릅니다.</p>` : ''}`;
+      </dl>`;
     }
-    return `<div class="pop pop-res">
-      <p class="pop-title">주민 ${esc(r.id)}${who ? ` <small>${esc(who)}</small>` : ''}</p>
+    const head = pf
+      ? `<p class="pop-title pf-head"><b>${esc(`${pf.age}세 ${r.sex ?? ''}`.trim())}</b>${pf.dong ? `<span class="pf-dong">${esc(pf.dong)}</span>` : ''}<small class="pf-id">${esc(r.id)}</small></p>`
+      : `<p class="pop-title">주민 ${esc(r.id)}${who ? ` <small>${esc(who)}</small>` : ''}</p>`;
+    const tags = pf ? [pf.job, pf.education, pf.marital, pf.household].map(profileTag).filter(Boolean) : [];
+    const likes = pf?.keywords?.slice(0, 3) ?? [];
+    return `<div class="pop pop-res${pf ? ' pop-profile' : ''}">
+      ${head}
+      ${tags.length ? `<p class="pf-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
       <p class="pop-sub">평소 ${esc(shortMode(r.baseline_mode) || '이동')} · ${trip}</p>
+      ${pf?.purpose_text ? `<p class="pf-purpose">${esc(pf.purpose_text)}</p>` : ''}
+      ${likes.length ? `<p class="pf-likes">${likes.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
       <p class="pop-now">${esc(stateText(r))}</p>
       ${prob}
     </div>`;
@@ -101,8 +112,6 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     if (!rv) return '';
     return `<div class="pop pop-pin">
       <p class="pop-title">핀 #${rv.order} <small>${esc(rv.label)}</small></p>
-      <p class="pop-marks">${marksWords(rv.marks)}${decisionBadge(rv.mediator)}</p>
-      <p class="pop-sub">${esc(pinWhy(rv, scenario.reviewer.criteria))}</p>
       <p class="pop-actions"><button type="button" data-pop="pin-detail" data-id="${esc(id)}">심사 보기</button><button type="button" class="ghost" data-pop="pin-remove" data-id="${esc(id)}">삭제</button></p>
     </div>`;
   }
@@ -273,7 +282,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
       let out = null;
       batch(() => {
         out = scenario.addPin(lon, lat);
-        if (out.ok) store.set({ policy: 'tobe', pinMode: false });
+        if (out.ok) store.set({ policy: 'tobe', pinMode: false, selectedPin: out.pin.id });
       });
       if (!out.ok) { toast(PIN_FAIL[out.reason] ?? '이 자리에는 핀을 놓을 수 없습니다.', 'warn'); return out; }
       const rv = scenario.reviews.find(r => r.id === out.pin.id);

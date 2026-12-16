@@ -309,8 +309,7 @@ async function boot() {
   const { config, params } = await loadConfig();
   app.config = config; app.params = params;
   $('app-title').textContent = config.title ?? $('app-title').textContent;
-  $('app-subtitle').textContent = config.subtitle ?? $('app-subtitle').textContent;
-  document.title = `${config.title ?? '따릉이 입지 시뮬레이터'} · ${config.subtitle ?? ''}`.trim();
+  document.title = config.title ?? '따릉이 입지 시뮬레이터';
   app.panels = createPanels(document.querySelector('.panel-tabs'), $('panel-body'));
   app.playback = createPlayback({
     start: START_TIME, speed: DEFAULT_SPEED,
@@ -331,7 +330,6 @@ async function boot() {
   qrModal = createQrModal({ url: siteUrl, image: new URL('../assets/qr-site.svg', import.meta.url).href });
 
   // 조작 연결
-  $('open-info').addEventListener('click', () => infoModal.open());
   $('open-qr').addEventListener('click', () => qrModal.open());
   $('play').addEventListener('click', () => app.playback.toggle());
   $('play-speed').addEventListener('change', e => app.playback.setSpeed(e.target.value));

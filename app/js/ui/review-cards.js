@@ -57,14 +57,12 @@ export function reviewCards(review) {
       ${v.warn && v.hard !== 'duplicate' ? `<span class="rv-warn">${esc(v.warn)}</span>` : ''}
     </article>`;
   };
-  const m = review.mediator, a = AGENTS.mediator, alt = m.alternative;
+  const m = review.mediator, a = AGENTS.mediator;
   return `<div class="review-list">
     ${ADVOCATES.map(advocate).join('')}
     <article class="rv rv-final decision-${esc(m.key)}" data-agent="mediator" style="--a:${a.color};--ai:${a.ink}">
       <header><span class="avatar" aria-hidden="true">${esc(a.initial)}</span><b>${esc(a.name)}</b>${decisionBadge(m)}</header>
       <p>${esc(m.reason)}</p>
-      ${alt ? `<div class="rv-alt"><span><b>대안 거점</b> ${esc(alt.label)} <small>· 약 ${Math.round(alt.dist_m)}m</small></span>${marksInline(alt.marks)}
-        <span class="rv-alt-actions"><button type="button" class="ghost" data-alt-view>지도에서 보기</button><button type="button" class="ghost" data-alt-move>핀을 이 자리로 옮기기</button></span></div>` : ''}
     </article>
   </div>`;
 }
