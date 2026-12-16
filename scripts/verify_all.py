@@ -142,11 +142,11 @@ TARGET_FLOW = {"first_k_default_all_recs_on", "k_input_sets_target_everywhere", 
 TARGET_OTHER = {"first.single_number_input_sets_target", "first.no_sliders_or_quick_buttons", "first.starts_with_k_default_and_all_recs_on", "first.toolbar_has_only_view_controls",
                 "first.single_pin_button", "first.one_line_banner", "first.four_zones_in_order", "url.k=10", "url.k=99", "url.k=3&recs=off"}
 # 나머지 추천 카드의 스위치 · 지도 카메라 · 실시간 수치
-REC_FLOW = {"rec_cards_number_name_switch_and_one_line_meta", "map_numbers_match_rec_cards", "first_pin_makes_pins_the_base_and_recs_wait_off", "recs_avoid_my_pin_and_existing_stations",
+REC_FLOW = {"rec_cards_number_name_switch_and_tags_only", "map_numbers_match_rec_cards", "first_pin_makes_pins_the_base_and_recs_wait_off", "recs_avoid_my_pin_and_existing_stations",
             "rec_switch_on_zooms_in_off_returns_and_numbers_match", "rec_switches_accumulate_and_numbers_match", "all_switch_keeps_whole_district", "all_on_stays_when_pin_added",
             "my_pins_fill_target_shows_done_line", "zero_new_stations_state_is_clean", "five_step_carbon_flow", "carbon_steps_add_up", "carbon_steps_equal_engine", "kpi_matches_engine",
             "net_emission_flag_is_red_when_lca_negative", "positive_lca_shows_green_flag", "tiny_net_values_keep_a_visible_digit"}
-REC_OTHER = {"first.rec_cards_two_columns_all_on", "first.four_kpi_cards", "3d.rec_switch_moves_3d_camera", "3d.numbers_follow_switch_in_3d"}
+REC_OTHER = {"first.rec_cards_two_columns_all_on", "first.two_kpi_cards", "3d.rec_switch_moves_3d_camera", "3d.numbers_follow_switch_in_3d"}
 AGENTS_PREFIX = ("agents_tab_", "full_log_", "site_link_", "joint_review_")
 PIN_FLOW_EXTRA = {"outside_boundary_blocked_with_toast"}
 
@@ -297,7 +297,7 @@ def main() -> int:
     if rb["ran"]:
         ph = rb["phrases"] or {}
         first_total, first_bad = count(rc, lambda i: i.startswith("first."))
-        modal_total, modal_bad = count(rc, lambda i: i.startswith(("modal.", "qr.")))
+        modal_total, modal_bad = count(rc, lambda i: i.startswith(("modal.", "qr.", "basis.")))
         asis_total, asis_bad = count(rc, is_before)
         k_total, k_bad = count(rc, is_target)
         rec_total, rec_bad = count(rc, is_rec)
@@ -307,11 +307,11 @@ def main() -> int:
         L.append("")
         L.append(f"- 자치구 {len(rb['districts'])}곳({', '.join(rb['districts'])})을 넓은 화면과 휴대폰 화면에서 각각 처음부터 끝까지 조작: "
                  f"넓은 화면 {count(rc, lambda i: i.startswith('d.'))[0]}건, 휴대폰 화면 {count(rc, lambda i: i.startswith('m.'))[0]}건 → 실패 {count(rc, lambda i: i.startswith(('d.', 'm.')))[1]}건")
-        L.append(f"- 첫 화면(2D 지도 · 08:00 · 세 탭 · 경계 밖 가림 · 범례 접힘 등) {first_total}건 → 실패 {first_bad}건. 모형·기준 창과 QR 창 {modal_total}건 → 실패 {modal_bad}건")
+        L.append(f"- 첫 화면(2D 지도 · 08:00 · 세 탭 · 경계 밖 가림 · 범례 접힘 등) {first_total}건 → 실패 {first_bad}건. QR 창 · 모형·기준 창을 여는 자리가 없는지 · 산정 기준 주소 인자 {modal_total}건 → 실패 {modal_bad}건")
         L.append(f"- 설치 전 전환(신규 대여소 · 내 핀 · 접근 단축 테두리가 사라지고 지도 왼쪽 위 한 줄이 '현재 운영 기준 · 기존 N곳'으로 바뀌는지) {asis_total}건 → 실패 {asis_bad}건")
         L.append(f"- 목표 대여소 수(숫자 입력칸 하나, 1~10곳): 슬라이더 · 빠른 선택 단추 · 입지안 고르기 · 비교 표 · 겹치는 핀 찍기 단추가 없는지, 범위 밖 입력 보정, "
                  f"내 핀 수가 하한이고 목표를 채운 뒤 핀을 더 찍으면 따라 늘어나는지, 초기화 {k_total}건 → 실패 {k_bad}건")
-        L.append(f"- 내 핀(누른 자리에 놓이는지 · 경계 밖 막기 · 최대 10곳 · 삭제 · 끌어 옮기기 · 핀 카드를 열면 상세 심사와 지도 이동)과 네 에이전트의 O/△/X 심사 {pin_total}건 → 실패 {pin_bad}건")
+        L.append(f"- 내 핀(누른 자리에 놓이는지 · 경계 밖 막기 · 최대 10곳 · 삭제 · 끌어 옮기기 · 찍으면 상세 심사가 펼쳐지고 핀 카드로 접고 펼치며 지도 이동)과 네 에이전트의 O/△/X 심사 {pin_total}건 → 실패 {pin_bad}건")
         L.append(f"- 나머지 추천 카드(내 핀 · 기존 대여소 200m 회피, 켜면 그 동네로 확대 · 끄면 구 전체 보기, '전체 켜기'는 구 전체 보기 유지)와 "
                  f"켜고 끌 때마다 탄소 감축 5단계 · 핵심 숫자가 엔진 값과 글자 그대로 같은지 {rec_total}건 → 실패 {rec_bad}건")
         L.append(f"- 협상 탭(조건 한 줄 · 합의 만족도 · 설득 대화 4~5개 · 접어 둔 전체 기록, 조절기 · 표 · 이동 단추가 없는지, 목표를 핀으로 다 채웠을 때 합동 총평) {ag_total}건 → 실패 {ag_bad}건")
@@ -324,7 +324,7 @@ def main() -> int:
             L.append("")
             L += table
             L.append("")
-            L.append("'엔진 값과 같음'은 화면에 실린 다섯 값이 계산 엔진의 값과 글자 그대로 같고, 그때 켜져 있는 배치(내 핀 + 켠 추천)로 엔진을 따로 다시 돌린 값과도 같으며, 핵심 숫자 카드 4개도 같다는 뜻이다. "
+            L.append("'엔진 값과 같음'은 화면에 실린 다섯 값이 계산 엔진의 값과 글자 그대로 같고, 그때 켜져 있는 배치(내 핀 + 켠 추천)로 엔진을 따로 다시 돌린 값과도 같으며, 핵심 숫자 카드 2개도 같다는 뜻이다. "
                      "표의 값은 소수 넷째 자리까지 줄여 적었다.")
             L.append("")
     if parity:
@@ -349,7 +349,7 @@ def main() -> int:
                      "임의 좌표의 재계산, O/△/X 판정 규칙, 200m 중복 · 설치제한구역 · 대안 제안, 협상 탭 대화와 합동 총평)")
         if rb["ran"]:
             llm_total, llm_bad = count(rc, lambda i: i.startswith("llm."))
-            L.append(f"- 선택 기능인 LLM 연결은 가짜 서버로 요청 형식 · 수치 지킴이 · 실패 처리만 확인: {llm_total}건 → 실패 {llm_bad}건")
+            L.append(f"- 선택 기능인 LLM 연결은 설정 창을 화면에서 열 수 없어, LLM 조작이 화면에 없고 바깥 API를 부르지 않는지만 확인: {llm_total}건 → 실패 {llm_bad}건")
         L.append("")
     if world_day:
         g = world_day["summaries"].get("gangseo", {})
@@ -407,7 +407,7 @@ def main() -> int:
         L.append("")
     L.append("## 확인하지 못한 것")
     L.append("")
-    L.append("- 실제 LLM API 호출. 요청 형식과 실패 처리는 가짜 서버로만 확인했다.")
+    L.append("- LLM 연결 기능. 설정 창을 화면에서 열 수 없어 키 입력 · 요청 형식 · 실패 처리를 점검하지 않았다.")
     L.append("- 실제 GitHub Pages 배포와 GitHub Actions 실행. 이 점검은 실행한 컴퓨터 안에서만 돈다. 워크플로 파일의 구성, 하위 경로 동작, 워크플로가 부르는 스크립트까지만 본다. 실제 실행 결과는 저장소의 Actions 탭에 있다.")
     L.append("- 실제 휴대폰 기기. 휴대폰 크기의 화면을 흉내 낸 브라우저로 확인했다(손가락 누르기는 터치 입력으로 흉내 냈다).")
     L.append("- 실제 그래픽 카드에서의 3D 속도. 소프트웨어 렌더러(헤드리스 브라우저)로 장면이 그려지는 것까지만 확인했다.")
