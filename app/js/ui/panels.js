@@ -14,7 +14,7 @@ export const fmtFine = (value, digits = 1) => {
 /** reason(바뀐 것의 이름 또는 그 목록)에 keys 가운데 하나라도 있으면 참. reason이 없으면(처음 그릴 때) 언제나 참. */
 export const touches = (reason, keys) => !reason || [].concat(reason).some(r => keys.includes(r));
 
-const ALT_LABEL = { walk: '걷기', bike: '개인 자전거', tt: '따릉이', car: '승용차', bus: '버스', rail: '지하철', taxi: '택시' };
+const ALT_LABEL = { walk: '도보', bike: '개인 자전거', tt: '따릉이', car: '승용차', bus: '버스', rail: '지하철', taxi: '택시' };
 const ALT_COLOR = { walk: MODE_COLOR.walk, bike: MODE_COLOR.private_bicycle, tt: MODE_COLOR.shared_bicycle, car: MODE_COLOR.car, bus: MODE_COLOR.public_transport, rail: '#5b9be0', taxi: '#b8552f', fixed: '#9aa0a6' };
 
 export function createPanels(tabsEl, bodyEl) {
@@ -72,7 +72,7 @@ export function createPanels(tabsEl, bodyEl) {
 }
 
 // --- 탭: 구 현황 ---------------------------------------------------------------
-// 선택한 자치구의 지금 모습: 주민 표본, 기존 대여소, 후보 거점, 평소 이동수단, 대여소 접근 현황.
+// 선택한 자치구의 지금 모습: 가상 주민, 기존 대여소, 설치 후보지, 평소 이동수단, 대여소 접근성.
 export function overviewPanel({ scenario = () => null } = {}) {
   return {
     id: 'overview', title: '구 현황', order: 30,
@@ -81,16 +81,16 @@ export function overviewPanel({ scenario = () => null } = {}) {
       const d = ctx.district;
       if (!d.ready) {
         section.innerHTML = `<div class="card"><h3>${esc(d.name)} · 자료 연결 준비 중</h3>
-          <p>아직 경계 지도만 준비되어 있습니다. 주민 · 기존 대여소 · 후보 거점 자료가 연결되면 다른 자치구와 같은 화면이 열립니다.</p></div>`;
+          <p>아직 경계 지도만 준비되어 있습니다. 주민 · 기존 대여소 · 설치 후보지 자료가 연결되면 다른 자치구와 같은 화면이 열립니다.</p></div>`;
         return;
       }
       const counts = {};
       for (const r of d.residents) { const k = r.base_alt ?? 'fixed'; counts[k] = (counts[k] ?? 0) + 1; }
       const order = ['car', 'taxi', 'bus', 'rail', 'walk', 'bike', 'tt', 'fixed'].filter(k => counts[k]);
       const total = d.residents.length;
-      const altName = k => (k === 'fixed' ? '수단 고정(화물차 등)' : ALT_LABEL[k] ?? k);
+      const altName = k => (k === 'fixed' ? '화물차 등' : ALT_LABEL[k] ?? k);
 
-      // 대여소 접근 현황(계산 엔진의 설치 전 값)
+      // 대여소 접근성(계산 엔진의 설치 전 값)
       const sc = scenario();
       let access = '';
       if (sc) {
@@ -102,16 +102,16 @@ export function overviewPanel({ scenario = () => null } = {}) {
           if (model.h0[i] > blindM || model.g0[i] > blindM) blind++;
         }
         access = `<div class="card" id="access-card">
-          <h3>대여소 접근 현황 <span class="muted">· 설치 전</span></h3>
+          <h3>대여소 접근성</h3>
           <div class="stats stats-2">
-            <div class="stat"><span>대여소까지 ${fmt(blindM)}m 넘게 걷는 주민</span><b>${fmt(blind)}명</b><small>표본 ${fmt(n)}명 가운데 ${fmt(n ? 100 * blind / n : 0)}%</small></div>
+            <div class="stat"><span>대여소까지 ${fmt(blindM)}m 넘게 걷는 주민</span><b>${fmt(blind)}명</b><small>전체의 ${fmt(n ? 100 * blind / n : 0)}%</small></div>
             <div class="stat"><span>대여소까지 평균 거리</span><b>${fmt(n ? (sumH + sumG) / (2 * n) : 0)} m</b><small>집 쪽 ${fmt(n ? sumH / n : 0)} m · 목적지 쪽 ${fmt(n ? sumG / n : 0)} m</small></div>
           </div>
           <p class="muted">집과 목적지에서 가장 가까운 기존 대여소까지의 직선거리입니다. 지금 따릉이 통행은 평일 하루 약 ${fmt(sc.asis.summary.expected_tt_trips_per_weekday)}건으로 계산됩니다.</p>
         </div>`;
       }
 
-      // 후보 거점 유형
+      // 설치 후보지 유형
       const cat = {};
       for (const c of d.candidates) { const k = c.category || '기타'; cat[k] = (cat[k] ?? 0) + 1; }
       const cats = Object.entries(cat).sort((a, b) => b[1] - a[1]);
@@ -119,21 +119,20 @@ export function overviewPanel({ scenario = () => null } = {}) {
       const hubs = d.candidates.filter(c => c.transit_hub).length;
 
       section.innerHTML = `
-        ${d.sample ? `<p class="notice"><b>샘플 미리보기.</b> 주민 · 대여소 · 후보 거점이 견본 자료라 수치는 실제와 다릅니다.</p>` : ''}
+        ${d.sample ? `<p class="notice"><b>샘플 미리보기.</b> 주민 · 대여소 · 설치 후보지가 견본 자료라 수치는 실제와 다릅니다.</p>` : ''}
         <div class="stats">
-          <div class="stat"><b>${fmt(total)}명</b><span>주민 표본</span><small>만 13세 이상 ${fmt(d.population?.population_13_plus ?? 0)}명을 대표</small></div>
+          <div class="stat"><b>${fmt(total)}명</b><span>가상 주민</span><small>만 13세 이상 ${fmt(d.population?.population_13_plus ?? 0)}명을 대표</small></div>
           <div class="stat"><b>${fmt(d.stations.length)}곳</b><span>기존 대여소</span></div>
-          <div class="stat"><b>${fmt(d.candidates.length)}곳</b><span>후보 거점</span><small>기존 대여소와 ${fmt(d.candidateRules?.min_gap_existing_m ?? 200)}m 이상</small></div>
+          <div class="stat"><b>${fmt(d.candidates.length)}곳</b><span>설치 후보지</span></div>
         </div>
         <div class="card">
-          <h3>평소 이동수단 <span class="muted">· 설치 전</span></h3>
+          <h3>평소 이동수단</h3>
           <div class="bar" role="img" aria-label="평소 이동수단 구성">${order.map(k => `<span style="flex:${counts[k]};background:${ALT_COLOR[k] ?? ALT_COLOR.fixed}" data-tip="${esc(altName(k))} ${counts[k]}명"></span>`).join('')}</div>
           <div class="bar-legend">${order.map(k => `<span><i style="background:${ALT_COLOR[k] ?? ALT_COLOR.fixed}"></i>${esc(altName(k))} ${counts[k]}명</span>`).join('')}</div>
-          <p class="muted" style="margin-top:6px">주민은 통계에 맞춰 만든 가상 인물이고, 평일에 집과 목적지를 한 번 왕복합니다.</p>
         </div>
         ${access}
         <div class="card">
-          <h3>후보 거점 유형 <span class="muted">· ${fmt(d.candidates.length)}곳${hubs ? ` · 환승 거점 ${fmt(hubs)}곳` : ''}</span></h3>
+          <h3>설치 후보지 유형 <span class="muted">· ${fmt(d.candidates.length)}곳${hubs ? ` · 환승 거점 ${fmt(hubs)}곳` : ''}</span></h3>
           <div class="hbars">${cats.map(([k, v]) => `<div class="hbar"><span>${esc(CATEGORY_LABEL[k] ?? k)}</span><span class="hbar-track"><i style="width:${100 * v / catMax}%"></i></span><b>${fmt(v)}</b></div>`).join('')}</div>
         </div>`;
     },

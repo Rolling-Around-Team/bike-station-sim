@@ -4,7 +4,7 @@
 //   탄소감축  그 한 곳만 놓았을 때 확장 LCA 순감축이 0보다 큰가(= 승용차 대체 비중이 손익분기를 넘는가). 순배출이면 X.
 //   교통복지  추가 이용 건수, 대여소가 멀던 주민(300m 밖)의 접근 개선, 주변 대중교통·학교·생활거점의 대여소 거리 단축.
 //   예산효율  기존 대여소·다른 핀과 200m 안이면 중복 투자(X), 설치제한구역(X), 처리 상한을 넣은 감축 1톤당 비용.
-//   정책조정  세 판정을 모아 최종 권고를 내고, 주변에 더 나은 후보 거점이 있으면 한 곳을 제안한다.
+//   정책조정  세 판정을 모아 최종 권고를 낸다. 주변에 더 나은 후보지가 있으면 한 곳을 찾아 결과(mediator.alternative)에 싣되 문장으로는 적지 않는다.
 import { distanceMatrix } from './geo.js';
 import { createShapeIndex } from './shape.js';
 import { josa } from './negotiation.js';
@@ -24,23 +24,24 @@ export const REVIEW_DEFAULTS = {
 
 export const MARK = { O: { mark: 'O', label: '추천' }, T: { mark: '△', label: '조건부' }, X: { mark: 'X', label: '비추천' } };
 export const DECISION = {
-  recommend: { key: 'recommend', label: '설치 적극 권장' },
-  adjust: { key: 'adjust', label: '위치 미세조정 권고' },
-  reconsider: { key: 'reconsider', label: '재검토 권고' },
+  recommend: { key: 'recommend', label: '추천 입지' },
+  adjust: { key: 'adjust', label: '위치 조정 필요' },
+  reconsider: { key: 'reconsider', label: '재검토 필요' },
 };
 export const ZONE_LABEL = { water: '수면', airport_restricted: '공항 제한구역', park_sport: '공원·체육 부지', military: '군사 구역' };
-const POI_LABEL = { 버스정류장: '버스정류장', 지하철역: '지하철역', 학교: '학교', 쇼핑시설: '상점·시장', 오피스_업무시설: '업무시설' };
+const POI_LABEL = { 버스정류장: '버스정류장', 지하철역: '지하철역', 학교: '학교', 쇼핑시설: '상점·시장', 오피스_업무시설: '업무시설', 공원_여가시설: '공원·여가' };
 const SCORE = { O: 2, '△': 1, X: 0 };
 
 const num = (v, d = 0) => (Number.isFinite(v) ? Math.abs(v).toLocaleString('ko-KR', { maximumFractionDigits: d, minimumFractionDigits: d }) : '–');
-const sgn = (v, d = 1) => `${v < 0 ? '−' : ''}${num(v, d)}`;
-// 문장에 넣는 탄소량: 0.1톤이 안 되면 kg으로 적는다("0.0 t"로 보이지 않게). signed면 순배출(음수)에 − 를 붙인다.
-const mass = (v, signed = false) => {
-  const a = Math.abs(v), neg = signed && v < 0 ? '−' : '';
-  if (!(a > 0)) return '0 t';
-  if (a >= 0.095) return `${neg}${num(a, 1)} t`;
-  return a * 1000 < 1 ? `${neg}1 kg 미만` : `${neg}${num(a * 1000)} kg`;
+// 문장에 넣는 탄소량(크기만): 0.1톤이 안 되면 kg으로 적는다("0.0톤"으로 보이지 않게). 늘고 주는 방향은 문장이 말한다.
+const mass = v => {
+  const a = Math.abs(v);
+  if (!(a > 0)) return '0톤';
+  if (a >= 0.095) return `${num(a, 1)}톤`;
+  return a * 1000 < 1 ? '1kg 미만' : `${num(a * 1000)}kg`;
 };
+// 따옴표로 감싼 이름 뒤에 붙일 조사만 고른다: particle('발산역', '과와') → '과'
+const particle = (word, pair) => josa(word, pair).slice(String(word).length);
 const man = v => v / 1e4;
 const won = v => (Math.abs(v) >= 1e8 ? `${num(v / 1e8, 2)}억 원` : `${num(man(v))}만 원`);
 
@@ -133,64 +134,66 @@ export function createReviewer(engine, district, options = {}) {
   // --- 판정 ---------------------------------------------------------------------------------
   function judgeCarbon(s) {
     if (!(s.trips > 0)) {
-      return { ...MARK.T, reason: `표본 주민 ${num(nRes)}명 가운데 이 자리 덕분에 대여소가 가까워지는 사람이 없어 감축 효과를 확인할 수 없습니다.`, facts: { lca_t: 0, trips: 0 } };
+      return { ...MARK.T, reason: '이 자리 덕분에 대여소가 가까워지는 주민이 없어 감축 효과를 확인할 수 없습니다.', facts: { lca_t: 0, trips: 0 } };
     }
     const facts = { lca_t: s.lca_t, car_share_pct: s.car_share_pct, breakeven_pct: s.breakeven_lca_pct, lca_lo: s.lca_lo, lca_hi: s.lca_hi };
     if (s.lca_t <= 0) {
       return { ...MARK.X, warn: '도보·대중교통 쏠림',
-        reason: `승용차 대체 비중이 ${num(s.car_share_pct, 1)}%로 손익분기 ${num(s.breakeven_lca_pct, 1)}%에 못 미쳐, 제조·수리까지 넣은 전 과정으로는 연 ${mass(s.lca_t)} 순배출입니다. 늘어나는 이용의 ${num(s.other_share_pct)}%가 걷거나 대중교통을 타던 사람입니다.`, facts };
+        reason: `걷거나 대중교통을 타던 이용(${num(s.other_share_pct)}%)이 많아 제조·수리 탄소를 포함하면 오히려 연 ${mass(s.lca_t)} 늘어납니다.`, facts };
     }
     if (s.lca_lo < 0) {
       return { ...MARK.T,
-        reason: `전 과정 순감축은 연 ${mass(s.lca_t, true)}이지만 주민 표본을 다시 뽑으면 0 아래까지 내려갑니다(${mass(s.lca_lo, true)} ~ ${mass(s.lca_hi, true)}). 승용차 대체 비중 ${num(s.car_share_pct, 1)}%, 손익분기 ${num(s.breakeven_lca_pct, 1)}%입니다.`, facts };
+        reason: `연 ${mass(s.lca_t)} 감축으로 계산되지만 이용 주민이 적어 실제 효과는 달라질 수 있습니다.`, facts };
     }
     return { ...MARK.O,
-      reason: `승용차 대체 비중이 ${num(s.car_share_pct, 1)}%로 손익분기 ${num(s.breakeven_lca_pct, 1)}%를 넘습니다. 제조·수리까지 뺀 전 과정 순감축이 연 ${mass(s.lca_t, true)}입니다.`, facts };
+      reason: `승용차에서 갈아타는 이용이 충분해 제조·수리 탄소를 빼고도 연 ${mass(s.lca_t)} 감축됩니다.`, facts };
   }
 
   function judgeWelfare(s, place) {
     const bestPoi = place.pois.filter(p => p.gain >= opt.poi_gain_m).sort((a, b) => b.gain - a.gain)[0] ?? null;
-    const poiText = bestPoi ? `${bestPoi.name}(${bestPoi.kind})에서 대여소까지 거리가 ${num(bestPoi.before)}m에서 ${num(bestPoi.after)}m로 줄어듭니다.` : '';
+    const poiText = bestPoi ? `${bestPoi.name}에서 대여소까지 거리가 ${num(bestPoi.before)}m에서 ${num(bestPoi.after)}m로 줄어듭니다.` : '';
     const facts = { trips: s.trips, trips_per_day: s.trips_per_day, improved: s.improved, blind_improved: s.blind_improved, poi: bestPoi ? { name: bestPoi.name, before_m: bestPoi.before, after_m: bestPoi.after } : null };
     if (!(s.trips > 0)) {
-      if (bestPoi) return { ...MARK.T, reason: `표본 주민의 이용 증가는 잡히지 않습니다. 다만 ${poiText}`, facts };
+      if (bestPoi) return { ...MARK.T, reason: `새로 생기는 이용은 없지만 ${poiText}`, facts };
       const near = place.station && place.station.dist < opt.duplicate_m ? `가장 가까운 기존 대여소가 ${num(place.station.dist)}m 거리라 ` : '';
-      return { ...MARK.X, reason: `${near}표본 주민 가운데 접근이 나아지는 사람이 없고, ${num(opt.poi_near_m)}m 안에 대여소가 먼 대중교통·학교·생활거점도 없습니다.`, facts };
+      return { ...MARK.X, reason: `${near}대여소가 가까워지는 주민이 없고, ${num(opt.poi_near_m)}m 안에 대여소가 먼 대중교통·학교·생활시설도 없습니다.`, facts };
     }
     const share = s.trips_per_day / avgRentals;
-    const blind = s.blind_improved ? `대여소까지 ${num(opt.blind_m)}m 넘게 걷던 주민 ${s.blind_improved}명을 포함해 ` : '';
-    const people = `${blind}표본 주민 ${s.improved}명의 접근 거리가 평균 ${num(s.mean_cut_m)}m 줄어듭니다.`;
+    const blind = s.blind_improved ? `대여소가 ${num(opt.blind_m)}m 넘게 멀던 ${s.blind_improved}명을 포함해 ` : '';
+    const people = `${blind}주변 주민 ${s.improved}명의 대여소 거리가 평균 ${num(s.mean_cut_m)}m 줄어듭니다.`;
     const big = share >= opt.welfare_trips_share || (s.blind_improved >= 1 && s.trips_per_day >= opt.welfare_blind_trips_per_day);
     if (big) {
-      return { ...MARK.O, reason: `평일 하루 약 ${num(s.trips_per_day)}건(연 ${num(s.trips)}건)의 이용이 새로 생깁니다. ${people}${poiText ? ' ' + poiText : ''}`, facts };
+      return { ...MARK.O, reason: `평일 하루 약 ${num(s.trips_per_day)}건 새 이용이 생기고, ${people}${poiText ? ' ' + poiText : ''}`, facts };
     }
-    return { ...MARK.T, reason: `추가 이용이 평일 하루 약 ${num(s.trips_per_day, s.trips_per_day < 10 ? 1 : 0)}건으로 기존 대여소 평균 대여 ${num(avgRentals)}건의 ${num(share * 100)}%에 그칩니다. ${people}`, facts };
+    return { ...MARK.T, reason: `평일 하루 약 ${num(s.trips_per_day, s.trips_per_day < 10 ? 1 : 0)}건 새 이용이 생기지만 기존 대여소 평균 대여 ${num(avgRentals)}건의 ${num(share * 100)}%에 그칩니다. ${people}`, facts };
   }
 
   function judgeBudget(s, place, nearestPin) {
     const facts = { unit_cost_krw: unitCost, capped_t: s.capped_t, cost_per_t: s.cost_per_capped_t, load_per_day: s.load_per_day, load_ratio: s.load_ratio, nearest_station_m: place.station?.dist ?? null, nearest_pin_m: nearestPin?.dist ?? null };
+    const stationName = place.station ? String(place.station.name).trim() : '';      // 자료의 이름 끝에 빈칸이 붙은 대여소가 있다
     if (place.zone) {
       // 놓을 수 없는 자리에도 근거가 되는 숫자를 붙인다: 가장 가까운 기존 대여소까지의 거리
-      const nearby = place.station ? ` 가장 가까운 기존 대여소는 ${num(place.station.dist)}m 거리의 '${place.station.name}'입니다.` : '';
-      return { ...MARK.X, hard: 'zone', warn: '설치제한구역', reason: `설치제한구역(${place.zone.label}) 안이라 대여소를 놓을 수 없는 자리입니다.${nearby}`, facts };
+      const nearby = place.station ? ` 가장 가까운 기존 대여소는 ${num(place.station.dist)}m 거리의 '${stationName}'입니다.` : '';
+      return { ...MARK.X, hard: 'zone', warn: '설치제한구역', reason: `${place.zone.label}에 해당해 대여소를 놓을 수 없는 자리입니다.${nearby}`, facts };
     }
     if (place.station && place.station.dist < opt.duplicate_m) {
-      return { ...MARK.X, hard: 'duplicate', warn: '중복 투자 경고', reason: `중복 투자 경고: 기존 대여소 '${place.station.name}'에서 ${num(place.station.dist)}m 거리입니다(기준 ${num(opt.duplicate_m)}m). 연 ${won(unitCost)}을 들여 같은 수요를 나눠 갖게 됩니다.`, facts };
+      return { ...MARK.X, hard: 'duplicate', warn: '중복 투자', reason: `기존 대여소 '${stationName}'${particle(stationName, '과와')} ${num(place.station.dist)}m로 너무 가까워(기준 ${num(opt.duplicate_m)}m) 같은 이용자를 나눠 갖게 됩니다.`, facts };
     }
     if (nearestPin && nearestPin.dist < opt.duplicate_m) {
-      return { ...MARK.X, hard: 'duplicate', warn: '중복 투자 경고', reason: `중복 투자 경고: 내 핀 #${nearestPin.order}과 ${num(nearestPin.dist)}m 거리입니다(기준 ${num(opt.duplicate_m)}m). 두 곳 가운데 한 곳만 두는 편이 낫습니다.`, facts };
+      return { ...MARK.X, hard: 'duplicate', warn: '중복 투자', reason: `내 핀 #${josa(String(nearestPin.order), '과와')} ${num(nearestPin.dist)}m로 너무 가까워(기준 ${num(opt.duplicate_m)}m) 같은 이용자를 나눠 갖게 됩니다.`, facts };
     }
     if (!(s.capped_t > 0)) {
-      const why = s.trips > 0 ? `공식 인정 순감축이 0 이하(연 ${mass(s.official_t, true)})입니다` : '표본에서는 순감축이 잡히지 않습니다';
-      return { ...MARK.X, reason: `한 곳에 연 ${won(unitCost)}이 드는데 ${why}. 감축 1톤당 비용을 낼 수 없습니다.`, facts };
+      const why = !(s.trips > 0) ? '이 자리로 줄어드는 탄소가 없습니다'
+        : s.official_t < 0 ? `운행만 따져도 탄소가 연 ${mass(s.official_t)} 늘어납니다`
+          : `운행 감축량이 연 ${mass(s.official_t)}이라 줄어드는 탄소가 없습니다`;
+      return { ...MARK.X, reason: `한 곳에 연 ${won(unitCost)}이 드는데 ${why}. 탄소 1톤을 줄이는 비용을 계산할 수 없습니다.`, facts };
     }
-    const loadText = s.load_ratio > 1
-      ? `하루 대여·반납이 ${num(s.load_per_day)}건으로 처리 상한 ${num(capPerStation)}건의 ${num(s.load_ratio, 1)}배라, 넘치는 수요는 빼고 셌습니다.`
-      : `하루 대여·반납 ${num(s.load_per_day, s.load_per_day < 10 ? 1 : 0)}건으로 처리 상한 ${num(capPerStation)}건의 ${num(s.load_ratio * 100)}%입니다.`;
-    const cost = `감축 1톤당 ${won(s.cost_per_capped_t)}입니다(연 ${won(unitCost)} ÷ 순감축 ${mass(s.capped_t)}).`;
-    if (s.cost_per_capped_t <= opt.cost_ok_krw_per_t) return { ...MARK.O, reason: `${cost} ${loadText}`, facts };
-    if (s.cost_per_capped_t <= opt.cost_warn_krw_per_t) return { ...MARK.T, reason: `${cost} 추천 기준 ${won(opt.cost_ok_krw_per_t)}보다 비쌉니다. ${loadText}`, facts };
-    return { ...MARK.X, reason: `${cost} 기준 ${won(opt.cost_warn_krw_per_t)}을 넘습니다. ${loadText}`, facts };
+    // 하루 적정 이용량을 넘을 때만 한 문장을 덧붙인다
+    const crowd = s.load_ratio > 1 ? ` 하루 적정 이용량(${num(capPerStation)}건)을 ${num(s.load_ratio, 1)}배 넘어 분산이 필요합니다.` : '';
+    const cost = `탄소 1톤을 줄이는 데 연 ${won(s.cost_per_capped_t)}이 듭니다.`;
+    if (s.cost_per_capped_t <= opt.cost_ok_krw_per_t) return { ...MARK.O, reason: `${cost}${crowd}`, facts };
+    if (s.cost_per_capped_t <= opt.cost_warn_krw_per_t) return { ...MARK.T, reason: `${cost} 추천 기준 ${won(opt.cost_ok_krw_per_t)}보다 비쌉니다.${crowd}`, facts };
+    return { ...MARK.X, reason: `${cost} 기준 ${won(opt.cost_warn_krw_per_t)}을 넘습니다.${crowd}`, facts };
   }
 
   const scoreOf = v => SCORE[v.carbon.mark] + SCORE[v.welfare.mark] + SCORE[v.budget.mark];
@@ -232,18 +235,18 @@ export function createReviewer(engine, district, options = {}) {
     const dilemma = verdicts.carbon.mark === 'X' && verdicts.welfare.mark === 'O';
     const hard = verdicts.budget.hard ?? null;
     const decision = hard === 'zone' || nX >= 2 ? DECISION.reconsider : nX === 0 && nO >= 2 ? DECISION.recommend : DECISION.adjust;
-    const tally = `추천 ${nO} · 조건부 ${nT} · 비추천 ${nX}`;
-    let reason;
-    if (decision === DECISION.recommend) reason = `세 에이전트의 판정이 ${tally}입니다. 비추천이 없어 설치를 권합니다.`;
-    else if (hard === 'zone') reason = `설치제한구역이라 다른 판정과 무관하게 이 자리는 쓸 수 없습니다.`;
-    else if (hard === 'duplicate') reason = `판정은 ${tally}입니다. 기존 대여소나 다른 핀과 ${num(opt.duplicate_m)}m 넘게 떨어지도록 자리를 옮기면 중복 투자를 피합니다.`;
-    else if (dilemma) reason = verdicts.budget.mark === 'X'
-      ? `탄소감축과 예산효율은 비추천, 교통복지는 추천으로 갈립니다. 이용은 늘지만 승용차 대체가 적어 탄소 사업으로는 다시 검토해야 하고, 생활 교통 확충으로 본다면 검토할 수 있는 자리입니다.`
-      : `탄소감축은 비추천, 교통복지는 추천으로 갈립니다. 이용은 늘지만 승용차 대체가 적은 자리라, 생활 편의를 볼지 감축을 볼지 정해야 합니다.`;
-    else if (decision === DECISION.reconsider) reason = `판정이 ${tally}입니다. 비추천이 둘 이상이라 이 자리는 다시 검토해야 합니다.`;
-    else reason = `판정이 ${tally}로 갈립니다. 자리를 조금 옮겨 보거나 조건을 달아 검토할 만합니다.`;
-    const alt = alternative ? ` 약 ${num(alternative.dist_m)}m 떨어진 ${josa(alternative.label, '은는')} 탄소 ${alternative.marks.carbon} · 복지 ${alternative.marks.welfare} · 예산 ${alternative.marks.budget}로 더 낫습니다.` : '';
-    return { ...decision, tally: { O: nO, T: nT, X: nX }, dilemma, reason: reason + alt, alternative };
+    // 첫 문장은 세 판정의 집계, 둘째 문장은 권고의 핵심 이유 하나
+    const tally = `${josa(`추천 ${nO} · 조건부 ${nT} · 비추천 ${nX}`, '으로로')} 의견이 ${nO === 3 || nT === 3 || nX === 3 ? '모였습니다' : '갈립니다'}.`;
+    let why;
+    if (decision === DECISION.recommend) why = '비추천이 없어 설치를 권합니다.';
+    else if (hard === 'zone') why = '대여소를 놓을 수 없는 구역이라 다른 의견과 관계없이 이 자리는 쓸 수 없습니다.';
+    else if (hard === 'duplicate') why = `기존 대여소나 다른 핀과 너무 가까워 ${num(opt.duplicate_m)}m 넘게 떨어지도록 자리를 옮겨야 합니다.`;
+    else if (dilemma) why = verdicts.budget.mark === 'X'
+      ? '이용은 늘지만 승용차에서 갈아타는 사람이 적어 탄소를 줄이는 자리로는 다시 검토해야 합니다.'
+      : '이용은 늘지만 승용차에서 갈아타는 사람이 적어 생활 편의와 탄소 감축 가운데 무엇을 볼지 정해야 합니다.';
+    else if (decision === DECISION.reconsider) why = '비추천이 둘 이상이라 이 자리는 다시 검토해야 합니다.';
+    else why = '자리를 조금 옮기거나 조건을 달아 검토할 만합니다.';
+    return { ...decision, tally: { O: nO, T: nT, X: nX }, dilemma, reason: `${tally} ${why}`, alternative };
   }
 
   /**

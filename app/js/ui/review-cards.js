@@ -43,8 +43,8 @@ export function pinWhy(review, criteria = {}) {
     const byStation = Number.isFinite(f.nearest_station_m) && f.nearest_station_m < (criteria.duplicate_m ?? Infinity);
     return byStation ? `기존 대여소와 ${fmt(f.nearest_station_m)}m · 중복 투자` : `다른 핀과 ${fmt(f.nearest_pin_m)}m · 중복 투자`;
   }
-  if (!(s.trips > 0)) return '대여소가 가까워지는 표본 주민 없음';
-  return `추가 이용 하루 ${fmt(s.trips_per_day, s.trips_per_day < 10 ? 1 : 0)}건 · 승용차 대체 ${fmt(s.car_share_pct, 1)}% · 전 과정 ${tons(s.lca_t)}`;
+  if (!(s.trips > 0)) return '대여소가 가까워지는 주민 없음';
+  return `추가 이용 하루 ${fmt(s.trips_per_day, s.trips_per_day < 10 ? 1 : 0)}건 · 승용차 전환 ${fmt(s.car_share_pct, 1)}% · 제조·수리 포함 ${tons(s.lca_t)}`;
 }
 
 /** 핀 하나의 심사 카드 네 장(탄소감축 · 교통복지 · 예산효율 · 정책조정) */

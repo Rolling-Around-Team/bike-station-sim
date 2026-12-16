@@ -1,13 +1,13 @@
 // 재생 시계. 화면 갱신 속도와 무관하게 실제 경과 시간을 따라 흐른다(배속 60 = 1초에 1분).
 // 탭이 가려지거나 프레임이 오래 끊기면 그 구간은 건너뛰지 않고 멈춘 것으로 본다.
 export const SPEEDS = [
-  { value: 1, label: '1배 (실제 속도)' },
+  { value: 1, label: '1배' },
   { value: 10, label: '10배' },
   { value: 20, label: '20배' },
   { value: 30, label: '30배' },
-  { value: 60, label: '60배 (1초 = 1분)' },
-  { value: 300, label: '300배 (1초 = 5분)' },
-  { value: 900, label: '900배 (1초 = 15분)' },
+  { value: 60, label: '60배' },
+  { value: 300, label: '300배' },
+  { value: 900, label: '900배' },
 ];
 export const DEFAULT_SPEED = 20;
 

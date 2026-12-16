@@ -25,15 +25,15 @@ export const N_MIN = 1, N_MAX = 10, N_DEFAULT = 5;
 export const ADVOCATES = ['carbon', 'welfare', 'budget'];
 export const AGENTS = {
   carbon: { id: 'carbon', name: '탄소감축', initial: '탄', color: '#1baf7a', ink: '#ffffff',
-    goal: '승용차를 타던 주민이 갈아타는 곳에 놓아 순감축을 가장 크게', metric: '확장 LCA 순감축', unit: 't/년' },
+    goal: '승용차를 타던 주민이 갈아타는 곳에 놓아 탄소 감축을 가장 크게', metric: '제조·수리 탄소까지 뺀 감축량', unit: '톤/년' },
   welfare: { id: 'welfare', name: '교통복지', initial: '복', color: '#2a78d6', ink: '#ffffff',
     goal: '대여소가 먼 동네와 환승 거점을 메워 이용을 가장 많이', metric: '추가 이용', unit: '만 건/년' },
   budget: { id: 'budget', name: '예산효율', initial: '예', color: '#eda100', ink: '#0b0b0b',
-    goal: '기존 대여소가 실제로 처리하는 양을 상한으로 보고 감축 1톤당 비용을 가장 낮게', metric: '상한 적용 순감축', unit: 't/년' },
+    goal: '기존 대여소가 실제로 처리하는 양까지만 계산해 감축 1톤당 비용을 가장 낮게', metric: '하루 적정량까지만 계산한 감축량', unit: '톤/년' },
   mediator: { id: 'mediator', name: '정책조정', initial: '조', color: '#6250d6', ink: '#ffffff',
     goal: '세 잣대를 같은 눈금으로 바꿔 가장 불만이 큰 쪽부터 끌어올리는 타협안을 확정', metric: '최저 만족도', unit: '%' },
 };
-export const KIND_LABEL = { propose: '제안', object: '반박', concede: '양보', accept: '수용', mediate: '중재', decide: '결정', reject: '기각', demand: '요구', warn: '경고' };
+export const KIND_LABEL = { propose: '제안', object: '반론', concede: '양보', accept: '수용', mediate: '조정', decide: '결정', reject: '기각', demand: '요구', warn: '경고' };
 
 const DEFAULTS = {
   blind_m: 300,          // 접근 사각: 집이나 목적지에서 대여소까지 이보다 멀리 걷는 주민
@@ -407,6 +407,8 @@ function createContext(shared, fixed) {
   // 수치 앞에 붙이는 말: 내 핀이 있으면 화면의 수치는 내 핀까지 넣은 배치 전체의 값이다
   const WITH = M ? `내 핀 ${M}곳과 합쳐 ` : '';
   const ONTOP = M ? '내 핀 위에 ' : '';
+  // 문장에 적는 잣대 이름: 탄소감축은 '제조·수리 탄소까지 뺀 감축량', 예산효율은 '하루 적정량까지만 계산한 감축량'
+  const LCA = A.carbon.metric, CAPPED = A.budget.metric;
 
   function negotiate(nWanted = N_DEFAULT) {
     const n = Math.min(N_MAX, Math.max(N_MIN, Math.round(nWanted)));
@@ -462,24 +464,24 @@ function createContext(shared, fixed) {
     const same = (p, q) => p.length === q.length && p.every(c => q.includes(c));
 
     // ===== 1라운드: 단독안 발표 =====
-    const r1 = { id: 'r1', title: '1라운드 · 각자의 단독안', lead: M ? `내 핀 ${M}곳이 이미 놓였다고 보고, 세 에이전트가 자기 잣대만으로 고른 나머지 ${n}곳을 내놓습니다.` : `세 에이전트가 자기 잣대만으로 고른 ${n}곳을 내놓습니다.`, messages: [] };
+    const r1 = { id: 'r1', title: '1라운드 · 각자의 안', lead: M ? `내 핀 ${M}곳이 이미 놓였다고 보고, 세 에이전트가 자기 잣대만으로 고른 나머지 ${n}곳을 내놓습니다.` : `세 에이전트가 자기 잣대만으로 고른 ${n}곳을 내놓습니다.`, messages: [] };
     rounds.push(r1);
     if (M) {
       const b = pinsOnly;
       say(r1, 'mediator', 'mediate',
-        `${list(pinLabel)} ${M}곳은 이미 놓인 것으로 보고 나머지 ${n}곳을 정합니다. 내 핀만 놓은 배치는 추가 이용 연 ${num(man(b.trips), 1)}만 건, 확장 LCA 순감축 연 ${sgn(b.lca_t)} t입니다.`
-        + `${blockedIds.length ? ` 내 핀에서 ${num(pinGap)}m 안에 있는 후보지 ${blockedIds.length}곳은 같은 수요를 나눠 갖는 자리라 처음부터 뺍니다.` : ''} 만족도는 내 핀 위에 더 얹는 효과로 잽니다.`,
+        `${list(pinLabel)} ${M}곳은 이미 놓인 것으로 보고 나머지 ${n}곳을 정합니다. 내 핀만 놓은 배치는 추가 이용이 연 ${num(man(b.trips), 1)}만 건이고, ${b.lca_t < 0 ? `제조·수리 탄소까지 빼면 오히려 연 ${num(b.lca_t, 1)}톤 늘어납니다` : `${LCA}은 연 ${num(b.lca_t, 1)}톤입니다`}.`
+        + `${blockedIds.length ? ` 내 핀에서 ${num(pinGap)}m 안에 있는 후보지 ${blockedIds.length}곳은 같은 이용자를 나눠 갖는 자리라 처음부터 뺍니다.` : ''} 만족도는 내 핀 위에 더 얹는 효과로 잽니다.`,
         [], { fixed_pins: M, pins_only: { trips: b.trips, lca_t: b.lca_t, official_t: b.official_t, capped_t: b.capped_t }, blocked_candidates: blockedIds.length, pin_gap_m: pinGap });
     }
     {
       const s = S.carbon, carRes = model.residents.map((r, i) => (r.base_alt === 'car' && r.model ? i : -1)).filter(i => i >= 0);
       const stick = carRes.length ? carRes.reduce((acc, i) => acc + engine.asis.P[i][3], 0) / carRes.length : null;
-      const fewer = s.n < n ? ` ${n}곳을 다 채우지 않았습니다. 더 놓으면 순감축이 줄어듭니다.` : '';
+      const fewer = s.n < n ? ` ${n}곳을 다 채우지 않았습니다. 더 놓으면 감축량이 줄어듭니다.` : '';
       const opening = stick !== null ? `승용차로 다니는 주민 ${carRes.length}명은 지금도 ${num(stick * 100, 1)}%가 다시 승용차를 고릅니다. 이 사람들이 갈아타는 곳에 놓아야 감축이 생깁니다. ` : '';
       say(r1, 'carbon', 'propose',
         s.n === 0
-          ? `${opening}제 잣대로는 ${ONTOP}더 놓을 곳이 없습니다. 후보지 어디를 더해도 확장 LCA 순감축이 줄어듭니다.${M ? ` 내 핀만 놓은 배치의 확장 LCA 순감축은 연 ${sgn(s.lca_t)} t입니다.` : ''}`
-          : `${opening}제 안은 ${names(s.sel)} ${s.n}곳입니다.${fewer} ${WITH}늘어나는 이용의 ${num(s.car_share_pct, 1)}%가 승용차를 타던 사람이고, 자전거 제조·유지보수 배출까지 뺀 확장 LCA 순감축이 연 ${sgn(s.lca_t)} t입니다.`,
+          ? `${opening}제 잣대로는 ${ONTOP}더 놓을 곳이 없습니다. 후보지 어디를 더해도 ${LCA}이 줄어듭니다.${M ? (s.lca_t < 0 ? ` 내 핀만 놓은 배치는 탄소가 오히려 연 ${num(s.lca_t, 1)}톤 늘어납니다.` : ` 내 핀만 놓은 배치의 감축량은 연 ${num(s.lca_t, 1)}톤입니다.`) : ''}`
+          : `${opening}제 안은 ${names(s.sel)} ${s.n}곳입니다.${fewer} ${WITH}늘어나는 이용의 ${num(s.car_share_pct, 1)}%가 승용차를 타던 사람이고, ${s.lca_t < 0 ? `자전거 제조·수리 탄소까지 빼면 오히려 연 ${num(s.lca_t, 1)}톤 늘어납니다` : `자전거 ${LCA}이 연 ${num(s.lca_t, 1)}톤입니다`}.`,
         s.sel, { plan: 'carbon', sites: s.sel.map(c => labels[c]), car_stickiness_pct: stick === null ? null : stick * 100, car_residents: carRes.length, car_share_pct: s.car_share_pct, lca_t: s.lca_t, official_t: s.official_t });
     }
     {
@@ -492,17 +494,17 @@ function createContext(shared, fixed) {
     }
     {
       const s = S.budget;
-      // 압축안: 자기 안의 앞쪽 몇 곳만으로 (내 핀 위에 더해지는) 상한 적용 순감축의 대부분을 얻는지
+      // 압축안: 자기 안의 앞쪽 몇 곳만으로 (내 핀 위에 더해지는) 예산 잣대 감축량의 대부분을 얻는지
       let m = s.n;
       if (s.scores.budget > 0) for (let k = 1; k <= s.n; k++) if (summarize(solo.budget.slice(0, k)).scores.budget >= opt.phase1_share * s.scores.budget) { m = k; break; }
       compactInfo = { sites: m, share: s.scores.budget > 0 && m >= 1 ? summarize(solo.budget.slice(0, m)).scores.budget / s.scores.budget : null };
       const compact = m < s.n ? ` 앞의 ${m}곳만 놓아도 ${M ? '더해지는 감축의' : '그'} ${num(100 * summarize(solo.budget.slice(0, m)).scores.budget / s.scores.budget)}%를 얻습니다. 곳수는 적을수록 좋다는 것이 제 입장입니다.` : '';
       const dup = M && blockedIds.length ? ` 내 핀에서 ${num(pinGap)}m 안의 후보지 ${blockedIds.length}곳은 중복 투자라 뺐습니다.` : '';
-      const opening = `대여소 1곳을 굴리는 데 연 ${won(unitCost)}이 듭니다(운영비 ${won(P.station_opex_krw)}에 자전거 ${P.bikes_per_station}대의 감가). 기존 대여소는 평일 하루 평균 ${num(P.ops_weekday_rentals / P.ops_stations, 1)}건을 빌려 줍니다. 새 대여소도 그만큼, 곧 대여와 반납을 합쳐 하루 ${num(capPerStation)}건까지만 처리한다고 보고 넘치는 수요는 실적으로 치지 않겠습니다. `;
+      const opening = `대여소 1곳을 운영하는 데 연 ${won(unitCost)}이 듭니다. 기존 대여소는 평일 하루 평균 ${num(P.ops_weekday_rentals / P.ops_stations, 1)}건을 빌려 줍니다. 새 대여소도 그만큼, 곧 대여와 반납을 합쳐 하루 ${num(capPerStation)}건을 적정량으로 보고 넘치는 이용은 계산에 넣지 않겠습니다. `;
       say(r1, 'budget', 'propose',
         s.n === 0
-          ? `${opening}그렇게 세면 ${ONTOP}어디를 더해도 상한 적용 순감축이 늘지 않습니다. 제 잣대로는 더 놓지 않는 편이 가장 쌉니다.${dup}`
-          : `${opening}그렇게 세면 제 안 ${names(s.sel)} ${s.n}곳이 가장 쌉니다. ${WITH}상한 적용 순감축 연 ${sgn(s.capped_t)} t, 톤당 ${s.cost_per_capped_t ? won(s.cost_per_capped_t) : '값 없음'}입니다.${compact}${dup}`,
+          ? `${opening}그렇게 세면 ${ONTOP}어디를 더해도 감축량이 늘지 않습니다. 제 잣대로는 더 놓지 않는 편이 가장 쌉니다.${dup}`
+          : `${opening}그렇게 세면 제 안 ${names(s.sel)} ${s.n}곳이 가장 쌉니다. ${WITH}그렇게 센 감축량은 연 ${sgn(s.capped_t)}톤${s.cost_per_capped_t ? `이고, 탄소 1톤을 줄이는 데 연 ${won(s.cost_per_capped_t)}이 듭니다` : '이라 1톤당 비용을 계산할 수 없습니다'}.${compact}${dup}`,
         s.sel, { plan: 'budget', sites: s.sel.map(c => labels[c]), unit_cost_krw: unitCost, rentals_per_station_per_weekday: P.ops_weekday_rentals / P.ops_stations, cap_rentals_plus_returns: capPerStation, capped_t: s.capped_t, cost_per_capped_t: s.cost_per_capped_t, cost_krw: s.cost_krw, compact_sites: m });
     }
     {
@@ -530,10 +532,10 @@ function createContext(shared, fixed) {
       else {
         const w = worstSite(solo.welfare, 'carbon');
         const tail = w.f.marginal.carbon < 0
-          ? ` 특히 ${w.f.label} 대여소는 쓰게 될 주민 ${w.f.users}명 가운데 승용차를 타던 사람이 ${w.f.car_users ? `${w.f.car_users}명뿐이라` : '없어서'}, 넣으면 LCA 순감축이 ${num(-w.f.marginal.carbon, 1)} t 줄어듭니다.` : '';
+          ? ` 특히 ${w.f.label} 대여소는 쓰게 될 주민 ${w.f.users}명 가운데 승용차를 타던 사람이 ${w.f.car_users ? `${w.f.car_users}명뿐이라` : '없어서'}, 넣으면 감축량이 ${num(-w.f.marginal.carbon, 1)}톤 줄어듭니다.` : '';
         say(r2, 'carbon', 'object',
-          `교통복지 안은 이용은 가장 많지만, ${WITH}늘어나는 이용의 ${num(s.car_share_pct, 1)}%만 승용차를 타던 사람입니다. 나머지는 걷거나 대중교통을 타던 사람이라 감축은 없고 자전거 제조·재배치 배출만 늘어납니다. `
-          + `${s.lca_t < 0 ? `확장 LCA로는 연 ${num(-s.lca_t, 1)} t 순배출입니다.` : M ? (s.scores.carbon < 0 ? `확장 LCA 순감축이 연 ${sgn(s.lca_t)} t로, 내 핀만 놓았을 때보다 ${num(-s.scores.carbon, 1)} t 줄어듭니다.` : `확장 LCA 순감축이 연 ${sgn(s.lca_t)} t이고, 내 핀 위에 더해지는 몫은 제 안의 ${pct(u.carbon)}입니다.`) : `확장 LCA 순감축이 연 ${sgn(s.lca_t)} t로 제 안의 ${pct(u.carbon)}입니다.`}${tail}`,
+          `교통복지 안은 이용은 가장 많지만, ${WITH}늘어나는 이용의 ${num(s.car_share_pct, 1)}%만 승용차를 타던 사람입니다. 나머지는 걷거나 대중교통을 타던 사람이라 감축은 없고 자전거 제조·수리와 수거 트럭 탄소만 늘어납니다. `
+          + `${s.lca_t < 0 ? `제조·수리 탄소까지 빼면 오히려 연 ${num(-s.lca_t, 1)}톤 늘어납니다.` : M ? (s.scores.carbon < 0 ? `${LCA}이 연 ${sgn(s.lca_t)}톤으로, 내 핀만 놓았을 때보다 ${num(-s.scores.carbon, 1)}톤 줄어듭니다.` : `${LCA}이 연 ${sgn(s.lca_t)}톤이고, 내 핀 위에 더해지는 몫은 제 안의 ${pct(u.carbon)}입니다.`) : `${LCA}이 연 ${sgn(s.lca_t)}톤으로 제 안의 ${pct(u.carbon)}입니다.`}${tail}`,
           tail ? [w.c] : [], { target_plan: 'welfare', car_share_pct: s.car_share_pct, walk_bike_pct: s.walk_bike_pct, transit_pct: s.transit_pct, lca_t: s.lca_t, satisfaction: u.carbon, worst_site: tail ? { site: w.f.label, users: w.f.users, car_users: w.f.car_users, lca_change_t: w.f.marginal.carbon } : null }, 'welfare');
       }
     }
@@ -542,7 +544,7 @@ function createContext(shared, fixed) {
       if (same(solo.welfare, solo.carbon)) say(r2, 'welfare', 'accept', '탄소감축 안이 제 안과 같습니다. 이견이 없습니다.', [], {}, 'carbon');
       else {
         const fewer = s.improved < mine.improved ? ` 대여소가 가까워지는 주민도 ${s.improved}명으로 제 안(${mine.improved}명)보다 적습니다.` : '';
-        const left = s.blind_after > mine.blind_after ? ` ${opt.blind_m}m 넘게 걷던 주민 ${s.blind_before}명 가운데 ${s.blind_after}명이 그대로 남습니다(제 안은 ${mine.blind_after}명).` : '';
+        const left = s.blind_after > mine.blind_after ? ` ${opt.blind_m}m 넘게 걷던 주민 ${s.blind_before}명 가운데 ${s.blind_after}명이 그대로 남습니다. 제 안에서는 ${mine.blind_after}명입니다.` : '';
         say(r2, 'welfare', 'object',
           `${M ? `탄소감축 안은 ${WITH}추가 이용이 연 ${num(man(s.trips), 1)}만 건이고, 내 핀 위에 더해지는 몫은 제 안의 ${pct(u.welfare)}입니다.` : `탄소감축 안은 추가 이용이 연 ${num(man(s.trips), 1)}만 건으로 제 안의 ${pct(u.welfare)}입니다.`}${fewer}${left} 승용차를 타던 사람만 보고 고르면 버스와 도보로 다니는 주민은 계속 멀리 걷습니다.`,
           [], { target_plan: 'carbon', trips: s.trips, satisfaction: u.welfare, improved: s.improved, improved_in_own_plan: mine.improved, blind_left: s.blind_after, blind_left_in_own_plan: mine.blind_after }, 'carbon');
@@ -550,15 +552,18 @@ function createContext(shared, fixed) {
     }
     {
       const w = S.welfare, c = S.carbon, mine = S.budget;
-      const kept = s => `공식 순감축 ${sgn(s.official_t)} t 가운데 ${sgn(s.capped_t)} t만 남고 톤당 ${s.cost_per_capped_t ? won(s.cost_per_capped_t) : '값을 낼 수 없는 수준'}입니다`;
+      // 줄어드는 탄소가 남지 않거나, 적정량까지만 센 값이 운행 감축량보다 클 때는 '가운데 …만 남고'라고 쓰지 않는다
+      const kept = s => (!s.cost_per_capped_t ? '줄어드는 탄소가 남지 않아 1톤당 비용을 계산할 수 없습니다'
+        : s.capped_t <= s.official_t ? `운행 감축량 ${num(s.official_t, 1)}톤 가운데 ${num(s.capped_t, 1)}톤만 남고 1톤당 ${won(s.cost_per_capped_t)}입니다`
+          : `감축량이 ${num(s.capped_t, 1)}톤이고 1톤당 ${won(s.cost_per_capped_t)}입니다`);
       const parts = [], cite = [];
       if (!same(solo.welfare, solo.budget)) {
         const hv = w.heaviest;
-        parts.push(`${hv && hv.ratio > 1 ? `교통복지 안의 ${hv.label} 대여소에는 하루 대여·반납 ${num(hv.load_per_day)}건이 몰려야 합니다. 상한의 ${num(hv.ratio, 1)}배입니다. ` : ''}대여소마다 상한을 넣으면 교통복지 안은 ${WITH}${kept(w)}.`);
+        parts.push(`${hv && hv.ratio > 1 ? `교통복지 안의 ${hv.label} 대여소에는 하루 대여·반납 ${num(hv.load_per_day)}건이 몰려야 합니다. 하루 적정량(${num(capPerStation)}건)의 ${num(hv.ratio, 1)}배입니다. ` : ''}대여소마다 하루 적정량까지만 계산하면 교통복지 안은 ${WITH}${kept(w)}.`);
         if (hv && hv.ratio > 1) cite.push(hv.c);
       }
       if (!same(solo.carbon, solo.budget) && !same(solo.carbon, solo.welfare)) parts.push(`탄소감축 안은 ${WITH}${kept(c)}.`);
-      parts.push(`제 안은 ${WITH}톤당 ${mine.cost_per_capped_t ? won(mine.cost_per_capped_t) : '–'}입니다.`);
+      parts.push(mine.cost_per_capped_t ? `제 안은 ${WITH}1톤당 ${won(mine.cost_per_capped_t)}입니다.` : `제 안은 ${WITH}1톤당 비용을 계산할 수 없습니다.`);
       say(r2, 'budget', 'object', parts.join(' '), cite,
         { welfare_plan: { official_t: w.official_t, capped_t: w.capped_t, cost_per_capped_t: w.cost_per_capped_t, satisfaction: matrix.welfare.budget, heaviest_site: w.heaviest ? { site: w.heaviest.label, load_per_day: w.heaviest.load_per_day, times_cap: w.heaviest.ratio } : null },
           carbon_plan: { official_t: c.official_t, capped_t: c.capped_t, cost_per_capped_t: c.cost_per_capped_t, satisfaction: matrix.carbon.budget }, own_cost_per_capped_t: mine.cost_per_capped_t });
@@ -567,7 +572,7 @@ function createContext(shared, fixed) {
       const rows = ADVOCATES.map(k => `${A[k].name} 안은 ${ADVOCATES.filter(j => j !== k).map(j => `${A[j].name} ${pct(matrix[k][j])}`).join(', ')}`);
       const bestMin = Math.max(...ADVOCATES.map(k => matrix[k].min));
       say(r2, 'mediator', 'mediate',
-        `${M ? '내 핀 위에 더 얹는 효과만 놓고, ' : ''}각자의 단독안을 100%로 놓고 서로의 안을 재면 이렇습니다. ${rows.join('. ')}. 어느 안을 택해도 누군가는 ${pct(bestMin)} 이하에 머뭅니다. 조정안을 만들겠습니다. 원칙은 하나입니다. 가장 불만이 큰 쪽의 만족도를 먼저 올립니다.`,
+        `${M ? '내 핀 위에 더 얹는 효과만 놓고, ' : ''}각자 자기 안을 100%로 놓고 서로의 안을 재면 이렇습니다. ${rows.join('. ')}. 어느 안을 택해도 누군가는 ${pct(bestMin)} 이하에 머뭅니다. 조정안을 만들겠습니다. 원칙은 하나입니다. 가장 불만이 큰 쪽의 만족도를 먼저 올립니다.`,
         [], { satisfaction_matrix: Object.fromEntries(ADVOCATES.map(k => [A[k].name + ' 단독안', Object.fromEntries(ADVOCATES.map(j => [A[j].name, matrix[k][j]]))])), best_min_among_solo_plans: bestMin });
     }
 
@@ -576,9 +581,11 @@ function createContext(shared, fixed) {
     rounds.push(r3);
     const fill = sel => { const out = sel.slice(); while (out.length < n) { const b = bestAddition(out, lexi); if (!b) break; out.push(b.c); } return out; };
     const starts = [
-      ...ADVOCATES.map(k => ({ key: k, name: `${A[k].name} 단독안`, sel: fill(solo[k]) })),
+      ...ADVOCATES.map(k => ({ key: k, name: `${A[k].name} 안`, sel: fill(solo[k]) })),
       { key: 'greedy', name: '최저 만족도를 한 자리씩 올려 채운 안', sel: greedy(lexi, n, false) },
     ].filter(st => st.sel.length);
+    // facts(LLM에 건네는 근거)의 키는 화면에 나오지 않는다. 이름만 바꾸고 키는 예전 그대로 둔다.
+    const factKey = st => (st.key === 'greedy' ? st.name : `${A[st.key].name} 단독안`);
     let win = null;
     for (const st of starts) {
       st.run = localSearch(st.sel, lexi, n, false, deal);
@@ -590,15 +597,15 @@ function createContext(shared, fixed) {
       const sameEnd = starts.filter(st => st !== win && same(st.run.sel, win.run.sel)).map(st => st.name);
       const others = starts.filter(st => st !== win && !same(st.run.sel, win.run.sel)).map(st => `${st.name} ${pct(st.min_final)}`);
       say(r3, 'mediator', 'mediate',
-        `초안 후보는 ${starts.length}개입니다. 세 단독안과, 최저 만족도를 한 자리씩 올려 가며 채운 안입니다. 각각에서 한 곳씩 바꿔 가며 닿을 수 있는 최저 만족도를 따져 보니 ${win.name}에서 출발한 쪽이 ${pct(win.min_final)}로 가장 높습니다.`
+        `초안 후보는 ${starts.length}개입니다. 세 에이전트의 안과, 최저 만족도를 한 자리씩 올려 가며 채운 안입니다. 각각에서 한 곳씩 바꿔 가며 닿을 수 있는 최저 만족도를 따져 보니 ${win.name}에서 출발한 쪽이 ${pct(win.min_final)}로 가장 높습니다.`
         + `${sameEnd.length ? ` ${sameEnd.join(', ')}에서 출발해도 같은 조합에 이릅니다.` : ''}${others.length ? ` 다른 초안에서 닿는 곳은 ${others.join(', ')}입니다.` : ''}`
         + ` ${win.name}에서 출발한 길을 그대로 밟겠습니다. 초안은 ${names(win.sel)}이고 만족도는 ${three(u0)}입니다.`,
-        win.sel, { draft_from: win.name, draft: win.sel.map(c => labels[c]), draft_satisfaction: { 탄소감축: u0.carbon, 교통복지: u0.welfare, 예산효율: u0.budget }, reachable_min_by_start: Object.fromEntries(starts.map(st => [st.name, st.min_final])) });
+        win.sel, { draft_from: win.name, draft: win.sel.map(c => labels[c]), draft_satisfaction: { 탄소감축: u0.carbon, 교통복지: u0.welfare, 예산효율: u0.budget }, reachable_min_by_start: Object.fromEntries(starts.map(st => [factKey(st), st.min_final])) });
     }
     // '추가 이용이 20.5만 건 늘고' / '… 늘어납니다'
     const change = (k, sb, sa, ending) => {
       const d = sa[k] - sb[k], up = d >= 0;
-      const what = k === 'carbon' ? `LCA 순감축이 ${num(d, 1)} t` : k === 'welfare' ? `추가 이용이 ${num(man(d), 1)}만 건` : `상한 적용 순감축이 ${num(d, 1)} t`;
+      const what = k === 'carbon' ? `${LCA}이 ${num(d, 1)}톤` : k === 'welfare' ? `추가 이용이 ${num(man(d), 1)}만 건` : `${CAPPED}이 ${num(d, 1)}톤`;
       return `${what} ${ending === 'go' ? (up ? '늘고' : '줄고') : (up ? '늘어납니다' : '줄어듭니다')}`;
     };
     for (const mv of win.run.moves) {
@@ -612,7 +619,7 @@ function createContext(shared, fixed) {
       const f = siteFacts(mv.after, mv.in);
       const why = proposer === 'carbon' ? ` 이 대여소를 쓰게 될 주민 ${f.users}명 가운데 ${f.car_users}명이 승용차를 타던 사람입니다.`
         : proposer === 'welfare' ? ` 주민 ${f.users}명이 새로 쓰게 됩니다.${f.transit_hub ? ' 버스정류장·지하철역 앞이라 환승에도 쓰입니다.' : ''}${f.nearest_existing_m >= opt.gap_m ? ` 가장 가까운 기존 대여소가 ${num(f.nearest_existing_m)}m 떨어진 공백지입니다.` : ''}`
-        : ` 하루 대여·반납이 ${num(f.load_per_day)}건으로 ${f.load_ratio > 1 ? `상한의 ${num(f.load_ratio, 1)}배지만 감축이 더 큽니다` : '상한 안쪽입니다'}.`;
+        : ` 하루 대여·반납이 ${num(f.load_per_day)}건으로 ${f.load_ratio > 1 ? `하루 적정량의 ${num(f.load_ratio, 1)}배지만 감축이 더 큽니다` : '하루 적정량 안쪽입니다'}.`;
       say(r3, proposer, 'demand', `${josa(labels[mv.out], '을를')} 빼고 ${josa(labels[mv.in], '을를')} 넣읍시다. ${change(proposer, sb, sa, 'go')} 제 만족도가 ${span(b[proposer], a[proposer])} 오릅니다.${why}`,
         [mv.out, mv.in], { remove: labels[mv.out], add: labels[mv.in], own_satisfaction_before: b[proposer], own_satisfaction_after: a[proposer], users: f.users, car_users: f.car_users, load_per_day: f.load_per_day }, 'mediator');
       for (const k of ADVOCATES) {
@@ -659,7 +666,7 @@ function createContext(shared, fixed) {
     const r5 = { id: 'r5', title: '5라운드 · 합의와 조건', lead: '최종안을 확정하고 각자 조건을 남깁니다.', messages: [] };
     rounds.push(r5);
     const cs = summarize(consensus);
-    // 설치 순서: 상한 적용 순감축(예산 잣대)이 빨리 쌓이는 순
+    // 설치 순서: 예산 잣대 감축량이 빨리 쌓이는 순
     const order = [];
     { let rest = consensus.slice();
       while (rest.length) {
@@ -668,32 +675,40 @@ function createContext(shared, fixed) {
         order.push(pick); rest = rest.filter(c => c !== pick);
       } }
     const cum = order.map((_, k) => summarize(order.slice(0, k + 1)));
-    // 1단계 권고: (내 핀 위에 더해지는) 상한 적용 순감축의 대부분을 채우는 최소 곳수
+    // 1단계 권고: (내 핀 위에 더해지는) 예산 잣대 감축량의 대부분을 채우는 최소 곳수
     let phase1 = order.length;
     if (cs.scores.budget > 0) for (let k = 0; k < order.length; k++) if (cum[k].scores.budget >= opt.phase1_share * cs.scores.budget) { phase1 = k + 1; break; }
     const phase1Share = cs.scores.budget > 0 && phase1 >= 1 ? cum[phase1 - 1].scores.budget / cs.scores.budget : null;
     const reference = {};
     if (!M) for (const key of ['A', 'B', 'C']) { const sel = stored(key).length ? stored(key) : key === 'A' ? strategySel('A', n, true) : []; if (sel.length) reference[key] = { key, sel, u: U(sel) }; }
-    const dominatedBy = [...ADVOCATES.map(k => ({ name: A[k].name + ' 단독안', u: matrix[k] })), ...Object.values(reference).map(r => ({ name: '전략 ' + r.key, u: r.u }))]
+    const dominatedBy = [...ADVOCATES.map(k => ({ name: A[k].name + ' 안', u: matrix[k] })), ...Object.values(reference).map(r => ({ name: '전략 ' + r.key, u: r.u }))]
       .filter(p => p.u.carbon >= finalU.carbon && p.u.welfare >= finalU.welfare && p.u.budget >= finalU.budget && p.u.sum > finalU.sum + opt.sum_step).map(p => p.name);
     const bestSoloMin = Math.max(...ADVOCATES.map(k => matrix[k].min));
     say(r5, 'mediator', 'decide',
-      `${M ? `내 핀 ${M}곳에 더할 ` : ''}최종 합의안은 ${names(consensus)} ${consensus.length}곳입니다. 만족도는 ${three(finalU)}이고, 최저 만족도는 단독안 가운데 가장 나았던 ${span(bestSoloMin, finalU.min)} 올랐습니다. `
-      + `${dominating === 0 && !dominatedBy.length ? `한 곳을 바꾼 ${num(swapsChecked)}가지 조합과 세 단독안 가운데 세 잣대가 모두 이보다 좋은 안은 없습니다.` : `세 잣대가 모두 더 좋은 안이 ${dominating + dominatedBy.length}개 남아 있어 추가 검토가 필요합니다.`}`,
+      `${M ? `내 핀 ${M}곳에 더할 ` : ''}최종 합의안은 ${names(consensus)} ${consensus.length}곳입니다. 만족도는 ${three(finalU)}이고, 최저 만족도는 세 에이전트의 안 가운데 가장 나았던 ${span(bestSoloMin, finalU.min)} 올랐습니다. `
+      + `${dominating === 0 && !dominatedBy.length ? `한 곳을 바꾼 ${num(swapsChecked)}가지 조합과 세 에이전트의 안 가운데 세 잣대가 모두 이보다 좋은 안은 없습니다.` : `세 잣대가 모두 더 좋은 안이 ${dominating + dominatedBy.length}개 남아 있어 추가 검토가 필요합니다.`}`,
       consensus, { consensus: consensus.map(c => labels[c]), satisfaction: { 탄소감축: finalU.carbon, 교통복지: finalU.welfare, 예산효율: finalU.budget }, min_satisfaction: finalU.min, best_min_among_solo_plans: bestSoloMin, swaps_checked: swapsChecked, dominating_alternatives: dominating + dominatedBy.length });
+    // 합의안으로도 탄소가 늘면 음수 감축량 대신 '오히려 늘어납니다'로 적는다
+    const r5Carbon = cs.lca_t < 0
+      ? `${WITH}제조·수리 탄소까지 빼면 오히려 연 ${num(cs.lca_t, 1)}톤 늘어납니다. ${M ? (cs.scores.carbon < 0 ? `내 핀만 놓았을 때보다 감축량이 ${num(-cs.scores.carbon, 1)}톤 줄어듭니다.` : `더해지는 몫은 제 안의 ${pct(finalU.carbon)}입니다.`) : `제 만족도는 ${pct(finalU.carbon)}입니다.`}`
+      : M ? (cs.scores.carbon < 0 ? `${WITH}${LCA}은 연 ${num(cs.lca_t, 1)}톤으로, 내 핀만 놓았을 때보다 ${num(-cs.scores.carbon, 1)}톤 줄어듭니다.` : `${WITH}${LCA}은 연 ${num(cs.lca_t, 1)}톤이고, 더해지는 몫은 제 안의 ${pct(finalU.carbon)}입니다.`)
+        : `${LCA}은 연 ${num(cs.lca_t, 1)}톤으로 제 안의 ${pct(finalU.carbon)}입니다.`;
+    const r5Survey = cs.lca_survey_t < 0
+      ? `${cs.lca_t < 0 ? '' : '다만 '}승용차 전환을 설문값 ${num(P.survey_car_share_pct, 2)}%로 낮춰 잡으면 ${cs.lca_t < 0 ? '' : '오히려 '}연 ${num(Math.abs(cs.lca_survey_t), 1)}톤 늘어납니다`
+      : `다만 승용차 전환을 설문값 ${num(P.survey_car_share_pct, 2)}%로 낮춰 잡으면 감축량은 연 ${num(Math.abs(cs.lca_survey_t), 1)}톤입니다`;
     say(r5, 'carbon', cs.lca_t >= 0 ? 'accept' : 'warn',
-      `${cs.lca_t >= 0 ? '수용합니다.' : '조건을 달아 수용합니다.'} ${M ? (cs.scores.carbon < 0 ? `${WITH}확장 LCA 순감축은 연 ${sgn(cs.lca_t)} t로, 내 핀만 놓았을 때보다 ${num(-cs.scores.carbon, 1)} t 줄어듭니다.` : `${WITH}확장 LCA 순감축은 연 ${sgn(cs.lca_t)} t이고, 더해지는 몫은 제 단독안의 ${pct(finalU.carbon)}입니다.`) : `확장 LCA 순감축은 연 ${sgn(cs.lca_t)} t로 제 단독안의 ${pct(finalU.carbon)}입니다.`} 늘어나는 이용의 ${num(cs.car_share_pct, 1)}%가 승용차를 타던 사람입니다. `
-      + `다만 승용차 대체를 설문값 ${num(P.survey_car_share_pct, 2)}%로 낮춰 잡으면 확장 LCA로는 연 ${num(Math.abs(cs.lca_survey_t), 1)} t ${cs.lca_survey_t < 0 ? '순배출' : '순감축'}입니다. 승용차를 타던 사람이 실제로 갈아타는지 설치 뒤에 이용자 설문으로 확인해야 합니다.`,
+      `${cs.lca_t >= 0 ? '수용합니다.' : '조건을 달아 수용합니다.'} ${r5Carbon} 늘어나는 이용의 ${num(cs.car_share_pct, 1)}%가 승용차를 타던 사람입니다. `
+      + `${r5Survey}. 승용차를 타던 사람이 실제로 갈아타는지 설치 뒤에 이용자 설문으로 확인해야 합니다.`,
       [], { lca_t: cs.lca_t, satisfaction: finalU.carbon, car_share_pct: cs.car_share_pct, lca_survey_t: cs.lca_survey_t, official_t: cs.official_t });
     say(r5, 'welfare', 'accept',
-      `${M ? `수용합니다. ${WITH}추가 이용은 연 ${num(man(cs.trips), 1)}만 건이고 더해지는 몫은 제 단독안의 ${pct(finalU.welfare)}입니다. 주민 ${cs.improved}명의 대여소가 가까워집니다.` : `수용합니다. 추가 이용은 연 ${num(man(cs.trips), 1)}만 건으로 제 단독안의 ${pct(finalU.welfare)}이고, 주민 ${cs.improved}명의 대여소가 가까워집니다.`}`
+      `${M ? `수용합니다. ${WITH}추가 이용은 연 ${num(man(cs.trips), 1)}만 건이고 더해지는 몫은 제 안의 ${pct(finalU.welfare)}입니다. 주민 ${cs.improved}명의 대여소가 가까워집니다.` : `수용합니다. 추가 이용은 연 ${num(man(cs.trips), 1)}만 건으로 제 안의 ${pct(finalU.welfare)}이고, 주민 ${cs.improved}명의 대여소가 가까워집니다.`}`
       + `${cs.blind_after ? ` 대여소까지 ${opt.blind_m}m 넘게 걷는 주민이 ${cs.blind_after}명 남습니다. 다음 차수 후보로 남겨 주십시오.` : cs.blind_before ? ` ${opt.blind_m}m 넘게 걷던 주민 ${cs.blind_before}명이 모두 ${opt.blind_m}m 안으로 들어옵니다.` : ''}`,
       [], { trips: cs.trips, satisfaction: finalU.welfare, improved: cs.improved, blind_left: cs.blind_after });
     say(r5, 'budget', 'accept',
-      (`수용합니다. ${M ? `내 핀까지 ${M + consensus.length}곳` : `${consensus.length}곳`}에 연 ${won(cs.cost_krw)}이 들고, 상한 적용 순감축은 연 ${sgn(cs.capped_t)} t, 톤당 ${cs.cost_per_capped_t ? won(cs.cost_per_capped_t) : '값을 낼 수 없는 수준'}입니다. `
-      + `${cs.heaviest && cs.heaviest.ratio > 1 ? `${cs.heaviest.label} 대여소는 하루 대여·반납이 상한의 ${num(cs.heaviest.ratio, 1)}배로 잡혀 있어 거치대를 늘리지 않으면 그만큼은 실현되지 않습니다. ` : ''}`
+      (`수용합니다. ${M ? `내 핀까지 ${M + consensus.length}곳` : `${consensus.length}곳`}에 연 ${won(cs.cost_krw)}이 들고, ${CAPPED}은 연 ${sgn(cs.capped_t)}톤, 1톤당 ${cs.cost_per_capped_t ? won(cs.cost_per_capped_t) : '비용을 계산할 수 없는 수준'}입니다. `
+      + `${cs.heaviest && cs.heaviest.ratio > 1 ? `${cs.heaviest.label} 대여소는 하루 대여·반납이 하루 적정량의 ${num(cs.heaviest.ratio, 1)}배로 잡혀 있어 거치대를 늘리지 않으면 그만큼은 실현되지 않습니다. ` : ''}`
       // 한 곳뿐이면 설치 순서를 말할 것이 없다
-      + `${phase1 < order.length ? `설치는 ${names(order.slice(0, phase1))}부터 하십시오. 이 ${phase1}곳만으로 ${M ? '더해지는 ' : ''}상한 적용 순감축의 ${num(100 * cum[phase1 - 1].scores.budget / cs.scores.budget)}%를 얻습니다.` : order.length > 1 ? '설치는 감축이 빨리 쌓이는 순서로 하십시오.' : ''}`).trimEnd(),
+      + `${phase1 < order.length ? `설치는 ${names(order.slice(0, phase1))}부터 하십시오. 이 ${phase1}곳만으로 ${M ? '더해지는 ' : ''}감축량의 ${num(100 * cum[phase1 - 1].scores.budget / cs.scores.budget)}%를 얻습니다.` : order.length > 1 ? '설치는 감축이 빨리 쌓이는 순서로 하십시오.' : ''}`).trimEnd(),
       [...order.slice(0, phase1), ...(cs.heaviest ? [cs.heaviest.c] : [])], { cost_krw: cs.cost_krw, capped_t: cs.capped_t, cost_per_capped_t: cs.cost_per_capped_t, heaviest_site: cs.heaviest ? { site: cs.heaviest.label, times_cap: cs.heaviest.ratio } : null, phase1_sites: order.slice(0, phase1).map(c => labels[c]), phase1_share: phase1Share });
 
     const supporters = c => ADVOCATES.filter(k => solo[k].includes(c));
@@ -706,9 +721,9 @@ function createContext(shared, fixed) {
       n, spacing_m: spacing, pool_size: pool.length, candidates: C, cap_per_station_per_day: capPerStation, unit_cost_krw: unitCost, blind_m: opt.blind_m,
       agents: AGENTS, best, fixed: fixedInfo(),
       plans: {
-        carbon: plan('carbon', '탄소감축 단독안', solo.carbon, { agent: 'carbon', matches: matchNote(solo.carbon, stored('C'), '전략 C') }),
-        welfare: plan('welfare', '교통복지 단독안', solo.welfare, { agent: 'welfare', matches: matchNote(solo.welfare, stored('B'), '전략 B') }),
-        budget: plan('budget', '예산효율 단독안', solo.budget, { agent: 'budget', matches: null, compact: compactInfo }),
+        carbon: plan('carbon', '탄소감축 안', solo.carbon, { agent: 'carbon', matches: matchNote(solo.carbon, stored('C'), '전략 C') }),
+        welfare: plan('welfare', '교통복지 안', solo.welfare, { agent: 'welfare', matches: matchNote(solo.welfare, stored('B'), '전략 B') }),
+        budget: plan('budget', '예산효율 안', solo.budget, { agent: 'budget', matches: null, compact: compactInfo }),
         consensus: plan('consensus', '최종 합의안', consensus, { agent: 'mediator', matches: null }),
       },
       reference: Object.fromEntries(Object.values(reference).map(r => [r.key, plan(r.key, '전략 ' + r.key, r.sel)])),
@@ -744,9 +759,9 @@ function createContext(shared, fixed) {
     return {
       n, spacing_m: spacing, pool_size: 0, candidates: C, cap_per_station_per_day: capPerStation, unit_cost_krw: unitCost, blind_m: opt.blind_m,
       agents: AGENTS, best: { carbon: 0, welfare: 0, budget: 0 }, fixed: fixedInfo(),
-      plans: { carbon: plan('carbon', '탄소감축 단독안', 'carbon'), welfare: plan('welfare', '교통복지 단독안', 'welfare'), budget: plan('budget', '예산효율 단독안', 'budget'), consensus: plan('consensus', '최종 합의안', 'mediator') },
+      plans: { carbon: plan('carbon', '탄소감축 안', 'carbon'), welfare: plan('welfare', '교통복지 안', 'welfare'), budget: plan('budget', '예산효율 안', 'budget'), consensus: plan('consensus', '최종 합의안', 'mediator') },
       reference: {}, starts: [], draft: null,
-      rounds: [{ id: 'r1', title: '1라운드 · 각자의 단독안', lead: '', messages: [{ id: 'm1', agent: 'mediator', kind: 'decide', text: `${M ? `내 핀에서 ${num(pinGap)}m 안에 후보지가 모두 들어 있어 ` : ''}더 놓을 수 있는 후보지가 없습니다.`, sites: [], facts: { candidates: C, blocked_candidates: blockedIds.length }, to: null }] }],
+      rounds: [{ id: 'r1', title: '1라운드 · 각자의 안', lead: '', messages: [{ id: 'm1', agent: 'mediator', kind: 'decide', text: `${M ? `내 핀에서 ${num(pinGap)}m 안에 후보지가 모두 들어 있어 ` : ''}더 놓을 수 있는 후보지가 없습니다.`, sites: [], facts: { candidates: C, blocked_candidates: blockedIds.length }, to: null }] }],
       consensus: { ids: [], order: [], phase1: 0, phase1_share: null, cumulative_capped_t: [], sites: [], satisfaction: u, pareto: { swaps_checked: 0, dominating: 0, dominated_by: [] } },
       labelOf: id => labels[idx(id)] ?? id, elapsed_ms: 0,
     };
