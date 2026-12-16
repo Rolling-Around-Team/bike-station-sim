@@ -2,6 +2,7 @@
 // 이 파일은 가볍고, 무거운 것(three.js, 3D 모듈, 건물·도로 자료, 인물 모델, 실내 기록)은 createWorldHost()를 부를 때 처음 받는다.
 // 모바일·WebGL2 미지원 기기에서는 main.js가 이 함수를 부르지 않는다.
 import { stationInventory, daySignature } from './day-builder.js';
+import { residentWho } from '../ui/labels.js';
 
 const WORLD_MODULE = new URL('../../world3d/world3d.observation-v2.js', import.meta.url).href;
 const WORLD_DATA = new URL('../../data/world/', import.meta.url);
@@ -69,8 +70,8 @@ export async function createWorldHost({ canvas, district, onStatus, onSelect, on
     onProgress: fraction => onStatus?.(`건물·도로를 세우는 중 ${Math.round(fraction * 100)}%`, 0.5 + 0.5 * fraction),
   });
 
-  // 3D의 주민 목록: 아바타와 id·uuid가 같아야 한다(레거시의 신원 검사). 이름 대신 주민 번호를 쓴다.
-  const people = district.residents.map(r => ({ resident_id: r.id, uuid: r.uuid, name: r.id, home: r.home }));
+  // 3D의 주민 목록: 아바타와 id·uuid가 같아야 한다(레거시의 신원 검사). 이름표에는 주민 번호 대신 '35세 남성' 같은 말을 쓴다.
+  const people = district.residents.map(r => ({ resident_id: r.id, uuid: r.uuid, name: residentWho(r), home: r.home }));
   // 결과 식별자는 자치구마다 하나로 고정한다. 입지안이 바뀌어도 실내 기록(같은 식별자)이 그대로 유지된다.
   const resultId = `world:${district.id}`;
   const policies = new WeakMap();     // 하루 기록(day) → 3D용 정책 객체(객체가 같아야 3D 쪽 캐시가 유지된다)

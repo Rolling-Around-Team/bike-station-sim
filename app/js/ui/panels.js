@@ -1,5 +1,6 @@
 // 분석 패널의 탭 틀과 '구 현황' 탭. 다른 두 탭(입지 배치 · 효과, AI 에이전트 협상)은 기능 모듈이 register()로 끼워 넣는다.
 import { MODE_COLOR } from './map2d.js';
+import { CATEGORY_LABEL } from './labels.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = (value, digits = 0) => Number.isFinite(value) ? value.toLocaleString('ko-KR', { maximumFractionDigits: digits, minimumFractionDigits: digits }) : '–';
@@ -15,7 +16,6 @@ export const touches = (reason, keys) => !reason || [].concat(reason).some(r => 
 
 const ALT_LABEL = { walk: '걷기', bike: '개인 자전거', tt: '따릉이', car: '승용차', bus: '버스', rail: '지하철', taxi: '택시' };
 const ALT_COLOR = { walk: MODE_COLOR.walk, bike: MODE_COLOR.private_bicycle, tt: MODE_COLOR.shared_bicycle, car: MODE_COLOR.car, bus: MODE_COLOR.public_transport, rail: '#5b9be0', taxi: '#b8552f', fixed: '#9aa0a6' };
-const CATEGORY_LABEL = { 버스정류장: '버스정류장', 지하철역: '지하철역', 학교: '학교', 쇼핑시설: '상점·시장', 오피스_업무시설: '업무시설' };
 
 export function createPanels(tabsEl, bodyEl) {
   const panels = [];
