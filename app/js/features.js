@@ -160,15 +160,13 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     const base = district.stations.length, pins = scenario.pins.length, recs = scenario.ids.length;
     note.dataset.state = post ? 'tobe' : 'asis';
     note.removeAttribute('title');
-    note.innerHTML = `<b>${post ? `기존 ${fmt(base)}곳 → ${fmt(base + pins + recs)}곳 (내 핀 ${pins} + AI 추천 ${recs})` : `현재 운영 기준 · 기존 ${fmt(base)}곳`}</b>`;
+    note.innerHTML = `<b>대여소 ${fmt(post ? base + pins + recs : base)}곳</b>`;
   }
 
   function renderToolbar() {
     const s = store.get();
     $('policy-asis').setAttribute('aria-pressed', String(s.policy !== 'tobe'));
     $('policy-tobe').setAttribute('aria-pressed', String(s.policy === 'tobe'));
-    $('candidates-toggle').setAttribute('aria-pressed', String(s.showCandidates || s.pinMode));
-    $('candidates-toggle').disabled = s.pinMode;          // 핀을 찍는 동안에는 후보 거점이 언제나 보인다
   }
 
   const DATA_REASONS = ['district', 'init', 'k', 'reset', 'recs', 'pins', 'policy'];
@@ -198,7 +196,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
         app.map.setEmphasis(emphasis);
         app.map.setHighlight([]);
       }
-      app.map.setCandidatesVisible(s.showCandidates || s.pinMode);
+      app.map.setCandidatesVisible(s.pinMode);            // 후보지는 핀을 찍는 동안에만 그린다
       app.map.setPinMode(s.pinMode);
     }
     if (touched(DATA_REASONS)) rebuildDays({ asis: scenario.days.asis, tobe: scenario.days.tobe });
@@ -351,7 +349,6 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
   const on = (el, type, fn) => { el.addEventListener(type, fn); listeners.push(() => el.removeEventListener(type, fn)); };
   on($('policy-asis'), 'click', () => actions.setPolicy('asis'));
   on($('policy-tobe'), 'click', () => actions.setPolicy('tobe'));
-  on($('candidates-toggle'), 'click', () => store.set({ showCandidates: !store.get().showCandidates }));
   listeners.push(() => $('resident-card').removeEventListener('click', onCardClick));
 
   const place = placePanel({ scenario, store, actions });
@@ -361,7 +358,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
 
   const unsubscribe = store.subscribe((state, changed) => {
     if (!ready) return;
-    for (const key of ['policy', 'pinMode', 'showCandidates', 'selectedPin', 'basis', 'boundary']) if (changed.includes(key)) request(key);
+    for (const key of ['policy', 'pinMode', 'selectedPin', 'basis', 'boundary']) if (changed.includes(key)) request(key);
     if (changed.includes('selectedResident') || changed.includes('view')) renderResidentCard();
   });
 

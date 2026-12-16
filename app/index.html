@@ -19,7 +19,7 @@
   </div>
   <nav class="districts" id="district-tabs" role="tablist" aria-label="자치구"></nav>
   <div class="top-actions">
-    <button type="button" class="top-btn" id="open-qr" aria-haspopup="dialog" aria-label="QR 시연"><span aria-hidden="true">📱</span><span class="w-wide">QR 시연</span><span class="w-narrow">QR</span></button>
+    <button type="button" class="top-btn" id="open-qr" aria-haspopup="dialog" aria-label="QR 체험"><span aria-hidden="true">📱</span><span class="w-wide">QR 체험</span><span class="w-narrow">QR</span></button>
   </div>
 </header>
 
@@ -32,7 +32,6 @@
         <button type="button" id="policy-asis" class="seg-btn" aria-pressed="false">설치 전</button>
         <button type="button" id="policy-tobe" class="seg-btn" aria-pressed="true">설치 후</button>
       </div>
-      <button type="button" id="candidates-toggle" class="tool-btn" aria-pressed="false" aria-label="후보 거점 보기">후보 거점 보기</button>
       <span class="toolbar-space"></span>
       <div class="world-tools" id="world-tools" hidden>
         <button type="button" data-world-view="overview">전체</button>
@@ -55,11 +54,7 @@
         <p class="building-status" id="world-building-status"></p>
       </div>
       <p class="stage-note" id="stage-note"></p>
-      <details class="map-legend" id="map-legend">
-        <summary>범례</summary>
-        <div id="map-legend-rows"></div>
-        <label class="legend-check"><input type="checkbox" id="tiles-toggle" checked> 온라인 배경지도</label>
-      </details>
+      <ul class="map-legend" id="map-legend" aria-label="범례"></ul>
       <aside class="resident-card" id="resident-card" aria-label="고른 주민" hidden></aside>
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     </div>

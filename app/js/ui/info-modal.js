@@ -1,6 +1,6 @@
 // 머리말 오른쪽의 두 창.
 //   ⓘ 모형·기준: 산정 기준 토글, 수단 선택 수식, 에이전트 심사 기준, 자료와 한계, LLM 연결(선택)
-//   📱 QR 시연: 배포 주소의 QR 코드와 접속 링크
+//   📱 QR 체험: 배포 주소의 QR 코드와 접속 링크
 // 평소 화면에는 결과만 두고, 근거와 고급 설정은 이 창 안에 모아 둔다.
 import { esc, fmt } from './panels.js';
 import { BASIS, BASIS_NOTE, BOUNDARY, BOUNDARY_NOTE, won } from './shared.js';
@@ -171,7 +171,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
   };
 }
 
-/** QR 시연 창. image: QR 그림 파일 주소, url: 배포 주소 */
+/** QR 체험 창. image: QR 그림 파일 주소, url: 배포 주소 */
 export function createQrModal({ url, image }) {
   let dialog = null;
   function build() {
