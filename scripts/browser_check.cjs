@@ -1556,7 +1556,7 @@ async function districtFlow(s, id) {
   }
   await page.locator('.mode-btns button').last().click(); await settle(page, 60);
   add(`${P}.mode_buttons_largest_first_open_resident_lists`, modeCounts.every((v, i) => v > 0 && (i === 0 || v <= modeCounts[i - 1])) && modeCounts.reduce((x, y) => x + y, 0) === st.residents
-    && lists.every((l, i) => l.open === 'true' && l.others === 1 && l.rows === modeCounts[i] && same(l.heads, ['주민', '나이', '성별']) && l.first[0] === '주민 01' && /^([0-9]+세|[0-9]+대.*)$/.test(l.first[1]) && /^(남|여)/.test(l.first[2]) && l.first[3] === '따라가기')
+    && lists.every((l, i) => l.open === 'true' && l.others === 1 && l.rows === modeCounts[i] && same(l.heads, ['주민', '나이', '성별']) && l.first[0] === '주민 01' && /^([0-9]+세( 이상)?|[0-9]+대.*)$/.test(l.first[1]) && /^(남|여)/.test(l.first[2]) && l.first[3] === '따라가기')
     && (await page.locator('.people').count()) === 0, { modes: ov.modes, lists: lists.slice(0, 2) });
   // 따라가기: 그 주민에게 다가가 가운데에 두고, 시간이 흐르면 따라 움직인다. 다시 누르면 구 전체 보기로 돌아온다
   await page.locator('.mode-btns button').first().click(); await settle(page, 60);
