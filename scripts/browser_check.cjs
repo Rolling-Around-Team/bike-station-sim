@@ -1561,7 +1561,21 @@ async function districtFlow(s, id) {
   await tapOn(s, '#tab-place');
   await settle(page, 150);
   await goHome(page);
-  const rider = await page.evaluate(() => { const r = window.__app.scenario.days.riders[0]; if (!r) return null; const [h, m] = r.depart.split(':').map(Number); return { id: r.id, t: h * 60 + m + 4 }; });
+  // 따릉이에 올라타는 때는 대여소까지 걷는 시간(경로 자료 유무)에 따라 달라서, 고정된 '출발 + 4분'은 배속에 기대게 된다.
+  // 그래서 멈춘 채 30초씩 옮겨 가며 그 주민이 처음 자전거 그림(is-rider)으로 보이는 때를 화면에서 찾고, 그 30초 뒤를 잰다. 30분 안에 없으면 +4분으로 두어 아래 단언이 실패한다
+  const rider = await page.evaluate(async () => {
+    const app = window.__app, r = app.scenario.days.riders[0]; if (!r) return null;
+    const [h, m] = r.depart.split(':').map(Number), dep = h * 60 + m;
+    const frame = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+    let found = null;
+    for (let k = 0; k <= 60 && found === null; k++) {
+      app.playback.setTime(dep + k * 0.5);
+      await frame();
+      const el = document.querySelector(`#map2d [data-resident="${r.id}"] .res`);
+      if (el && el.classList.contains('is-rider')) found = k * 0.5;
+    }
+    return { id: r.id, depart: r.depart, on_bike_after_min: found, t: found === null ? dep + 4 : dep + found + 0.5 };
+  });
   const sizes = async () => page.evaluate(() => {
     const w = sel => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().width * 10) / 10 : null; };
     return { moving: w('#map2d .res.is-moving:not(.is-rider)'), rider: w('#map2d .res.is-rider'), staying: w('#map2d .res.is-staying'), riders: document.querySelectorAll('#map2d .res.is-rider').length, movingCount: document.querySelectorAll('#map2d .res.is-moving').length, playing: document.getElementById('map2d').dataset.playing };
@@ -1579,7 +1593,7 @@ async function districtFlow(s, id) {
   const clock1 = await page.evaluate(() => window.__app.playback.time);
   add(`${P}.playback_advances`, clock1 > clock0 && playing.playing === 'true', { from: clock0, to: clock1 });
   if (playing.moving && paused.moving) add(`${P}.moving_icons_bigger_while_playing`, playing.moving > paused.moving && playing.moving > (playing.staying ?? 0), { paused, playing });
-  if (rider) add(`${P}.bike_rider_stands_out`, playing.riders >= 1 && playing.rider > (playing.moving ?? 0), { rider: playing.rider, moving: playing.moving, riders: playing.riders, who: rider, look: await page.evaluate(id => { const el = document.querySelector(`#map2d [data-resident="${id}"]`); return el ? { cls: el.querySelector('.res')?.className ?? '', mode: el.dataset.mode, phase: el.dataset.phase } : null; }, rider.id) });
+  if (rider) add(`${P}.bike_rider_stands_out`, playing.riders >= 1 && playing.rider > (playing.moving ?? 0), { rider: playing.rider, moving: playing.moving, riders: playing.riders, who: rider, on_bike_after_min: rider.on_bike_after_min, look: await page.evaluate(id => { const el = document.querySelector(`#map2d [data-resident="${id}"]`); return el ? { cls: el.querySelector('.res')?.className ?? '', mode: el.dataset.mode, phase: el.dataset.phase } : null; }, rider.id) });
   // 주민 아이콘을 누르면 작은 말풍선만 뜬다
   const rid = await page.evaluate(() => { const el = document.querySelector('#map2d .res.is-moving') ?? document.querySelector('#map2d .res'); return el ? el.closest('[data-resident]')?.dataset.resident ?? null : null; });
   if (rid) {

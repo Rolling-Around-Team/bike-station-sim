@@ -1,8 +1,8 @@
 {
  "title": "Phase 5 검증",
- "passed": false,
+ "passed": true,
  "checks_total": 280,
- "checks_failed": 2,
+ "checks_failed": 0,
  "checks_skipped": 0,
  "checks": [
   {
@@ -1968,11 +1968,11 @@
    "skipped": false,
    "detail": [
     152,
-    68,
-    74,
-    44,
-    47,
-    53
+    66,
+    67,
+    54,
+    43,
+    41
    ]
   },
   {
@@ -1981,11 +1981,11 @@
    "skipped": false,
    "detail": [
     152,
-    68,
-    74,
-    44,
-    47,
-    53
+    66,
+    67,
+    54,
+    43,
+    41
    ]
   },
   {
@@ -2232,8 +2232,8 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "from": 639,
-    "to": 639.2555000000015
+    "from": 640.5,
+    "to": 640.7610666666681
    }
   },
   {
@@ -2242,18 +2242,18 @@
    "skipped": false,
    "detail": {
     "paused": {
-     "moving": 28,
-     "rider": null,
+     "moving": 26,
+     "rider": 38,
      "staying": 8,
-     "riders": 0,
+     "riders": 1,
      "movingCount": 4,
      "playing": "false"
     },
     "playing": {
      "moving": 31,
-     "rider": null,
+     "rider": 38,
      "staying": 8,
-     "riders": 0,
+     "riders": 1,
      "movingCount": 4,
      "playing": "true"
     }
@@ -2261,12 +2261,24 @@
   },
   {
    "id": "browser.standard_only.d.std100.bike_rider_stands_out",
-   "ok": false,
+   "ok": true,
    "skipped": false,
    "detail": {
-    "rider": null,
+    "rider": 38,
     "moving": 31,
-    "riders": 0
+    "riders": 1,
+    "who": {
+     "id": "GS012",
+     "depart": "10:35",
+     "on_bike_after_min": 5,
+     "t": 640.5
+    },
+    "on_bike_after_min": 5,
+    "look": {
+     "cls": "res res--shared_bicycle is-moving is-boost is-rider",
+     "mode": "shared_bicycle",
+     "phase": "move"
+    }
    }
   },
   {
@@ -2286,7 +2298,7 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "text": "21세 여성 방화1동 도보로 이동 중 무직 · 2~3년제 전문대학 · 미혼 · 형제자매와 동거 (가구주) 평소 도보 · 10:35 출발 → 방신전통시장 평일 식재료·생활용품 장보기 최신 케이팝 댄스 커버 마곡지구 신상 카페 투어 올리브영 신제품 테스트 및 리뷰 따릉이 이용 확률 6.5% → 16.9% 집 앞 대여소 173 m 목적지 대여소 249 → 0 m ×",
+    "text": "21세 여성 방화1동 따릉이로 이동 중 무직 · 2~3년제 전문대학 · 미혼 · 형제자매와 동거 (가구주) 평소 도보 · 10:35 출발 → 방신전통시장 평일 식재료·생활용품 장보기 최신 케이팝 댄스 커버 마곡지구 신상 카페 투어 올리브영 신제품 테스트 및 리뷰 따릉이 이용 확률 6.5% → 16.9% 집 앞 대여소 173 m 목적지 대여소 249 → 0 m ×",
     "w": 300,
     "h": 179,
     "inside": true,
@@ -2367,7 +2379,7 @@
    "skipped": false,
    "detail": {
     "residents": 100,
-    "strings": 1268
+    "strings": 1274
    }
   },
   {
@@ -4248,12 +4260,12 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    145,
-    79,
-    59,
-    61,
+    152,
+    77,
+    63,
+    45,
     46,
-    39
+    38
    ]
   },
   {
@@ -4261,12 +4273,12 @@
    "ok": true,
    "skipped": false,
    "detail": [
-    145,
-    79,
-    59,
-    61,
+    152,
+    77,
+    63,
+    45,
     46,
-    39
+    38
    ]
   },
   {
@@ -4513,8 +4525,8 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "from": 639,
-    "to": 639.2499446666677
+    "from": 640.5,
+    "to": 640.749966666668
    }
   },
   {
@@ -4523,18 +4535,18 @@
    "skipped": false,
    "detail": {
     "paused": {
-     "moving": 22,
-     "rider": null,
+     "moving": 20,
+     "rider": 31,
      "staying": 6,
-     "riders": 0,
+     "riders": 1,
      "movingCount": 4,
      "playing": "false"
     },
     "playing": {
      "moving": 25,
-     "rider": null,
+     "rider": 31,
      "staying": 6,
-     "riders": 0,
+     "riders": 1,
      "movingCount": 4,
      "playing": "true"
     }
@@ -4542,12 +4554,24 @@
   },
   {
    "id": "browser.standard_only.m.std100.bike_rider_stands_out",
-   "ok": false,
+   "ok": true,
    "skipped": false,
    "detail": {
-    "rider": null,
+    "rider": 31,
     "moving": 25,
-    "riders": 0
+    "riders": 1,
+    "who": {
+     "id": "GS012",
+     "depart": "10:35",
+     "on_bike_after_min": 5,
+     "t": 640.5
+    },
+    "on_bike_after_min": 5,
+    "look": {
+     "cls": "res res--shared_bicycle is-moving is-boost is-rider",
+     "mode": "shared_bicycle",
+     "phase": "move"
+    }
    }
   },
   {
@@ -4555,7 +4579,7 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "text": "21세 여성 방화1동 도보로 이동 중 무직 · 2~3년제 전문대학 · 미혼 · 형제자매와 동거 (가구주) 평소 도보 · 10:35 출발 → 방신전통시장 평일 식재료·생활용품 장보기 최신 케이팝 댄스 커버 마곡지구 신상 카페 투어 올리브영 신제품 테스트 및 리뷰 따릉이 이용 확률 6.5% → 16.9% 집 앞 대여소 173 m 목적지 대여소 249 → 0 m ×",
+    "text": "21세 여성 방화1동 따릉이로 이동 중 무직 · 2~3년제 전문대학 · 미혼 · 형제자매와 동거 (가구주) 평소 도보 · 10:35 출발 → 방신전통시장 평일 식재료·생활용품 장보기 최신 케이팝 댄스 커버 마곡지구 신상 카페 투어 올리브영 신제품 테스트 및 리뷰 따릉이 이용 확률 6.5% → 16.9% 집 앞 대여소 173 m 목적지 대여소 249 → 0 m ×",
     "w": 300,
     "h": 179,
     "inside": true,
@@ -4636,7 +4660,7 @@
    "skipped": false,
    "detail": {
     "residents": 100,
-    "strings": 1200
+    "strings": 1207
    }
   },
   {
@@ -4882,8 +4906,8 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "strings": 1677,
-    "characters": 177515,
+    "strings": 1684,
+    "characters": 178136,
     "convenience_store_names_not_counted": 0
    }
   },
@@ -5365,7 +5389,7 @@
    "ok": true,
    "skipped": false,
    "detail": {
-    "advanced_min": 3.83
+    "advanced_min": 3.93
    }
   },
   {

@@ -1,12 +1,7 @@
 {
- "generated_at": "2026-12-17T04:01:22",
- "passed": false,
- "failures": [
-  "Phase 5: browser.standard_only.d.std100.bike_rider_stands_out",
-  "Phase 5: browser.standard_only.m.std100.bike_rider_stands_out",
-  "Phase 6: browser.d.zz_e2e.bike_rider_stands_out",
-  "Phase 6: browser.m.zz_e2e.bike_rider_stands_out"
- ],
+ "generated_at": "2026-12-17T04:41:00",
+ "passed": true,
+ "failures": [],
  "skipped": [],
  "phases": [
   {
@@ -49,24 +44,18 @@
    "phase": 5,
    "own_browser": true,
    "total": 280,
-   "failed": 2,
+   "failed": 0,
    "skipped": 0,
-   "failures": [
-    "browser.standard_only.d.std100.bike_rider_stands_out",
-    "browser.standard_only.m.std100.bike_rider_stands_out"
-   ],
+   "failures": [],
    "browser_checks": 267
   },
   {
    "phase": 6,
    "own_browser": true,
    "total": 258,
-   "failed": 2,
+   "failed": 0,
    "skipped": 0,
-   "failures": [
-    "browser.d.zz_e2e.bike_rider_stands_out",
-    "browser.m.zz_e2e.bike_rider_stands_out"
-   ],
+   "failures": [],
    "browser_checks": 215
   }
  ],
@@ -108,12 +97,12 @@
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 5742,
-   "characters": 726275,
+   "strings": 5753,
+   "characters": 727496,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 691
+  "seconds": 694
  },
  "browser_subpath": {
   "ran": true,
@@ -137,12 +126,12 @@
   "failed_requests": [],
   "problems": 0,
   "phrases": {
-   "strings": 2056,
-   "characters": 210276,
+   "strings": 2061,
+   "characters": 210867,
    "hits": 0,
    "storeNames": 0
   },
-  "seconds": 260
+  "seconds": 264
  },
  "engine_parity": {
   "passed": true,
@@ -151,8 +140,8 @@
   "max_rel_diff": 1.1852743400103963e-13,
   "tolerance": 1e-06,
   "timing_ms": {
-   "engine_setup": 19.671054999999996,
-   "evaluate_median_with_bootstrap": 1.6560230000000047,
+   "engine_setup": 15.498041999999998,
+   "evaluate_median_with_bootstrap": 1.6182469999999967,
    "under_100ms": true
   }
  },
@@ -161,7 +150,7 @@
   "checks": 73,
   "n5": {
    "n": 5,
-   "ms": 85.7,
+   "ms": 80.3,
    "valid": true,
    "min": 0.6855285074572206,
    "soloMin": 0.5484361516543407,
