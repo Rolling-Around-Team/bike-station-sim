@@ -136,18 +136,18 @@ def flow_name(check_id: str) -> str | None:
 BEFORE_FLOW = {"before_hides_new_stations_and_rings", "before_banner_is_current_operation", "before_keeps_panel_and_numbers", "after_restores_placement", "before_hides_my_pins_too",
                "placement_action_switches_to_after"}
 BEFORE_OTHER = {"first.single_before_after_control", "url.policy=asis", "3d.before_after_works_in_3d", "3d.same_resident_before_install_uses_usual_mode"}
-# 목표 대여소 수(숫자 입력칸 하나)와, 걷어 낸 조작기 · 화면이 정말 없는지
-TARGET_FLOW = {"first_k_default_all_recs_on", "k_input_sets_target_everywhere", "k_input_corrects_out_of_range", "k_grows_when_pin_added_at_target", "k_lower_bound_is_my_pin_count",
+# 목표 대여소 수(화면에는 조절기가 없다)와, 걷어 낸 조작기 · 화면이 정말 없는지
+TARGET_FLOW = {"first_k_default_all_recs_on", "changing_the_target_updates_everything", "target_stays_within_1_to_10", "k_grows_when_pin_added_at_target", "k_lower_bound_is_my_pin_count",
                "k_above_pins_brings_recs_back_following_the_switch", "no_sliders_plan_buttons_or_tables", "four_zones_only_in_order", "one_line_banner", "reset_returns_to_first_state",
                "mobile_first_screen_kpis_and_pin_button"}
-TARGET_OTHER = {"first.single_number_input_sets_target", "first.no_sliders_or_quick_buttons", "first.starts_with_k_default_and_all_recs_on", "first.toolbar_has_only_view_controls",
+TARGET_OTHER = {"first.no_target_number_controls", "first.no_sliders_or_quick_buttons", "first.starts_with_k_default_and_all_recs_on", "first.toolbar_has_only_view_controls",
                 "first.single_pin_button", "first.one_line_banner", "first.four_zones_in_order", "first.place_panel_fits_without_scrolling", "url.k=10", "url.k=99", "url.k=3&recs=off"}
-# 나머지 추천 카드의 스위치 · 지도 카메라 · 실시간 수치
-REC_FLOW = {"rec_cards_number_name_switch_and_tags_only", "map_numbers_match_rec_cards", "first_pin_makes_pins_the_base_and_recs_wait_off", "recs_avoid_my_pin_and_existing_stations",
+# 나머지 추천의 설치 · 해제 단추 · 지도 카메라 · 실시간 수치
+REC_FLOW = {"rec_rows_number_name_tags_and_button_only", "map_numbers_match_rec_cards", "first_pin_makes_pins_the_base_and_recs_wait_off", "recs_avoid_my_pin_and_existing_stations",
             "rec_switch_on_zooms_in_off_returns_and_numbers_match", "rec_switches_accumulate_and_numbers_match", "all_switch_keeps_whole_district", "all_on_stays_when_pin_added",
             "my_pins_fill_target_shows_done_line", "zero_new_stations_state_is_clean", "five_step_carbon_flow", "carbon_steps_add_up", "carbon_steps_equal_engine", "kpi_matches_engine",
             "net_emission_flag_is_red_when_lca_negative", "positive_lca_shows_no_flag", "tiny_net_values_keep_a_visible_digit"}
-REC_OTHER = {"first.rec_cards_two_columns_all_on", "first.two_kpi_cards", "3d.rec_switch_moves_3d_camera", "3d.numbers_follow_switch_in_3d"}
+REC_OTHER = {"first.rec_rows_one_column_all_on", "first.two_kpi_cards", "3d.rec_switch_moves_3d_camera", "3d.numbers_follow_switch_in_3d"}
 AGENTS_PREFIX = ("agents_tab_", "full_log_", "site_link_", "joint_review_")
 PIN_FLOW_EXTRA = {"outside_boundary_blocked_with_toast"}
 
@@ -161,7 +161,7 @@ def is_target(i: str) -> bool:
 
 
 def is_rec(i: str) -> bool:
-    return flow_name(i) in REC_FLOW or i in REC_OTHER or (i.startswith("size.") and i.endswith(".number_input_pin_and_rec_switch_work"))
+    return flow_name(i) in REC_FLOW or i in REC_OTHER or (i.startswith("size.") and i.endswith(".target_pin_and_rec_button_work"))
 
 
 def is_agents(i: str) -> bool:

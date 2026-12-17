@@ -6,8 +6,9 @@ import { loadConfig, loadDistrict } from './data.js';
 import { buildDay, movingCount, formatClock, toMinutes, dayRange } from './world/day-builder.js';
 import { createMap2D, MODE_COLOR } from './ui/map2d.js';
 import { createPlayback, SPEEDS, DEFAULT_SPEED } from './ui/playback.js';
-import { createPanels, overviewPanel, esc, fmt } from './ui/panels.js';
-import { createInfoModal, createQrModal } from './ui/info-modal.js';
+import { createPanels, esc, fmt } from './ui/panels.js';
+import { overviewPanel } from './ui/overview-panel.js';
+import { createInfoModal } from './ui/info-modal.js';
 import { webgl2Available } from './world/world-host.js';
 import { installFeatures } from './features.js';
 
@@ -20,8 +21,7 @@ const USE_ADDRESS = OPTIONS.address !== false;
 const query = new URLSearchParams(USE_ADDRESS ? location.search : '');
 const MOBILE = matchMedia('(max-width: 768px)');
 const START_TIME = 480;                                     // 08:00 · 아침 출근 시간대
-const SITE_URL = 'https://rolling-around-team.github.io/bike-station-sim/';
-const TABS = ['place', 'agents', 'overview'];
+const TABS = ['place', 'carbon', 'agents', 'overview'];
 const TAB_ALIAS = { compare: 'place' };                     // 예전 공유 링크(tab=compare)도 열리게 한다
 
 const store = createStore({
@@ -29,6 +29,7 @@ const store = createStore({
   basis: query.get('basis') === 'survey' ? 'survey' : 'direct',
   boundary: query.get('boundary') === 'lca' ? 'lca' : 'official',
   pinMode: false, selectedPin: null,
+  following: null,                        // 구 현황의 주민 목록에서 「따라가기」를 누른 주민
 });
 const app = {
   config: null, params: null, district: null,
@@ -65,7 +66,9 @@ function renderFrame({ force = false } = {}) {
   if (!day) return;
   const time = app.playback.time, playing = app.playback.playing;
   $('clock').value = formatClock(time);
-  if (document.activeElement !== $('time')) $('time').value = String(time);
+  const slider = $('time');
+  if (document.activeElement !== slider) slider.value = String(time);
+  slider.style.setProperty('--at', `${100 * (slider.value - slider.min) / (slider.max - slider.min || 1)}%`);      // 지난 시간만큼 막대를 채운다
   $('moving-count').textContent = `이동 중 ${movingCount(day, app.district.residents, time)}명`;
   if (playing !== wasPlaying) {
     wasPlaying = playing;
@@ -182,7 +185,8 @@ function renderDistrictTabs() {
     const b = document.createElement('button');
     b.type = 'button'; b.role = 'tab';
     b.dataset.district = entry.id;
-    b.innerHTML = `${esc(entry.name)}${entry.status === 'ready' ? '' : `<small>${entry.status === 'sample' ? '샘플' : '준비 중'}</small>`}`;
+    b.textContent = entry.name;
+    if (entry.status !== 'ready') b.title = entry.status === 'sample' ? '샘플 미리보기' : '자료 준비 중';
     b.setAttribute('aria-selected', String(entry.id === app.district?.id));
     b.addEventListener('click', () => { if (entry.id !== app.district?.id) switchDistrict(entry.id).catch(fatal); });
     return b;
@@ -219,6 +223,7 @@ function mapOverlays() {
   };
   add($('stage-note'), 'top');
   add($('map-legend'), 'bottom');
+  if (!MOBILE.matches) add(document.querySelector('.playbar'), 'bottom');      // 넓은 화면에서는 재생 바가 지도 위에 떠 있다
   return out;
 }
 
@@ -251,7 +256,7 @@ async function switchDistrict(id) {
   renderDistrictTabs();
 
   // 처음 상태: 2D 지도, 고른 주민 없음. 자료가 있는 자치구는 AI 맞춤 추천이 모두 켜진 '설치 후'로 시작한다.
-  store.set({ view: '2d', policy: district.ready ? 'tobe' : 'asis', selectedResident: null, pinMode: false, selectedPin: null });
+  store.set({ view: '2d', policy: district.ready ? 'tobe' : 'asis', selectedResident: null, pinMode: false, selectedPin: null, following: null });
 
   // 2D 지도. 기능 모듈이 붙은 뒤에 그쪽 처리기로 넘긴다.
   const feat = name => (...args) => app.features?.mapHandlers[name]?.(...args);
@@ -261,6 +266,7 @@ async function switchDistrict(id) {
     onMapClick: feat('onMapClick'), onCandidateClick: feat('onCandidateClick'),
     onPinMove: feat('onPinMove'), onPopupAction: feat('onPopupAction'),
     onTilesUnavailable() { app.tiles = false; },
+    onFollowEnd: () => store.set({ following: null }),
     overlays: mapOverlays,
   });
   app.map.setTiles(app.tiles);
@@ -277,8 +283,8 @@ async function switchDistrict(id) {
   app.playback.setTime(firstLoad && query.get('t') ? toMinutes(query.get('t')) : START_TIME);
   for (const el of [$('play'), $('time'), $('play-speed')]) el.disabled = !app.days.asis;
 
-  // 탭: 구 현황은 언제나, 입지 배치 · 효과와 AI 에이전트 협상은 자료가 있는 자치구에서
-  app.panels.register(overviewPanel({ scenario: () => app.scenario ?? null }));
+  // 탭: 구 현황은 언제나, 나머지 탭은 자료가 있는 자치구에서
+  app.panels.register(overviewPanel({ scenario: () => app.scenario ?? null, follow: followResident }));
   app.features = district.ready
     ? await installFeatures({ app, store, ctx, renderFrame, rebuildDays, currentDay, toast, openInfo: section => infoModal.open(section), query, firstLoad })
     : null;
@@ -311,12 +317,19 @@ function rebuildDays({ asis, tobe }) {
 }
 
 // --- 시작 ----------------------------------------------------------------------
-let infoModal = null, qrModal = null;
+// 주민 따라가기. 2D에서는 지도가, 3D에서는 카메라가 그 주민을 따라간다. null이면 그만두고 구 전체 보기로 돌아간다
+function followResident(id) {
+  store.set({ following: id, selectedResident: id, pinMode: false });
+  if (!id) app.map?.fit({ animate: true });
+  if (store.get().view === '3d' && app.host) { app.host.view(id ? 'follow' : 'overview', id ?? undefined); renderFrame({ force: true }); }
+}
+
+let infoModal = null;
 async function boot() {
   const { config, params } = await loadConfig();
   app.config = config; app.params = params;
   $('app-title').textContent = config.title ?? $('app-title').textContent;
-  document.title = config.title ?? '따릉이 입지 시뮬레이터';
+  document.title = config.title ?? '따릉이 배치 시뮬레이터';
   app.panels = createPanels(document.querySelector('.panel-tabs'), $('panel-body'));
   app.playback = createPlayback({
     start: START_TIME, speed: DEFAULT_SPEED,
@@ -333,24 +346,30 @@ async function boot() {
     onLlmChange: () => app.features?.refreshPanels('llm'),
     llm: OPTIONS.llm !== false,
   });
-  const siteUrl = config.site_url ?? SITE_URL;
-  qrModal = createQrModal({ url: siteUrl, image: new URL('../assets/qr-site.svg', import.meta.url).href });
 
   // 조작 연결
-  $('open-qr').addEventListener('click', () => qrModal.open());
   $('play').addEventListener('click', () => app.playback.toggle());
   $('play-speed').addEventListener('change', e => app.playback.setSpeed(e.target.value));
   $('time').addEventListener('input', e => app.playback.setTime(e.target.value));
   $('view-2d').addEventListener('click', () => store.set({ view: '2d' }));
   $('view-3d').addEventListener('click', () => open3d());
   for (const b of document.querySelectorAll('[data-world-view]')) {
-    b.addEventListener('click', () => { app.host?.view(b.dataset.worldView, b.dataset.worldView === 'follow' ? store.get().selectedResident : undefined); renderFrame({ force: true }); });
+    b.addEventListener('click', () => { if (store.get().following) store.set({ following: null }); app.host?.view(b.dataset.worldView); renderFrame({ force: true }); });
   }
   document.addEventListener('keydown', e => {
     const tag = document.activeElement?.tagName;
     if (document.querySelector('dialog[open]')) return;
     if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'SUMMARY', 'A'].includes(tag)) { e.preventDefault(); app.playback.toggle(); }
     if (e.code === 'Escape' && store.get().pinMode) app.features?.actions.setPinMode(false);
+  });
+  // 사이드바 접기: 접으면 지도가 화면 전체를 쓴다
+  $('panel-fold').addEventListener('click', () => {
+    const closed = $('layout').dataset.panel !== 'closed';
+    $('layout').dataset.panel = closed ? 'closed' : 'open';
+    $('panel-fold').setAttribute('aria-expanded', String(!closed));
+    $('panel-fold').setAttribute('aria-label', closed ? '분석 패널 펼치기' : '분석 패널 접기');
+    if (store.get().view === '3d') app.host?.resize(); else app.map?.invalidate();
+    renderFrame({ force: true });
   });
   MOBILE.addEventListener('change', () => {
     update3dAvailability();
@@ -361,6 +380,9 @@ async function boot() {
 
   store.subscribe((state, changed) => {
     if (changed.includes('view')) applyView();
+    // 따라가는 중에 다른 주민을 고르거나 고른 것을 풀면 따라가기도 끝난다
+    if (state.following && state.selectedResident !== state.following) store.set({ following: null });
+    if (changed.includes('following')) { app.map?.setFollow(state.following); app.panels.update(ctx(), 'following'); }
     if (changed.includes('selectedResident')) {
       app.map?.setSelectedResident(state.selectedResident);
       renderFrame({ force: true });

@@ -1,6 +1,4 @@
-// 분석 패널의 탭 틀과 '구 현황' 탭. 다른 두 탭(입지 배치 · 효과, AI 에이전트 협상)은 기능 모듈이 register()로 끼워 넣는다.
-import { MODE_COLOR } from './map2d.js';
-import { CATEGORY_LABEL } from './labels.js';
+// 분석 패널의 탭 틀과 여러 탭이 같이 쓰는 표기. 탭의 내용은 각 모듈이 register()로 끼워 넣는다.
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const fmt = (value, digits = 0) => Number.isFinite(value) ? value.toLocaleString('ko-KR', { maximumFractionDigits: digits, minimumFractionDigits: digits }) : '–';
@@ -14,8 +12,8 @@ export const fmtFine = (value, digits = 1) => {
 /** reason(바뀐 것의 이름 또는 그 목록)에 keys 가운데 하나라도 있으면 참. reason이 없으면(처음 그릴 때) 언제나 참. */
 export const touches = (reason, keys) => !reason || [].concat(reason).some(r => keys.includes(r));
 
-const ALT_LABEL = { walk: '도보', bike: '개인 자전거', tt: '따릉이', car: '승용차', bus: '버스', rail: '지하철', taxi: '택시' };
-const ALT_COLOR = { walk: MODE_COLOR.walk, bike: MODE_COLOR.private_bicycle, tt: MODE_COLOR.shared_bicycle, car: MODE_COLOR.car, bus: MODE_COLOR.public_transport, rail: '#5b9be0', taxi: '#b8552f', fixed: '#9aa0a6' };
+/** 구역 제목 띠. right: 오른쪽에 붙일 HTML(수 · 단추 · 단위) */
+export const band = (title, right = '', attrs = '') => `<div class="band"><h3${attrs ? ` ${attrs}` : ''}>${esc(title)}</h3>${right}</div>`;
 
 export function createPanels(tabsEl, bodyEl) {
   const panels = [];
@@ -68,73 +66,5 @@ export function createPanels(tabsEl, bodyEl) {
       }
     },
     clear() { panels.length = 0; active = null; scrollOf.clear(); tabsEl.replaceChildren(); bodyEl.replaceChildren(); },
-  };
-}
-
-// --- 탭: 구 현황 ---------------------------------------------------------------
-// 선택한 자치구의 지금 모습: 가상 주민, 기존 대여소, 설치 후보지, 평소 이동수단, 대여소 접근성.
-export function overviewPanel({ scenario = () => null } = {}) {
-  return {
-    id: 'overview', title: '구 현황', order: 30,
-    render(section, ctx, reason) {
-      if (!touches(reason, ['district'])) return;
-      const d = ctx.district;
-      if (!d.ready) {
-        section.innerHTML = `<div class="card"><h3>${esc(d.name)} · 자료 연결 준비 중</h3>
-          <p>아직 경계 지도만 준비되어 있습니다. 주민 · 기존 대여소 · 설치 후보지 자료가 연결되면 다른 자치구와 같은 화면이 열립니다.</p></div>`;
-        return;
-      }
-      const counts = {};
-      for (const r of d.residents) { const k = r.base_alt ?? 'fixed'; counts[k] = (counts[k] ?? 0) + 1; }
-      const order = ['car', 'taxi', 'bus', 'rail', 'walk', 'bike', 'tt', 'fixed'].filter(k => counts[k]);
-      const total = d.residents.length;
-      const altName = k => (k === 'fixed' ? '화물차 등' : ALT_LABEL[k] ?? k);
-
-      // 대여소 접근성(계산 엔진의 설치 전 값)
-      const sc = scenario();
-      let access = '';
-      if (sc) {
-        const model = sc.engine.model, blindM = sc.reviewer.criteria.blind_m;
-        let n = 0, blind = 0, sumH = 0, sumG = 0;
-        for (let i = 0; i < model.n; i++) {
-          if (!model.residents[i].model) continue;
-          n++; sumH += model.h0[i]; sumG += model.g0[i];
-          if (model.h0[i] > blindM || model.g0[i] > blindM) blind++;
-        }
-        access = `<div class="card" id="access-card">
-          <h3>대여소 접근성</h3>
-          <div class="stats stats-2">
-            <div class="stat"><span>대여소까지 ${fmt(blindM)}m 넘게 걷는 주민</span><b>${fmt(blind)}명</b><small>전체의 ${fmt(n ? 100 * blind / n : 0)}%</small></div>
-            <div class="stat"><span>대여소까지 평균 거리</span><b>${fmt(n ? (sumH + sumG) / (2 * n) : 0)} m</b><small>집 쪽 ${fmt(n ? sumH / n : 0)} m · 목적지 쪽 ${fmt(n ? sumG / n : 0)} m</small></div>
-          </div>
-          <p class="muted">집과 목적지에서 가장 가까운 기존 대여소까지의 직선거리입니다. 지금 따릉이 통행은 평일 하루 약 ${fmt(sc.asis.summary.expected_tt_trips_per_weekday)}건으로 계산됩니다.</p>
-        </div>`;
-      }
-
-      // 설치 후보지 유형
-      const cat = {};
-      for (const c of d.candidates) { const k = c.category || '기타'; cat[k] = (cat[k] ?? 0) + 1; }
-      const cats = Object.entries(cat).sort((a, b) => b[1] - a[1]);
-      const catMax = Math.max(1, ...cats.map(([, v]) => v));
-      const hubs = d.candidates.filter(c => c.transit_hub).length;
-
-      section.innerHTML = `
-        ${d.sample ? `<p class="notice"><b>샘플 미리보기.</b> 주민 · 대여소 · 설치 후보지가 견본 자료라 수치는 실제와 다릅니다.</p>` : ''}
-        <div class="stats">
-          <div class="stat"><b>${fmt(total)}명</b><span>가상 주민</span><small>만 13세 이상 ${fmt(d.population?.population_13_plus ?? 0)}명을 대표</small></div>
-          <div class="stat"><b>${fmt(d.stations.length)}곳</b><span>기존 대여소</span></div>
-          <div class="stat"><b>${fmt(d.candidates.length)}곳</b><span>설치 후보지</span></div>
-        </div>
-        <div class="card">
-          <h3>평소 이동수단</h3>
-          <div class="bar" role="img" aria-label="평소 이동수단 구성">${order.map(k => `<span style="flex:${counts[k]};background:${ALT_COLOR[k] ?? ALT_COLOR.fixed}" data-tip="${esc(altName(k))} ${counts[k]}명"></span>`).join('')}</div>
-          <div class="bar-legend">${order.map(k => `<span><i style="background:${ALT_COLOR[k] ?? ALT_COLOR.fixed}"></i>${esc(altName(k))} ${counts[k]}명</span>`).join('')}</div>
-        </div>
-        ${access}
-        <div class="card">
-          <h3>설치 후보지 유형 <span class="muted">· ${fmt(d.candidates.length)}곳${hubs ? ` · 환승 거점 ${fmt(hubs)}곳` : ''}</span></h3>
-          <div class="hbars">${cats.map(([k, v]) => `<div class="hbar"><span>${esc(CATEGORY_LABEL[k] ?? k)}</span><span class="hbar-track"><i style="width:${100 * v / catMax}%"></i></span><b>${fmt(v)}</b></div>`).join('')}</div>
-        </div>`;
-    },
   };
 }
