@@ -70,6 +70,9 @@ export async function createWorldHost({ canvas, district, onStatus, onSelect, on
     onProgress: fraction => onStatus?.(`건물·도로를 세우는 중 ${Math.round(fraction * 100)}%`, 0.5 + 0.5 * fraction),
   });
 
+  const { dressResidents } = await import('./resident-look.js');      // 3D를 켤 때만 받는다
+  const undress = await dressResidents(world, district.residents);
+
   // 3D의 주민 목록: 아바타와 id·uuid가 같아야 한다(레거시의 신원 검사). 이름표에는 주민 번호 대신 '35세 남성' 같은 말을 쓴다.
   const people = district.residents.map(r => ({ resident_id: r.id, uuid: r.uuid, name: residentWho(r), home: r.home }));
   // 결과 식별자는 자치구마다 하나로 고정한다. 입지안이 바뀌어도 실내 기록(같은 식별자)이 그대로 유지된다.
@@ -195,6 +198,6 @@ export async function createWorldHost({ canvas, district, onStatus, onSelect, on
     northUp: () => world.northUp(),
     resize: () => world.resize(),
     setQuality: key => world.setDisplayQuality?.(key),
-    dispose: () => { disposed = true; world.dispose(); },
+    dispose: () => { disposed = true; world.dispose(); undress(); },
   };
 }

@@ -325,7 +325,8 @@ node scripts/build_indoor_record.mjs gangseo
 | 지도 바탕, 도로·건물 | © OpenStreetMap contributors (ODbL) |
 | 따릉이 대여소 | 서울특별시 공공데이터 |
 | 자치구 경계 | 통계청 SGIS(공공누리 제1유형)를 가공한 vuski/admdongkor (CC BY 4.0). `data_sources/seoul_gu_boundaries/LICENSE-DATA.txt` |
-| 인물·차량 3D 모델 | Quaternius (CC0) |
+| 3D 주민 캐릭터 | Quaternius, Ultimate Animated Character Pack (CC0). 피부·옷·머리·신발 색과 헬멧은 이 프로젝트에서 꾸몄습니다 |
+| 인물 동작·차량 3D 모델 | Quaternius (CC0) |
 | three.js, Leaflet | MIT, BSD-2-Clause |
 | @anthropic-ai/sdk | Apache-2.0 (`app/vendor/anthropic/LICENSE`) |
 
