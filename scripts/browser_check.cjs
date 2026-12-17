@@ -11,8 +11,9 @@
 // 보는 것
 //   - 첫 화면: 2D 지도 · 08:00 · 구 전체가 한눈에 · 탭 3개 · 3D는 누르기 전에는 받지 않음
 //   - 목표 대여소 수(K): 숫자 입력칸 하나뿐(1~10). 슬라이더 · 빠른 선택 단추 · 입지안 고르기 · 비교 표는 화면 어디에도 없다
-//   - 지도 왼쪽 위 한 줄: "기존 N곳 → N+X곳 (내 핀 M + AI 추천 R)", 설치 전에는 "현재 운영 기준 · 기존 N곳"
-//   - 탭 1: 목표 수 → 내가 찍은 핀 → 나머지 K−M곳 AI 맞춤 추천 → 현재 배치 실시간 효과, 이 네 구역뿐
+//   - 지도 왼쪽 위 한 줄: "대여소 N+X곳", 설치 전에는 "대여소 N곳". 왼쪽 아래에는 늘 보이는 한 줄 범례(따릉이 · 승용차 · 대중교통 · 도보)
+//   - 탭 1: 「+ 지도에 핀 찍기」와 목표 수(그 아래 내가 찍은 핀) → 나머지 K−M곳 AI 맞춤 추천 → 예상 효과(핵심 숫자 두 개) → 탄소 감축 과정, 이 네 구역뿐
+//   - 후보 설치지는 핀을 찍는 동안에만 지도에 보인다(따로 켜는 단추가 없다)
 //   - 핀: 누른 자리에 놓이고(경계 밖은 막힘), 핀 줄에는 번호 · 이름 · ✕뿐. 찍으면 그 핀의 상세 심사(세 에이전트의 O/△/X와 종합 판정)가 펼쳐진다.
 //     첫 핀을 찍으면 추천은 꺼진 채 제시된다.
 //     목표를 다 채운 뒤 하나 더 찍으면 K가 1 늘고, 입력칸에 핀 수보다 작은 값을 적으면 핀 수로 되돌아온다
@@ -20,7 +21,8 @@
 //     켜고 끌 때마다 탄소 감축 5단계와 핵심 숫자가 계산 엔진의 값과 글자 그대로 같은지 본다
 //   - 탭 2: 협상 조건 한 줄 · 만족도 · 설득 대화 4~5개 · 접어 둔 전체 기록뿐(조절기 · 표 · 이동 단추 없음). 핀으로 다 채우면 합동 총평
 //   - 모든 자치구(견본 포함) × 넓은 화면 · 휴대폰: 오류 0건, 가로 스크롤 · 겹침 · 잘린 글자 없음
-//   - 화면에 한 번이라도 그려진 글자 전부(탭 · 창 · 접이식 · 말풍선 · 알림 · title · aria-label)에서 금지 문구 0건
+//   - 화면에 한 번이라도 그려진 글자 전부(탭 · 창 · 접이식 · 말풍선 · 알림 · title · aria-label)에서 금지 문구 0건.
+//     걷어 낸 옛 이름(QR 시연 · 합의 만족도 · 설치 적극 권장 …)과 어려운 계산 용어(LCA · 손익분기 · 처리 상한 · 단독안 · 잣대 …), 주민 번호도 화면에 없다
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -98,6 +100,10 @@ const FORBIDDEN = [
   ['조작 설명 문구', /재클릭|클릭\s?(?:해|하면|하여|하세요|으로|시\b|:)|누르면|눌러|누른 뒤|누르세요|누르고|단추를|확대됨|설치 ON|설치 OFF|재생하면|끌어다|드래그/g],
   // 걷어 낸 조작기와 화면의 이름
   ['지워진 조작기 · 비교 화면', /전략\s?[ABC](?![A-Za-z])|입지안|같은 조건|동일 조건|수치 보기|승패|빠른 선택|슬라이더|상위 [0-9]+곳\)/g],
+  // 새 화면에서 바꾼 옛 이름(단추 · 제목 · 판정 · 말풍선 이름표)
+  ['바꾼 옛 화면 이름', /QR 시연|후보 거점 보기|온라인 배경지도|\(최대 10곳\)|추가할 대여소 수|합의 만족도|설치 적극 권장|위치 미세조정 권고|재검토 권고|중복 투자 경고|가까이 확대하면 건물 안을 볼 수 있어요|가상 배정 지점|따릉이 선택 확률|대여소까지\((?:집|목적지) 쪽\)|주민 표본|후보 거점 유형|대여소 접근 현황|현재 운영 기준|현재 배치 실시간 효과|탄소 감축 5단계|탄소 적자/g],
+  // 쉬운 말로 바꾼 계산 용어
+  ['어려운 계산 용어', /LCA|손익분기|처리 상한|단독안|순배출|공식 순|실적으로 치지|표본 주민|승용차 대체 비중|전 과정 순감축|tCO₂|잣대/g],
 ];
 const STORE_NAME = /[0-9]편의점/g;      // 금지 문구가 아닌 것으로 따로 세는 것(편의점 이름)
 
@@ -108,11 +114,40 @@ const NO_WEBGL = `(() => { const real = HTMLCanvasElement.prototype.getContext; 
 const settle = (page, ms = 0) => page.evaluate(wait => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, wait)))), ms);
 const fmtInt = n => Number(n).toLocaleString('ko-KR');
 // 화면에 그대로 나와야 하는 문장들
-const bannerAfter = (base, pins, recs) => `기존 ${fmtInt(base)}곳 → ${fmtInt(base + pins + recs)}곳 (내 핀 ${pins} + AI 추천 ${recs})`;
-const bannerBefore = base => `현재 운영 기준 · 기존 ${fmtInt(base)}곳`;
-const statusLine = (k, placed, base) => `목표 ${k}곳 중 현재 ${placed}곳 배치됨 (${fmtInt(base)} → ${fmtInt(base + placed)}곳)`;
-const recTitle = n => `나머지 ${n}곳 AI 맞춤 추천`;
-const effectTitle = n => `현재 배치 실시간 효과 (신규 ${n}곳 반영)`;
+// 지도 왼쪽 위 한 줄: 설치 후에는 기존 + 내 핀 + 켜 둔 추천을 합친 수, 설치 전에는 기존 수만
+// 설치 후 새로 놓인 곳(내 핀 + 켠 추천)이 있으면 '대여소 195 → 200곳', 없으면 '대여소 195곳'. 괄호 설명은 붙지 않는다
+const bannerAfter = (base, pins, recs) => pins + recs > 0 ? `대여소 ${fmtInt(base)} → ${fmtInt(base + pins + recs)}곳` : `대여소 ${fmtInt(base)}곳`;
+const bannerBefore = base => `대여소 ${fmtInt(base)}곳`;
+// 내 핀이 없으면 'AI 맞춤 추천 5곳', 한 곳이라도 있으면 '나머지 4곳 AI 맞춤 추천'
+const recTitle = (n, pins) => pins > 0 ? `나머지 ${n}곳 AI 맞춤 추천` : `AI 맞춤 추천 ${n}곳`;
+const EFFECT_TITLE = '예상 효과';            // 핵심 숫자 두 개의 제목(곳수는 data-count로 본다)
+const STEP_NAMES = ['①승용차 대체', '②수거 트럭', '③운행 감축', '④제조·수리', '⑤최종 감축'];
+const KPI_NAMES = ['연간 추가 이용', '실제 탄소 감축'];
+// 핵심 숫자에 적힌 글자: 연간 추가 이용은 10만 건부터 '+102.6만 건', 그 아래는 '+43,358건'. 실제 탄소 감축은 '연 57.2톤'(늘면 '연 29.6톤 증가')
+const tripsTextOk = (text, v) => {
+  const m = String(text).match(/^\+([0-9][0-9,]*(?:\.[0-9])?)(만 건|건)$/);
+  if (!m) return false;
+  const x = Number(m[1].replace(/,/g, ''));
+  return m[2] === '만 건' ? Math.abs(v) >= 1e5 && /\.[0-9]$/.test(m[1]) && Math.abs(x * 1e4 - v) <= 500 : Math.abs(v) < 1e5 && !m[1].includes('.') && Math.abs(x - v) <= 0.5;
+};
+const tonsTextOk = (text, v) => {
+  const m = String(text).match(/^연 ([0-9][0-9,]*\.[0-9]+)톤( 증가)?$/);
+  if (!m) return false;
+  const x = Number(m[1].replace(/,/g, '')), up = Boolean(m[2]);
+  return Math.abs(x - Math.abs(v)) <= 0.051 && up === (v < 0 && /[1-9]/.test(m[1]));
+};
+// 화면에 짧게 적어야 하는 이동 수단 이름의 옛 꼴(조사 원자료의 긴 이름)
+const LONG_MODE = /승용차,승합차\(벤\)|걸어서|전철,지하철|시내,좌석,마을버스|복합수단|통근,통학차량/;
+// 핀 심사 카드: 쉬운 말로 바꾼 뒤에는 쓰지 않는 계산 용어, 정책조정의 첫 문장(세 판정 집계)과 경고 꼬리표
+const REVIEW_HARD = /전 과정 순감축|승용차 대체 비중|손익분기|표본 주민|주민 표본|처리 상한|LCA|순배출|중복 투자 경고/;
+const TALLY_LINE = /^추천 [0-3] · 조건부 [0-3] · 비추천 [0-3](?:으로|로) 의견이 (?:갈립니다|모였습니다)\. [^.]+\.$/;
+const WARN_CHIPS = ['설치제한구역', '도보·대중교통 쏠림'];          // 중복 투자는 문장이 말하므로 꼬리표를 따로 달지 않는다
+const reviewWordsOk = (reasons, mediator) => reasons.every(x => x.length >= 15 && !REVIEW_HARD.test(x)) && TALLY_LINE.test(mediator);
+// 주민 말풍선의 높이 상한(px). 같은 주민을 v1 화면에서 열면 프로필 말풍선은 265~286px, 프로필 없는 말풍선은 151px였다.
+// 새 말풍선은 그보다 약 30% 낮다(161~181px · 103~121px). 상한은 v1 최댓값의 약 72% · 90%로 둔다
+const POPUP_MAX_H = { profiled: 205, plain: 135 };
+// 거점 분류의 자료 값(화면에서는 상점·시장 · 업무시설 · 공원·여가로 적는다)
+const RAW_CATEGORY = /쇼핑시설|오피스_업무시설|공원_여가시설/;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 async function open(browser, { mobile = false, width, height, query = '', tag, expected = null, base = BASE, init = null }) {
@@ -159,7 +194,7 @@ const state = page => page.evaluate(() => {
   return {
     district: app.district.id, name: app.district.name, ready: app.district.ready, sample: Boolean(app.district.sample),
     stations: app.district.stations.length, residents: app.district.residents.length, candidates: app.district.candidates.length,
-    view: st.view, policy: st.policy, pinMode: st.pinMode, showCandidates: st.showCandidates, selectedPin: st.selectedPin, basis: st.basis, boundary: st.boundary,
+    view: st.view, policy: st.policy, pinMode: st.pinMode, selectedPin: st.selectedPin, basis: st.basis, boundary: st.boundary,
     k: sc?.k ?? null, count: sc?.count ?? null, pins: sc?.pins.length ?? 0, remaining: sc?.remaining ?? null,
     recs: recs.map(r => (r.on ? '1' : '0')).join(''), recCount: recs.length, on: recs.filter(r => r.on).length, allOn: sc?.allOn ?? false,
     nego: nego ? { n: nego.n, ids: nego.consensus.ids.length, order: nego.consensus.order.length, rounds: nego.rounds.length } : null,
@@ -185,8 +220,10 @@ const placeFacts = page => page.evaluate(() => {
   const recs = sc?.recs ?? [], grid = document.querySelector('#rec-body .rec-grid');
   return {
     kValue: input?.value ?? null, kMin: input?.min ?? null, kMax: input?.max ?? null, kType: input?.type ?? null,
-    kLabel: one('#k-card label'), kUnit: one('#k-card .k-unit'), kReset: one('#k-reset'), kStatus: one('#k-status'),
+    kLabel: one('#pin-card .k-row label'), kUnit: one('#pin-card .k-row .k-unit'), kReset: one('#k-reset'), kStatus: one('#k-status'),
     pinTitle: one('#pin-card h3'), pinCount: one('#pin-count'), pinAdd: t(addBtn), pinAddPressed: addBtn?.getAttribute('aria-pressed') ?? null, pinAddDisabled: addBtn?.disabled ?? null,
+    // 핀 찍기 단추의 높이와, 핀이 없을 때 감춰 두는 「내가 찍은 핀」 구역(제목 · 수 · 목록)
+    pinAddHeight: addBtn ? Math.round(addBtn.getBoundingClientRect().height * 10) / 10 : null, pinSecHidden: document.querySelector('#pin-card .pin-sec')?.hidden ?? null,
     pinItems: [...document.querySelectorAll('#pin-list .pin-item')].map(li => {
       const row = li.querySelector('.pin-row'), main = li.querySelector('.pin-main');
       return {
@@ -217,7 +254,7 @@ const placeFacts = page => page.evaluate(() => {
       const box = document.getElementById('review-card');
       if (!box) return null;
       return { pin: box.closest('[data-pin]')?.dataset.pin ?? null, title: t(box.querySelector('h4')),
-        cards: [...box.querySelectorAll('article.rv')].map(a => ({ agent: a.dataset.agent, name: t(a.querySelector('header b')), badge: t(a.querySelector('.mark, .decision')), reason: t(a.querySelector('p')) })),
+        cards: [...box.querySelectorAll('article.rv')].map(a => ({ agent: a.dataset.agent, name: t(a.querySelector('header b')), badge: t(a.querySelector('.mark, .decision')), reason: t(a.querySelector('p')), warns: [...a.querySelectorAll('.rv-warn')].map(t) })),
         // 대안 거점 상자와 그 단추(「지도에서 보기」 · 「핀을 이 자리로 옮기기」)의 수
         alt: box.querySelectorAll('.rv-alt, [data-alt-view], [data-alt-move]').length };
     })(),
@@ -238,8 +275,8 @@ const carbonNow = page => page.evaluate(() => {
   const near = (x, y) => x === y || Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y));
   const num = text => Number(String(text).replace(/[^0-9.−-]/g, '').replace('−', '-'));
   const texts = lis.map(li => li.querySelector('em').innerText.replace(/\s+/g, ' ').trim());
-  const erKey = `er_${st.boundary}_${st.basis}_t`, hasTrips = m.delta_trips > 0;
-  // 핵심 숫자 두 개: 추가 이용량과, 지금의 산정 기준 · 배출 경계로 센 순 탄소감축
+  const erKey = `er_lca_${st.basis}_t`, hasTrips = m.delta_trips > 0;
+  // 핵심 숫자 두 개: 연간 추가 이용과, 지금의 산정 기준으로 센 실제 탄소 감축(배출 경계와 상관없이 제조·수리까지 뺀 최종 감축량)
   const wantKpi = { trips: String(a.delta_trips_per_year), er: String(a[erKey]) };
   const kpi = Object.fromEntries([...document.querySelectorAll('#effect .kpi')].map(k => [k.dataset.kpi, k.dataset.value]));
   const chart = [...document.querySelectorAll('#waterfall-card svg text')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
@@ -249,17 +286,21 @@ const carbonNow = page => page.evaluate(() => {
     exact: shown.length === 5 && want.every((v, i) => shown[i] === String(v)),
     again: again.every((v, i) => near(v, want[i])),
     // 글자로 적힌 값: 부호(+ − =)와, 화면에 적은 자릿수 안에서 같은 수
-    texts, textOk: texts.length === 5 && texts.every((x, i) => /^[+−=] −?[0-9.,]+ t$/.test(x) && Math.abs(Math.abs(num(x.slice(2))) - Math.abs(want[i])) <= 0.051),
-    inChart: texts.every(x => chart.includes(x.replace(/ t$/, ''))),
+    texts, textOk: texts.length === 5 && texts.every((x, i) => /^[+−=] −?[0-9.,]+ 톤$/.test(x) && Math.abs(Math.abs(num(x.slice(2))) - Math.abs(want[i])) <= 0.051),
+    inChart: texts.every(x => chart.includes(x.replace(/ 톤$/, ''))),
     identity1: Math.abs(want[0] + want[1] - want[2]), identity2: Math.abs(want[2] + want[3] - want[4]),
     kpi, wantKpi, kpiExact: Object.keys(kpi).length === Object.keys(wantKpi).length && Object.keys(wantKpi).every(k => kpi[k] === wantKpi[k]),
     count: document.querySelector('#effect .kpis')?.dataset.count ?? null, title: document.querySelector('#effect .kpi-head h3')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
     lca: want[4], official: want[2], trips: a.delta_trips_per_year, hasTrips,
     deficit: card?.dataset.deficit ?? null, flag: flag ? flag.innerText.trim() : '', flagBad: Boolean(flag?.classList.contains('flag-bad')), flagBg: flag ? getComputedStyle(flag).backgroundColor : '',
     finalNeg: lis[4]?.classList.contains('is-neg') ?? false, insight: card?.querySelector('.insight')?.innerText.trim() ?? '',
+    // 「실제 탄소 감축」 카드: 탄소가 늘면 붉게(kpi-neg) '연 29.6톤 증가'로 적는다
+    erNeg: Boolean(document.querySelector('#effect .kpi[data-kpi="er"]')?.classList.contains('kpi-neg')),
+    erColor: (() => { const v = document.querySelector('#effect .kpi[data-kpi="er"] .kpi-value'); return v ? getComputedStyle(v).color : ''; })(),
+    erText: document.querySelector('#effect .kpi[data-kpi="er"] .kpi-value')?.innerText.replace(/\s+/g, ' ').trim() ?? '',
   };
 });
-const carbonOk = c => c.exact && c.again && c.textOk && c.inChart && c.kpiExact && Number(c.count) === c.n && c.title === effectTitle(c.n) && c.identity1 < 1e-9 && c.identity2 < 1e-9;
+const carbonOk = c => c.exact && c.again && c.textOk && c.inChart && c.kpiExact && Number(c.count) === c.n && c.title === EFFECT_TITLE && c.identity1 < 1e-9 && c.identity2 < 1e-9;
 const carbonBrief = c => ({ new: c.n, shown: c.shown, engine: c.want, exact: c.exact, again: c.again, text: c.textOk, chart: c.inChart, kpi: c.kpiExact, kpi_shown: c.kpi, kpi_engine: c.wantKpi, title: c.title });
 
 // 지도가 멈출 때까지 기다린다(다가가기 · 돌아오기의 움직임이 끝난 뒤에 잰다)
@@ -297,7 +338,9 @@ const pickPoints = (page, opt = {}) => page.evaluate(({ inside = true, n = 3, mi
   const dist = (a, b) => Math.hypot((b[0] - a[0]) * rad * Math.cos((a[1] + b[1]) / 2 * rad), (b[1] - a[1]) * rad) * R;
   const nearest = (p, list) => { let d = Infinity; for (const s of list) { const v = dist(p, [s.lon, s.lat]); if (v < d) d = v; } return d; };
   const marks = [...app.district.candidates, ...app.district.stations].map(c => m.latLngToContainerPoint([c.lat, c.lon]));
-  const ok = [], cols = 30, rows = 24, pad = 14;
+  // 보통은 30×24 칸에서 고르고, 대여소가 빽빽해 빈 칸이 n개보다 적으면 60×48 칸으로 다시 찾는다(작은 모바일 지도)
+  const scan = (cols, rows) => {
+  const ok = [], pad = 14;
   for (let iy = 0; iy < rows; iy++) for (let ix = 0; ix < cols; ix++) {
     const x = Math.round(host.left + pad + (host.width - 2 * pad) * (ix + 0.5) / cols), y = Math.round(host.top + pad + (host.height - 2 * pad) * (iy + 0.5) / rows);
     const hit = document.elementFromPoint(x, y);
@@ -317,6 +360,10 @@ const pickPoints = (page, opt = {}) => page.evaluate(({ inside = true, n = 3, mi
     }
     ok.push(item);
   }
+  return ok;
+  };
+  let ok = scan(30, 24);
+  if (ok.length < n) ok = scan(60, 48);
   let pool = ok;
   if (lca === 'neg') {
     const withTrips = ok.filter(p => p.lca < 0 && p.trips > 0), neg = ok.filter(p => p.lca < 0);
@@ -413,7 +460,7 @@ async function typeK(s, value, how = 'enter') {
   await input.click();
   await input.fill(String(value));
   if (how === 'enter') await input.press('Enter');
-  else if (how === 'blur') await s.page.locator('#k-status').click();
+  else if (how === 'blur') await s.page.locator('#effect .kpi-head h3').click();
 }
 const waitK = (page, k) => page.waitForFunction(v => window.__app.scenario.k === v, k, { timeout: 8000 }).then(() => true, () => false);
 // 구 전체 보기로 맞춰 둔다(누를 자리를 고르기 전에)
@@ -471,7 +518,7 @@ const innerLayout = page => page.evaluate(() => {
   const name = el => (el.id ? `#${el.id}` : `.${String(el.className.baseVal ?? el.className).split(' ')[0] || el.tagName.toLowerCase()}`);
   const body = document.getElementById('panel-body'), frame = body.getBoundingClientRect();
   const overlaps = new Set(), outside = new Set(), clipped = new Set();
-  const rows = ['#k-card .k-row', '#pin-card .sec-head', '#rec-card .sec-head', '#pin-list .pin-row', '#pin-list .pin-main', '#rec-body .rec-card', '#rec-body .rec-meta', '#effect .kpi-head', '#effect .kpis', '#nego-head .sat-line', '.review-list .rv header'];
+  const rows = ['#pin-card .k-row', '#pin-card .sec-head', '#rec-card .sec-head', '#pin-list .pin-row', '#pin-list .pin-main', '#rec-body .rec-card', '#rec-body .rec-meta', '#effect .kpi-head', '#effect .kpis', '#nego-head .sat-line', '.review-list .rv header'];
   for (const sel of rows) for (const box of document.querySelectorAll(sel)) {
     if (!vis(box)) continue;
     const kids = [...box.children].filter(vis), limit = box.getBoundingClientRect();
@@ -489,7 +536,7 @@ const innerLayout = page => page.evaluate(() => {
     const r = el.getBoundingClientRect();
     if (r.right > frame.right + 1 || r.left < frame.left - 1) outside.add(`탭 폭 밖: ${el.tagName.toLowerCase()}${name(el)}`);
   }
-  const texts = '#panel-body .rec-name, #panel-body .pin-name, #panel-body .kpi-name, #panel-body .kpi-value, #panel-body .k-status, #panel-body .k-unit, #panel-body .nego-context, #panel-body .sat-badge, #panel-body h3, #panel-body h4, #panel-body .switch-btn, #panel-body .pin-add, #panel-body .decision, #stage-note, .panel-tabs button';
+  const texts = '#panel-body .rec-name, #panel-body .pin-name, #panel-body .kpi-name, #panel-body .kpi-value, #panel-body .k-unit, #panel-body .k-row label, #panel-body .nego-context, #panel-body .sat-badge, #panel-body h3, #panel-body h4, #panel-body .switch-btn, #panel-body .pin-add, #panel-body .decision, #stage-note, .panel-tabs button';
   for (const el of document.querySelectorAll(texts)) {
     if (!vis(el) || el.clientWidth === 0) continue;
     if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) clipped.add(`${name(el)}: ${el.innerText.replace(/\s+/g, ' ').trim().slice(0, 28)}`);
@@ -500,6 +547,13 @@ const innerLayout = page => page.evaluate(() => {
   if (vis(note) && getComputedStyle(document.getElementById('map2d')).display !== 'none') {
     if (nr.right > map.right + 1 || nr.left < map.left - 1) outside.add('#stage-note');
     if (nr.height > line * 1.9 + 14) clipped.add(`#stage-note 두 줄: ${note.innerText.trim().slice(0, 30)}`);
+  }
+  // 지도 왼쪽 아래 한 줄 범례: 지도 폭 안에서 한 줄로
+  const legend = document.getElementById('map-legend');
+  if (legend && vis(legend) && getComputedStyle(document.getElementById('map2d')).display !== 'none') {
+    const lr = legend.getBoundingClientRect();
+    if (lr.right > map.right + 1 || lr.left < map.left - 1 || lr.bottom > map.bottom + 1) outside.add('#map-legend');
+    if (new Set([...legend.querySelectorAll('li')].map(li => Math.round(li.getBoundingClientRect().top))).size > 1) clipped.add('#map-legend 두 줄');
   }
   return { overlaps: [...overlaps].slice(0, 8), outside: [...outside].slice(0, 8), clipped: [...clipped].slice(0, 8), noteParts: note.children.length, noteLines: note.innerText.trim().split('\n').length };
 });
@@ -516,6 +570,16 @@ const mapNumbers = page => page.evaluate(() => {
     for (const d of (st.pin ? pins : dots)) { const gap = Math.hypot(d.x - p.x, (st.pin ? d.bottom : d.y) - p.y); if (!best || gap < best.gap) best = { gap: Math.round(gap), no: d.no }; }
     return { id: st.id, pin: st.pin, order: st.order, drawn: best && best.gap < 14 ? best.no : null };
   });
+});
+
+// 지금 자치구의 주민 번호가 화면에 그려진 글자(관찰자가 모은 것 전부)에 낱말로 들어 있는 곳
+const residentIdsOnScreen = page => page.evaluate(() => {
+  const ids = window.__app.district.residents.map(r => String(r.id)).filter(Boolean);
+  if (!ids.length) return { residents: 0, strings: 0, hits: [] };
+  const esc = v => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(?<![A-Za-z0-9])(?:${ids.map(esc).join('|')})(?![A-Za-z0-9])`);
+  const seen = window.__seenText();
+  return { residents: ids.length, strings: seen.length, hits: seen.filter(([text]) => re.test(text)).map(([text, where]) => `${where}: ${text.slice(Math.max(0, text.search(re) - 20), text.search(re) + 30)}`) };
 });
 
 // 탭 2(AI 에이전트 협상)에 그려진 것
@@ -536,6 +600,9 @@ const agentsFacts = page => page.evaluate(() => {
       return { id: m.dataset.mid, agent: m.dataset.agent, name: t(m.querySelector('.who b')), tag: t(m.querySelector('.kind')), text: t(m.querySelector('p')), sites: sites.map(x => x.id), namesOk: sites.every(x => x.text === labelOf(x.id)) };
     }),
     foldHidden: fold.hidden, foldOpen: fold.open, foldSummary: t(fold.querySelector('summary')), foldRounds: fold.querySelectorAll('#log-body details.round').length, foldMsgs: fold.querySelectorAll('#log-body .msg').length,
+    roundTitles: [...fold.querySelectorAll('#log-body details.round > summary > b')].map(t), logTail: t(fold.querySelector('#log-body > p:last-child')),
+    // 접어 둔 것까지 탭 2의 글자 전부(어려운 계산 용어가 남았는지 본다)
+    allText: sec.textContent.replace(/\s+/g, ' '),
     controls: {
       inputs: sec.querySelectorAll('input:not(#tl-llm), select, [role="switch"], [role="slider"]').length, tables: sec.querySelectorAll('table').length,
       old: ['[data-k]', '[data-k-range]', '[data-plan]', '[data-apply]', '#agents-summary', '#consensus-summary', '#solo-fold', '#pin-summary'].filter(sel => sec.querySelector(sel)),
@@ -577,14 +644,31 @@ async function firstScreen(browser) {
       selects: [...document.querySelectorAll('select')].map(el => el.id || el.name || el.className),
       toolbarSelects: document.querySelectorAll('.stage-toolbar select').length,
       body: document.body.innerText,
-      // 머리말: 제목 한 줄과 QR 시연 단추뿐(모형·기준 단추 · 부제가 없다)
+      // 머리말: 제목 한 줄과 QR 체험 단추뿐(모형·기준 단추 · 부제가 없다)
       header: { buttons: [...document.querySelectorAll('header.top .top-actions button')].filter(vis).map(b => b.id), qr: t(document.getElementById('open-qr')),
         brand: [...document.querySelector('header.top .brand').children].map(el => el.id || el.tagName.toLowerCase()), title: t(document.getElementById('app-title')), docTitle: document.title,
         gone: ['#open-info', '#app-subtitle', '.basis-link'].filter(sel => document.querySelector(sel)) },
       viewSwitch: { visible: vis(document.getElementById('view-switch')), labels: [...document.querySelectorAll('#view-switch button')].map(t), rightGap: Math.round(bar.right - sw.right), aboveMap: sw.bottom <= map.top + 1 },
-      legendOpen: document.getElementById('map-legend').open, legendVisible: vis(document.getElementById('map-legend')),
-      legendSummary: document.querySelector('#map-legend summary').innerText.trim(),
-      candidateToggle: document.getElementById('candidates-toggle')?.getAttribute('aria-label'),
+      // 범례: 접는 상자가 아니라 늘 보이는 한 줄(이동 수단 네 가지의 색). 배경지도 스위치는 없다
+      legend: (() => {
+        const el = document.getElementById('map-legend'), r = el.getBoundingClientRect(), items = [...el.querySelectorAll('li')];
+        return { tag: el.tagName.toLowerCase(), visible: vis(el), items: items.map(t), colors: items.map(li => getComputedStyle(li.querySelector('i')).backgroundColor),
+          height: Math.round(r.height), lines: new Set(items.map(li => Math.round(li.getBoundingClientRect().top))).size, summary: el.querySelectorAll('summary, details').length,
+          insideMap: r.left >= map.left - 1 && r.right <= map.right + 1 && r.top >= map.top - 1 && r.bottom <= map.bottom + 1 };
+      })(),
+      tilesSwitch: document.querySelectorAll('#tiles-toggle, .legend-check').length + (/온라인 배경지도/.test(document.body.innerText) ? 1 : 0),
+      candidateToggle: document.querySelectorAll('#candidates-toggle').length,
+      // 탭 1의 맨 위는 핀 찍기 단추(그 아래 얇은 한 줄에 목표 수 · 초기화)
+      pinFirst: place.firstElementChild?.id === 'pin-card' && document.getElementById('pin-card').firstElementChild?.id === 'pin-add',
+      placeText: place.innerText,
+      // 넓은 화면의 탭 1은 스크롤 없이 한 화면에: 핀 찍기 단추, AI 추천 목록, 핵심 숫자 두 개, 탄소 감축 과정 다섯 단계
+      panelFit: (() => {
+        const body = document.getElementById('panel-body'), frame = body.getBoundingClientRect();
+        const inside = sel => [...document.querySelectorAll(sel)].map(el => el.getBoundingClientRect()).every(r => r.height > 0 && r.top >= frame.top - 1 && r.bottom <= frame.bottom + 1);
+        return { scroll: body.scrollHeight - body.clientHeight, pin: inside('#pin-add'), recs: inside('#rec-body .rec-card'), kpis: inside('#effect .kpi'), steps: inside('#waterfall-card .wf-steps li'), chart: inside('#waterfall-card svg') };
+      })(),
+      // 재생 배속: 이름과 설명(title)에 괄호 풀이가 없다
+      speeds: [...document.getElementById('play-speed').options].map(o => ({ value: Number(o.value), text: o.textContent.trim(), title: o.title })),
       mask, policyButtons: [...document.querySelectorAll('button')].filter(b => /^설치 전/.test(b.innerText.trim())).length,
       // 지도 위 단추 줄에 보이는 단추(3D 보조 단추는 3D에서만 보인다)
       toolbar: [...document.querySelectorAll('.stage-toolbar button')].filter(vis).map(b => b.getAttribute('aria-label') || t(b)),
@@ -593,7 +677,7 @@ async function firstScreen(browser) {
       removed: ['#plan-card', '#plan-chips', '#cmp-card', '#duel-card', '#asis-card', '#pin-mode', '#pin-done', '#agents-summary', '#consensus-summary', '#solo-fold', '#empty-card', '[data-k]', '[data-k-range]', '[data-plan]', '[data-apply]'].filter(sel => document.querySelector(sel)),
       tables: document.querySelectorAll('#panel-place table, #panel-agents table').length,
       quick: [...document.querySelectorAll('main button')].filter(b => /^\s*[0-9]+\s*곳\s*$/.test(b.innerText)).map(t),
-      zones: [...place.children].map(el => el.id), heads: [...place.querySelectorAll('h3')].map(t),
+      zones: [...place.children].map(el => el.id), heads: [...place.querySelectorAll('h3')].filter(vis).map(t),
       note: { parts: document.getElementById('stage-note').children.length, small: document.querySelectorAll('#stage-note small, #stage-note br').length },
     };
   });
@@ -606,47 +690,57 @@ async function firstScreen(browser) {
   add('first.exactly_three_tabs', same(ui.tabs, ['입지 배치 · 효과', 'AI 에이전트 협상', '구 현황']), ui.tabs);
   add('first.no_resident_dropdowns', ui.toolbarSelects === 0 && !/주민 고르기|따릉이 이동\s*\(/.test(ui.body) && ui.selects.every(id => id === 'play-speed'), { selects: ui.selects });
   add('first.no_removed_tabs', !/주민\s*·\s*모형|자료\s*·\s*한계|입지 실험/.test(ui.tabs.join('|')), ui.tabs);
-  add('first.header_has_only_qr', same(ui.header.buttons, ['open-qr']) && /QR 시연/.test(ui.header.qr) && same(ui.header.brand, ['app-title']) && ui.header.title === '따릉이 입지 시뮬레이터' && ui.header.docTitle === '따릉이 입지 시뮬레이터'
+  add('first.header_has_only_qr', same(ui.header.buttons, ['open-qr']) && /QR 체험/.test(ui.header.qr) && same(ui.header.brand, ['app-title']) && ui.header.title === '따릉이 입지 시뮬레이터' && ui.header.docTitle === '따릉이 입지 시뮬레이터'
     && ui.header.gone.length === 0, ui.header);
   add('first.view_switch_top_right_with_labels', ui.viewSwitch.visible && same(ui.viewSwitch.labels, ['2D 지도', '3D 생활세계']) && ui.viewSwitch.rightGap <= 24 && ui.viewSwitch.aboveMap, ui.viewSwitch);
   // 처음부터 추천이 모두 켜진 채 구 전체가 보인다
   add('first.starts_with_k_default_and_all_recs_on', st.policy === 'tobe' && st.k === K0 && st.pins === 0 && st.recCount === K0 && st.on === K0 && st.siteDots === K0 && st.count === K0 && st.note === bannerAfter(st.stations, 0, K0) && cam.atHome,
     { policy: st.policy, k: st.k, recs: st.recs, dots: st.siteDots, note: st.note, at_home: cam.atHome });
   // 목표 수는 숫자 입력칸 하나로만 정한다
-  add('first.single_number_input_sets_target', pf.kType === 'number' && pf.kMin === '1' && pf.kMax === '10' && pf.kValue === String(K0) && pf.kLabel === '추가할 대여소 수' && pf.kUnit === '곳 (최대 10곳)' && pf.kReset === '초기화'
-    && pf.kStatus === statusLine(K0, K0, st.stations) && same(ui.numbers, ['k-input']), { type: pf.kType, min: pf.kMin, max: pf.kMax, value: pf.kValue, label: pf.kLabel, unit: pf.kUnit, reset: pf.kReset, status: pf.kStatus, number_inputs: ui.numbers });
+  add('first.single_number_input_sets_target', pf.kType === 'number' && pf.kMin === '1' && pf.kMax === '10' && pf.kValue === String(K0) && pf.kLabel === '목표' && pf.kUnit === '곳' && pf.kReset === '초기화'
+    && pf.kStatus === null && !/최대 10곳|배치됨/.test(ui.placeText) && same(ui.numbers, ['k-input']),
+    { type: pf.kType, min: pf.kMin, max: pf.kMax, value: pf.kValue, label: pf.kLabel, unit: pf.kUnit, reset: pf.kReset, status: pf.kStatus, max_note: /최대 10곳/.test(ui.placeText), number_inputs: ui.numbers });
   add('first.no_sliders_or_quick_buttons', same(ui.ranges, ['time']) && ui.quick.length === 0 && ui.removed.length === 0 && ui.tables === 0, { range_inputs: ui.ranges, quick_buttons: ui.quick, removed_still_there: ui.removed, tables: ui.tables });
-  // 지도 위 단추 줄: 설치 전/후 · 후보 거점 보기 · 2D/3D만. 핀 찍기 단추는 탭 1의 한 곳뿐
-  add('first.toolbar_has_only_view_controls', same(ui.toolbar, ['설치 전', '설치 후', '후보 거점 보기', '2D 지도', '3D 생활세계']), ui.toolbar);
-  add('first.single_pin_button', same(ui.pinButtons, ['#pin-add:+ 핀 찍기']) && pf.pinAdd === '+ 핀 찍기' && pf.pinAddPressed === 'false', ui.pinButtons);
+  // 지도 위 단추 줄: 설치 전/후 · 2D/3D만(후보지를 따로 켜는 단추가 없다). 핀 찍기 단추는 탭 1 맨 위의 한 곳뿐이고 40px 이상으로 크다
+  add('first.toolbar_has_only_view_controls', same(ui.toolbar, ['설치 전', '설치 후', '2D 지도', '3D 생활세계']), ui.toolbar);
+  add('first.single_pin_button', same(ui.pinButtons, ['#pin-add:+ 지도에 핀 찍기']) && pf.pinAdd === '+ 지도에 핀 찍기' && pf.pinAddPressed === 'false' && ui.pinFirst && pf.pinAddHeight >= 40,
+    { buttons: ui.pinButtons, first_in_panel: ui.pinFirst, height: pf.pinAddHeight });
   add('first.one_line_banner', ui.note.parts === 1 && ui.note.small === 0 && !st.note.includes('|'), { note: st.note, ...ui.note });
-  add('first.four_zones_in_order', same(ui.zones, ['k-card', 'pin-card', 'rec-card', 'effect']) && ui.heads.length === 4 && ui.heads[0] === '내가 찍은 핀' && ui.heads[1] === recTitle(K0) && ui.heads[2] === effectTitle(K0) && ui.heads[3].startsWith('탄소 감축 5단계')
-    && pf.pinCount === '0곳' && pf.recAllText === '전체 켜기' && pf.recAllRole === 'switch' && pf.recAllChecked === 'true', { zones: ui.zones, heads: ui.heads, pin_count: pf.pinCount, all: [pf.recAllText, pf.recAllChecked] });
+  // 네 구역: 핀 찍기(핀이 없으면 「내가 찍은 핀」은 감춰 둔다) → AI 추천 → 예상 효과 → 탄소 감축 과정
+  add('first.four_zones_in_order', same(ui.zones, ['pin-card', 'rec-card', 'effect', 'waterfall-card']) && ui.heads.length === 3 && ui.heads[0] === recTitle(K0, 0) && ui.heads[1] === EFFECT_TITLE && ui.heads[2] === '탄소 감축 과정 톤/년'
+    && pf.pinSecHidden === true && pf.pinCount === '0곳' && pf.recAllText === '전체 켜기' && pf.recAllRole === 'switch' && pf.recAllChecked === 'true', { zones: ui.zones, heads: ui.heads, pin_section_hidden: pf.pinSecHidden, pin_count: pf.pinCount, all: [pf.recAllText, pf.recAllChecked] });
+  add('first.place_panel_fits_without_scrolling', ui.panelFit.scroll <= 1 && ui.panelFit.pin && ui.panelFit.recs && ui.panelFit.kpis && ui.panelFit.steps && ui.panelFit.chart, ui.panelFit);
+  add('first.speed_options_without_parentheses', same(ui.speeds.map(o => o.value), [1, 10, 20, 30, 60, 300, 900]) && ui.speeds.every(o => o.text === `${o.value}배` && o.title === `${o.value}배`), ui.speeds.map(o => `${o.text}|${o.title}`));
   add('first.rec_cards_two_columns_all_on', pf.recCards.length === K0 && pf.recColumns === 2 && pf.recCards.every(c => c.on && c.role === 'switch'), { cards: pf.recCards.length, columns: pf.recColumns });
-  add('first.candidates_hidden_by_default', !st.candidatesOn && !st.showCandidates && ui.candidateToggle === '후보 거점 보기', { on: st.candidatesOn });
-  add('first.legend_collapsed', ui.legendVisible && !ui.legendOpen && ui.legendSummary === '범례', { open: ui.legendOpen, summary: ui.legendSummary });
+  add('first.candidates_hidden_by_default', !st.candidatesOn && ui.candidateToggle === 0, { on: st.candidatesOn, toggle_buttons: ui.candidateToggle });
+  add('first.legend_one_line_four_modes', ui.legend.visible && ui.legend.tag === 'ul' && same(ui.legend.items, ['따릉이', '승용차', '대중교통', '도보']) && ui.legend.lines === 1 && ui.legend.summary === 0 && ui.legend.insideMap && ui.tilesSwitch === 0,
+    { ...ui.legend, tiles_switch: ui.tilesSwitch });
   const lum = hex => { const v = parseInt(hex.replace('#', ''), 16); return (0.2126 * (v >> 16 & 255) + 0.7152 * (v >> 8 & 255) + 0.0722 * (v & 255)) / 255; };
   add('first.outside_mask_65_to_75_percent_light', Boolean(ui.mask) && ui.mask.opacity >= 0.65 && ui.mask.opacity <= 0.75 && lum(ui.mask.color) >= 0.85 && ui.mask.rings >= 2, ui.mask);
   add('first.single_before_after_control', ui.policyButtons === 1, ui.policyButtons);
   // 핵심 숫자는 두 개뿐: 산정 기준 배지 · 보조 줄(95% 구간 등)이 없다
-  add('first.two_kpi_cards', same(pf.kpis.map(k => k.key), ['trips', 'er']) && same(pf.kpis.map(k => k.name), ['추가 이용량', '공식 순 탄소감축']) && pf.kpiCount === String(K0) && pf.basisLink === null && pf.kpis.every(k => k.sub === null)
+  add('first.two_kpi_cards', same(pf.kpis.map(k => k.key), ['trips', 'er']) && same(pf.kpis.map(k => k.name), KPI_NAMES) && pf.kpiCount === String(K0) && pf.basisLink === null && pf.kpis.every(k => k.sub === null)
     && !/95% 구간/.test(pf.effectText), { kpis: pf.kpis.map(k => [k.key, k.name, k.value]), basis_link: pf.basisLink, subs: pf.kpis.map(k => k.sub) });
 
   await snapshot(s, 'first');
   await shot(s, 'first_desktop');
 
-  // 범례를 펼치면 항목이 나온다
-  await tapOn(s, '#map-legend summary');
-  const legend = await s.page.evaluate(() => [...document.querySelectorAll('#map-legend-rows .row')].map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-  add('first.legend_opens_with_rows', legend.length >= 6 && legend.some(t => /따릉이로 이동 중/.test(t)) && legend.some(t => t.endsWith('AI 맞춤 추천')) && legend.some(t => t.endsWith('내가 찍은 핀')), legend);
-  await snapshot(s, 'first-legend');
-  await tapOn(s, '#map-legend summary');
+  // 범례의 네 색은 지도가 이동 수단을 칠하는 색(MODE_COLOR)과 같다
+  const legendColors = await s.page.evaluate(async () => {
+    const { MODE_COLOR } = await import(new URL('js/ui/map2d.js', location.href).href);
+    const rgb = hex => { const v = parseInt(hex.replace('#', ''), 16); return `rgb(${v >> 16 & 255}, ${v >> 8 & 255}, ${v & 255})`; };
+    return { want: ['shared_bicycle', 'car', 'public_transport', 'walk'].map(k => rgb(MODE_COLOR[k])) };
+  });
+  add('first.legend_colors_match_map_modes', same(ui.legend.colors, legendColors.want) && new Set(ui.legend.colors).size === 4, { shown: ui.legend.colors, map: legendColors.want });
 
-  // 후보 거점 보기
-  await tapOn(s, '#candidates-toggle');
-  const cand = await s.page.evaluate(() => ({ on: document.getElementById('map2d').dataset.candidates === 'true', pressed: document.getElementById('candidates-toggle').getAttribute('aria-pressed') }));
-  add('first.candidates_toggle_shows_them', cand.on && cand.pressed === 'true', cand);
-  await tapOn(s, '#candidates-toggle');
+  // 후보지는 핀을 찍는 동안에만 보인다: 핀 찍기를 켜면 나타나고, 그만두면 사라진다
+  await tapOn(s, '#pin-add');
+  await settle(s.page, 200);
+  const candOn = await s.page.evaluate(() => ({ on: document.getElementById('map2d').dataset.candidates === 'true', pinMode: window.__store.get().pinMode }));
+  await s.page.keyboard.press('Escape');
+  await settle(s.page, 200);
+  const candOff = await s.page.evaluate(() => ({ on: document.getElementById('map2d').dataset.candidates === 'true', pinMode: window.__store.get().pinMode }));
+  add('first.candidates_show_only_in_pin_mode', candOn.on && candOn.pinMode && !candOff.on && !candOff.pinMode, { pin_mode_on: candOn, after_escape: candOff });
 
   // 화면 폭에 따른 3D 전환 단추: 768px 이하에서는 감춘다
   await s.page.setViewportSize({ width: 768, height: 1024 });
@@ -671,21 +765,28 @@ async function dialogs(browser) {
   // 산정 기준 · 배출 경계: 기본은 모형 직접 산출 · 공식 경계
   const read = p => p.evaluate(() => ({ erName: document.querySelector('.kpi[data-kpi="er"] .kpi-name')?.innerText.trim() ?? '', s: window.__store.get() }));
   const before = await read(page), c0 = await carbonNow(page);
-  add('basis.defaults_are_direct_and_official', before.s.basis === 'direct' && before.s.boundary === 'official' && before.erName === '공식 순 탄소감축' && carbonOk(c0),
+  add('basis.defaults_are_direct_and_official', before.s.basis === 'direct' && before.s.boundary === 'official' && before.erName === KPI_NAMES[1] && carbonOk(c0),
     { basis: before.s.basis, boundary: before.s.boundary, er_name: before.erName, carbon: carbonBrief(c0) });
-  // 주소에 basis=survey&boundary=lca를 넣어 열면 설문 보정 · 확장 LCA 경계로 센다(탭 1의 핵심 숫자 · 탄소 감축 5단계가 따라 바뀐다)
+  // 주소에 basis=survey&boundary=lca를 넣어 열면 설문 보정으로 센다(탭 1의 핵심 숫자 · 탄소 감축 과정이 따라 바뀐다).
+  // 핵심 숫자 「실제 탄소 감축」은 배출 경계와 상관없이 언제나 제조·수리까지 뺀 최종 감축량이다
   const alt = await open(browser, { tag: 'dialogs-survey-lca', query: 'basis=survey&boundary=lca' });
   const after = await read(alt.page), c1 = await carbonNow(alt.page);
-  add('basis.survey_and_lca_from_address_update_numbers', after.s.basis === 'survey' && after.s.boundary === 'lca' && after.erName === 'LCA 순 탄소감축'
+  add('basis.survey_and_lca_from_address_update_numbers', after.s.basis === 'survey' && after.s.boundary === 'lca' && after.erName === KPI_NAMES[1]
     && carbonOk(c0) && carbonOk(c1) && c1.shown[0] !== c0.shown[0] && c1.kpi.er !== c0.kpi.er, { before: [before.s.basis, before.s.boundary, before.erName], after: [after.s.basis, after.s.boundary, after.erName], survey: carbonBrief(c1) });
   await snapshot(alt, 'survey-lca');
   await close(alt);
   // 모르는 값이면 기본값으로 센다(기본으로 연 화면과 같은 숫자)
   const odd = await open(browser, { tag: 'dialogs-basis-unknown', query: 'basis=other&boundary=other' });
   const back = await read(odd.page), c2 = await carbonNow(odd.page);
-  add('basis.unknown_address_values_fall_back_to_defaults', back.s.basis === 'direct' && back.s.boundary === 'official' && back.erName === '공식 순 탄소감축' && carbonOk(c2) && same(c2.shown, c0.shown) && same(c2.kpi, c0.kpi),
+  add('basis.unknown_address_values_fall_back_to_defaults', back.s.basis === 'direct' && back.s.boundary === 'official' && back.erName === KPI_NAMES[1] && carbonOk(c2) && same(c2.shown, c0.shown) && same(c2.kpi, c0.kpi),
     { basis: back.s.basis, boundary: back.s.boundary, shown: c2.shown, default_shown: c0.shown, kpi: c2.kpi, default_kpi: c0.kpi });
   await close(odd);
+  // 배출 경계만 바꿔 열어도(boundary=lca) 화면의 숫자는 기본과 같다(핵심 숫자와 다섯 단계가 경계를 따르지 않는다)
+  const lcaOnly = await open(browser, { tag: 'dialogs-boundary-lca', query: 'boundary=lca' });
+  const lb = await read(lcaOnly.page), c3 = await carbonNow(lcaOnly.page);
+  add('basis.boundary_address_does_not_change_screen_numbers', lb.s.boundary === 'lca' && lb.erName === KPI_NAMES[1] && carbonOk(c3) && same(c3.shown, c0.shown) && same(c3.kpi, c0.kpi),
+    { boundary: lb.s.boundary, shown: c3.shown, default_shown: c0.shown, kpi: c3.kpi, default_kpi: c0.kpi });
+  await close(lcaOnly);
 
   // QR
   await tapOn(s, '#open-qr');
@@ -731,7 +832,7 @@ async function districtFlow(s, id) {
   let pf = await placeFacts(page), cam = await camera(page);
   add(`${P}.first_2d_0800_whole_district`, st.view === '2d' && st.clock === '08:00' && fit.box[0] >= 0 && fit.box[1] >= 0 && fit.box[2] <= fit.w && fit.box[3] <= fit.h && cam.atHome, { view: st.view, clock: st.clock, fit, at_home: cam.atHome });
   add(`${P}.first_k_default_all_recs_on`, st.policy === 'tobe' && st.k === K0 && st.pins === 0 && st.recCount === K0 && st.on === K0 && st.allOn && st.siteDots === K0 && st.pinMarks === 0 && st.count === K0
-    && st.note === bannerAfter(N, 0, K0) && pf.kValue === String(K0) && pf.kStatus === statusLine(K0, K0, N) && pf.pinCount === '0곳' && pf.pinItems.length === 0 && pf.recTitle === recTitle(K0) && pf.recAllChecked === 'true' && pf.effectTitle === effectTitle(K0),
+    && st.note === bannerAfter(N, 0, K0) && pf.kValue === String(K0) && pf.kStatus === null && pf.pinCount === '0곳' && pf.pinItems.length === 0 && pf.recTitle === recTitle(K0, 0) && pf.recAllChecked === 'true' && pf.effectTitle === EFFECT_TITLE,
     { k: st.k, recs: st.recs, dots: st.siteDots, note: st.note, status: pf.kStatus, title: pf.recTitle, effect: pf.effectTitle });
   const head = await page.evaluate(() => {
     const t = el => el?.innerText.replace(/\s+/g, ' ').trim() ?? '';
@@ -740,7 +841,7 @@ async function districtFlow(s, id) {
       banner: document.getElementById('district-banner').hidden ? '' : document.getElementById('district-banner').innerText.trim(),
       switchHidden: document.getElementById('view-switch').hidden, world3d: Boolean(window.__app.district.entry?.world3d),
       tabs: [...document.querySelectorAll('.panel-tabs button')].map(t),
-      zones: [...place.children].map(el => el.id), heads: [...place.querySelectorAll('h3')].map(t),
+      zones: [...place.children].map(el => el.id), heads: [...place.querySelectorAll('h3')].filter(el => el.getClientRects().length > 0).map(t),
       ranges: [...document.querySelectorAll('input[type=range]')].map(el => el.id), numbers: [...document.querySelectorAll('input[type=number]')].map(el => el.id),
       removed: ['#plan-card', '#plan-chips', '#cmp-card', '#duel-card', '#asis-card', '#pin-mode', '#pin-done', '#agents-summary', '#consensus-summary', '#solo-fold', '#empty-card', '[data-k]', '[data-k-range]', '[data-plan]', '[data-apply]'].filter(sel => document.querySelector(sel)),
       tables: document.querySelectorAll('#panel-place table, #panel-agents table').length,
@@ -751,7 +852,8 @@ async function districtFlow(s, id) {
   add(`${P}.sample_banner_matches_status`, st.sample ? /샘플 미리보기/.test(head.banner) && head.banner.includes(st.name) : head.banner === '', head.banner);
   add(`${P}.view_switch_only_with_3d_asset_on_wide_screen`, head.switchHidden === !(head.world3d && !s.mobile), { hidden: head.switchHidden, world3d: head.world3d });
   add(`${P}.three_tabs`, same(head.tabs, ['입지 배치 · 효과', 'AI 에이전트 협상', '구 현황']), head.tabs);
-  add(`${P}.four_zones_only_in_order`, same(head.zones, ['k-card', 'pin-card', 'rec-card', 'effect']) && head.heads.length === 4 && head.heads[0] === '내가 찍은 핀' && head.heads[1] === recTitle(K0) && head.heads[2] === effectTitle(K0) && head.heads[3].startsWith('탄소 감축 5단계'), { zones: head.zones, heads: head.heads });
+  add(`${P}.four_zones_only_in_order`, same(head.zones, ['pin-card', 'rec-card', 'effect', 'waterfall-card']) && head.heads.length === 3 && head.heads[0] === recTitle(K0, 0) && head.heads[1] === EFFECT_TITLE && head.heads[2].startsWith('탄소 감축 과정 톤/년')
+    && pf.pinSecHidden === true && pf.pinAdd === '+ 지도에 핀 찍기' && pf.pinAddHeight >= (s.mobile ? 44 : 40), { zones: head.zones, heads: head.heads, pin_section_hidden: pf.pinSecHidden, pin_button: [pf.pinAdd, pf.pinAddHeight] });
   add(`${P}.no_sliders_plan_buttons_or_tables`, same(head.ranges, ['time']) && same(head.numbers, ['k-input']) && head.removed.length === 0 && head.tables === 0 && head.quick === 0 && same(head.pinButtons, ['pin-add']),
     { range_inputs: head.ranges, number_inputs: head.numbers, removed_still_there: head.removed, tables: head.tables, quick_buttons: head.quick, pin_buttons: head.pinButtons });
   // 추천 카드: 번호 · 이름 · 스위치와 지지 에이전트 꼬리표뿐(기존 대여소와의 거리는 적지 않는다)
@@ -771,6 +873,12 @@ async function districtFlow(s, id) {
     add(`${P}.mobile_order_tabs_map_playbar_panel`, r.header.top < r.map.top && r.map.bottom <= r.playbar.top + 1 && r.playbar.bottom <= r.panel.top + 12 && r.map.top < h * 0.3 && r.map.bottom <= h * 0.62 && r.panel.bottom <= h + 1 && lay.docScrollY <= 0,
       { rects: r, inner: [w, h], docScrollY: lay.docScrollY });
     info(`${P}.district_tab_strip_scroll_px`, lay.districtTabsScrollX);
+    // 휴대폰 첫 화면: 지도 바로 아래에 핵심 숫자 두 개가 먼저 오고, 그 아래 「+ 지도에 핀 찍기」(44px 이상)까지 스크롤 없이 보인다
+    const fold = await page.evaluate(() => {
+      const r = el => { const b = el?.getBoundingClientRect(); return b ? { top: Math.round(b.top), bottom: Math.round(b.bottom), height: Math.round(b.height * 10) / 10 } : null; };
+      return { map: r(document.getElementById('map2d')), playbar: r(document.querySelector('.playbar')), kpis: r(document.querySelector('#effect .kpis')), pin: r(document.getElementById('pin-add')), scrollTop: document.getElementById('panel-body').scrollTop, h: innerHeight };
+    });
+    add(`${P}.mobile_first_screen_kpis_and_pin_button`, Boolean(fold.kpis && fold.pin) && fold.scrollTop === 0 && fold.kpis.top >= fold.playbar.bottom && fold.kpis.bottom <= fold.pin.top && fold.pin.bottom <= fold.h && fold.kpis.top - fold.map.bottom <= 140 && fold.pin.height >= 44, fold);
   }
   await snapshot(s, `${id}-first`);
   await shot(s, `${dev}_${id}_first`);
@@ -785,7 +893,7 @@ async function districtFlow(s, id) {
   add(`${P}.before_hides_new_stations_and_rings`, st.policy === 'asis' && st.siteDots === 0 && st.pinMarks === 0 && st.boost === 0, { dots: st.siteDots, pins: st.pinMarks, boost: st.boost });
   add(`${P}.before_banner_is_current_operation`, st.note === bannerBefore(N) && !/→|AI 추천|내 핀/.test(st.note), { note: st.note, want: bannerBefore(N) });
   // 설치 전/후는 지도가 보여 주는 시점일 뿐이라, 탭 1의 배치와 수치는 그대로 남는다
-  add(`${P}.before_keeps_panel_and_numbers`, pressed[0] === 'true' && pressed[1] === 'false' && st.k === K0 && st.on === K0 && pf.kStatus === statusLine(K0, K0, N) && pf.kpis.length === 2 && pf.kpis[0].data === tripsBefore && pf.recCards.every(c => c.on), { pressed, status: pf.kStatus, trips: pf.kpis[0]?.data });
+  add(`${P}.before_keeps_panel_and_numbers`, pressed[0] === 'true' && pressed[1] === 'false' && st.k === K0 && st.on === K0 && pf.kStatus === null && pf.kpis.length === 2 && pf.kpis[0].data === tripsBefore && pf.recCards.every(c => c.on), { pressed, status: pf.kStatus, trips: pf.kpis[0]?.data });
   await snapshot(s, `${id}-asis`);
   await shot(s, `${dev}_${id}_before`);
   await tapOn(s, '#policy-tobe');
@@ -814,9 +922,9 @@ async function districtFlow(s, id) {
     const now = await state(page), facts = await placeFacts(page), view = await camera(page), carbon = await carbonNow(page);
     const context = await page.evaluate(() => document.getElementById('nego-context')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
     const ok = got && now.k === k && now.pins === 0 && now.recCount === k && now.on === k && now.siteDots === k && now.count === k && now.policy === 'tobe'
-      && now.note === bannerAfter(N, 0, k) && facts.kValue === String(k) && facts.kStatus === statusLine(k, k, N) && facts.recTitle === recTitle(k) && facts.recCards.length === k && cardsOk(facts.recCards) && facts.recAllChecked === 'true'
-      && facts.effectTitle === effectTitle(k) && view.atHome && carbonOk(carbon) && now.nego && now.nego.n === k && now.nego.ids === k && now.nego.order === k && now.nego.rounds === 5
-      && context === `신규 대여소 ${k}곳 추천을 위한 4인 에이전트 협상 과정`;
+      && now.note === bannerAfter(N, 0, k) && facts.kValue === String(k) && facts.kStatus === null && facts.recTitle === recTitle(k, 0) && facts.recCards.length === k && cardsOk(facts.recCards) && facts.recAllChecked === 'true'
+      && facts.effectTitle === EFFECT_TITLE && view.atHome && carbonOk(carbon) && now.nego && now.nego.n === k && now.nego.ids === k && now.nego.order === k && now.nego.rounds === 5
+      && context === `${k}곳 선정 협상 과정`;
     if (!ok) kProblems.push({ k, how, got, state: { k: now.k, recs: now.recs, dots: now.siteDots, note: now.note }, input: facts.kValue, status: facts.kStatus, title: facts.recTitle, at_home: view.atHome, carbon: carbonOk(carbon), nego: now.nego, context });
     kSeen[k] = { how, note: now.note, at_home: view.atHome, lca: carbon.shown[4] };
     if (k === 10) { await snapshot(s, `${id}-k10`); await shot(s, `${dev}_${id}_k10`); }
@@ -840,28 +948,29 @@ async function districtFlow(s, id) {
     const steps = [...document.querySelectorAll('#waterfall-card .wf-steps li')].map(li => ({ no: li.querySelector('b').innerText, name: li.querySelector('span').innerText, value: li.querySelector('em').innerText, cls: li.className, color: li.querySelector('i').style.background }));
     const css = el => { if (!el) return null; const c = getComputedStyle(el); return { size: parseFloat(c.fontSize), color: c.color, weight: c.fontWeight }; };
     const card = document.getElementById('waterfall-card');
-    return { steps, svg: Boolean(card.querySelector('svg')), kpiValue: css(document.querySelector('.kpi .kpi-value')), kpiUnit: css(document.querySelector('.kpi .kpi-value small')), kpiSubs: document.querySelectorAll('#effect .kpi-sub').length,
+    return { steps, svg: Boolean(card.querySelector('svg')), title: card.querySelector('h3')?.innerText.replace(/\s+/g, ' ').trim() ?? '', kpiValue: css(document.querySelector('.kpi .kpi-value')), kpiUnit: css(document.querySelector('.kpi .kpi-value small')), kpiSubs: document.querySelectorAll('#effect .kpi-sub').length,
       // 그림 속 글자와 카드의 글자(제목 · 단계 이름 · 값)
       words: `${card.innerText} ${[...card.querySelectorAll('svg text')].map(x => x.textContent).join(' ')}`.replace(/\s+/g, ' ') };
   });
-  // 화면에 적힌 부호 붙은 수(+1,234 · −0.4)
-  const signedNum = text => { const m = String(text).match(/^([+−-]?)([0-9][0-9,]*(?:\.[0-9]+)?)/); return m ? (m[1] === '−' || m[1] === '-' ? -1 : 1) * Number(m[2].replace(/,/g, '')) : NaN; };
   let c = await carbonNow(page);
   const look = await lookOf();
   pf = await placeFacts(page);
   const stepNames = look.steps.map(x => `${x.no}${x.name}`);
-  add(`${P}.five_step_carbon_flow`, look.svg && same(stepNames, ['①승용차 대체', '②재배치 트럭', '③공식 순감축', '④제조·수리', '⑤최종 순감축']) && !/LCA/.test(look.words)
-    && /^\+/.test(look.steps[0].value) && /^−/.test(look.steps[1].value) && /^=/.test(look.steps[2].value) && /^−/.test(look.steps[3].value) && /^=/.test(look.steps[4].value), { steps: look.steps, lca_in_card: (look.words.match(/.{0,20}LCA.{0,20}/g) ?? []).slice(0, 3) });
+  // 다섯 단계의 이름은 쉬운 말로(승용차 대체 · 수거 트럭 · 운행 감축 · 제조·수리 · 최종 감축), 단위는 톤/년. 카드에 어려운 계산 용어가 없다
+  add(`${P}.five_step_carbon_flow`, look.svg && same(stepNames, STEP_NAMES) && !/LCA|순감축|순배출|tCO₂|재배치/.test(look.words) && /^탄소 감축 과정 톤\/년/.test(look.title)
+    && /^\+/.test(look.steps[0].value) && /^−/.test(look.steps[1].value) && /^=/.test(look.steps[2].value) && /^−/.test(look.steps[3].value) && /^=/.test(look.steps[4].value), { steps: look.steps, title: look.title, old_words_in_card: (look.words.match(/.{0,20}(?:LCA|순감축|순배출|tCO₂|재배치).{0,20}/g) ?? []).slice(0, 3) });
   add(`${P}.carbon_steps_add_up`, c.identity1 < 1e-9 && c.identity2 < 1e-9, { steps: c.want });
   add(`${P}.carbon_steps_equal_engine`, carbonOk(c), carbonBrief(c));
   add(`${P}.carbon_step_colors_distinct`, new Set([look.steps[0].color, look.steps[1].color, look.steps[2].color]).size === 3 && look.steps[1].color === look.steps[3].color, look.steps.map(x => x.color));
-  // 핵심 숫자 두 개: 큰 숫자와 작은 단위만(보조 줄 없음)
-  add(`${P}.kpi_big_number_small_unit`, Boolean(look.kpiValue && look.kpiUnit) && look.kpiValue.size >= 22 && look.kpiUnit.size <= 12.5 && look.kpiValue.size / look.kpiUnit.size >= 1.9 && look.kpiSubs === 0
-    && pf.kpis.length === 2 && pf.kpis.every(k => k.tip > 12 && k.sub === null) && !/95% 구간/.test(pf.effectText), { value: look.kpiValue, unit: look.kpiUnit, subs: look.kpiSubs, texts: pf.kpis.map(k => [k.key, k.value]) });
+  // 핵심 숫자 두 개: 큰 숫자와 작은 단위만(보조 줄 없음). 새 화면은 단위를 조금 키웠다(데스크톱 26/14px, 모바일 23/13px)
+  add(`${P}.kpi_big_number_small_unit`, Boolean(look.kpiValue && look.kpiUnit) && look.kpiValue.size >= 22 && look.kpiUnit.size <= 14 && look.kpiValue.size / look.kpiUnit.size >= 1.75 && look.kpiSubs === 0
+    && pf.kpis.length === 2 && pf.kpis[0].tip > 12 && pf.kpis.every(k => k.sub === null) && !/95% 구간/.test(pf.effectText), { value: look.kpiValue, unit: look.kpiUnit, subs: look.kpiSubs, texts: pf.kpis.map(k => [k.key, k.value]) });
   // 화면의 두 숫자 = 엔진 값: 실린 값(data-value)은 글자 그대로, 적힌 글자는 그 자릿수 안에서
-  add(`${P}.kpi_matches_engine`, c.kpiExact && same(pf.kpis.map(k => k.name), ['추가 이용량', '공식 순 탄소감축']) && pf.kpis[0].value.replace(/[^0-9]/g, '') === String(Math.round(c.trips))
-    && Math.abs(signedNum(pf.kpis[1].value) - Number(c.wantKpi.er)) <= 0.051, { shown: c.kpi, engine: c.wantKpi, text: pf.kpis.map(k => k.value) });
-  if (c.lca >= 0) add(`${P}.positive_lca_shows_green_flag`, !c.flagBad && c.flag === '순감축' && c.deficit === 'false' && !c.finalNeg, { lca: c.lca, flag: c.flag });
+  // 연간 추가 이용은 10만 건부터 '+102.6만 건', 그 아래는 '+43,358건'. 실제 탄소 감축은 '연 57.2톤'(최종 감축량, 늘면 '연 29.6톤 증가')
+  add(`${P}.kpi_matches_engine`, c.kpiExact && same(pf.kpis.map(k => k.name), KPI_NAMES) && tripsTextOk(pf.kpis[0].value, c.trips) && tonsTextOk(pf.kpis[1].value, Number(c.wantKpi.er))
+    && Number(c.wantKpi.er) === c.lca, { shown: c.kpi, engine: c.wantKpi, text: pf.kpis.map(k => k.value) });
+  // 탄소가 줄면 그래프 제목에 표시를 달지 않는다(늘 때만 「탄소 증가」)
+  if (c.lca >= 0) add(`${P}.positive_lca_shows_no_flag`, c.flag === '' && c.deficit === 'false' && !c.finalNeg && !c.erNeg && !/증가/.test(c.erText), { lca: c.lca, flag: c.flag, er: c.erText });
   // 신규 대여소가 하나도 없는 상태(추천을 모두 끈다): 빈 값이 깨져 보이지 않는다
   await tapOn(s, '#rec-all');
   await mapIdle(page);
@@ -870,8 +979,8 @@ async function districtFlow(s, id) {
   c = await carbonNow(page);
   cam = await camera(page);
   const zeroText = await page.evaluate(() => document.getElementById('panel-place').innerText);
-  add(`${P}.zero_new_stations_state_is_clean`, st.on === 0 && st.count === 0 && st.siteDots === 0 && st.boost === 0 && st.note === bannerAfter(N, 0, 0) && pf.kStatus === statusLine(K0, 0, N) && pf.effectTitle === effectTitle(0) && pf.recAllChecked === 'false' && pf.recCards.every(x => !x.on)
-    && carbonOk(c) && c.shown.every(v => Number(v) === 0) && c.flag === '' && pf.kpis.length === 2 && pf.kpis[0].value === '+0건/년' && pf.kpis[1].value === '+0.0tCO₂/년' && !/NaN|undefined|Infinity|−0\.0 /.test(zeroText) && cam.atHome,
+  add(`${P}.zero_new_stations_state_is_clean`, st.on === 0 && st.count === 0 && st.siteDots === 0 && st.boost === 0 && st.note === bannerAfter(N, 0, 0) && pf.kStatus === null && pf.effectTitle === EFFECT_TITLE && pf.recAllChecked === 'false' && pf.recCards.every(x => !x.on)
+    && carbonOk(c) && c.shown.every(v => Number(v) === 0) && c.flag === '' && pf.kpis.length === 2 && pf.kpis[0].value === '+0건' && pf.kpis[1].value === '연 0.0톤' && !c.erNeg && !/NaN|undefined|Infinity|−0\.0 /.test(zeroText) && cam.atHome,
     { note: st.note, status: pf.kStatus, steps: c.shown, kpis: pf.kpis.map(k => k.value), flag: c.flag, at_home: cam.atHome });
   await snapshot(s, `${id}-zero`);
   // 반올림하면 0.0으로 보이는 아주 작은 순감축(±0.05 t 미만)이 있으면, 그 배치에서 "−0.0" 같은 표기가 나오지 않는지 본다
@@ -897,17 +1006,21 @@ async function districtFlow(s, id) {
       chart: [...document.querySelectorAll('#waterfall-card svg text')].map(t => t.textContent),
       final: document.querySelector('#waterfall-card .wf-steps li:last-child em').innerText,
       third: document.querySelector('#waterfall-card .wf-steps li:nth-child(3) em').innerText,
+      er: document.querySelector('#effect .kpi[data-kpi="er"] .kpi-value').innerText.replace(/\s+/g, ' ').trim(),
     }));
     const zero = /[−-]\s?0\.0+(?![0-9])/, bad = [shown.text.match(zero)?.[0], shown.chart.find(t => zero.test(t))].filter(Boolean);
     const own = tiny.field === 'er_lca_direct_t' ? shown.final : shown.third;
-    add(`${P}.tiny_net_values_keep_a_visible_digit`, bad.length === 0 && /[1-9]/.test(own) && !/ 0\.0 t 순배출/.test(shown.text), { case: tiny, shown: own, bad });
+    add(`${P}.tiny_net_values_keep_a_visible_digit`, bad.length === 0 && /[1-9]/.test(own) && !/연 0\.0톤 증가/.test(shown.text) && (tiny.field !== 'er_lca_direct_t' || /[1-9]/.test(shown.er)), { case: tiny, shown: own, kpi: shown.er, bad });
     await snapshot(s, `${id}-tiny`);
   } else info(`${P}.no_tiny_net_value_in_this_district`, true);
   await tapOn(s, '#k-reset');
   await mapIdle(page);
 
   // --- 탭 2: 추천을 도출한 설득 · 합의 과정(내 핀이 없을 때) ------------------------------------------------
-  const TAGS = { 'issue-carbon': ['제안', '제안 · 반박'], 'issue-welfare': ['설득', '반박 · 설득', '양보', '반박 · 양보'], 'issue-budget': ['견제'], 'issue-mediate': ['중재'], 'issue-decide': ['최종 합의'] };
+  // 말풍선 꼬리표: 제안 · 반론(또는 설득 · 양보) · 비용 검토 · 조정 · 합의
+  const TAGS = { 'issue-carbon': ['제안'], 'issue-welfare': ['설득', '반론', '양보'], 'issue-budget': ['비용 검토'], 'issue-mediate': ['조정'], 'issue-decide': ['합의'] };
+  // 협상 탭의 말풍선과 접어 둔 기록에서 쉬운 말로 바꾼 계산 용어 · 기술 설명 줄
+  const HARD_WORDS = /LCA|손익분기|처리 상한|단독안|순배출|공식 순감축|실적으로 치지|순감축|후보 거점 [0-9,]+곳 중|신규 대여소 간 [0-9,]+m 이상|출발 초안 [0-9]+개|잣대/;
   const persuasionOk = (ag, M, n) => {
     const b = Object.fromEntries(ag.bubbles.map(x => [x.id, x]));
     const ids = ag.bubbles.map(x => x.id);
@@ -915,24 +1028,26 @@ async function districtFlow(s, id) {
     if (!order) return false;
     const shape = ag.bubbles.every(x => TAGS[x.id].includes(x.tag) && x.name === AGENT_NAMES[x.agent] && /[0-9]/.test(x.text) && x.text.length >= 30 && x.namesOk)
       && b['issue-carbon'].agent === 'carbon' && b['issue-welfare'].agent === 'welfare' && b['issue-budget'].agent === 'budget' && b['issue-decide'].agent === 'mediator';
-    const words = /승용차 대체 비중/.test(b['issue-carbon'].text) && /(순감축|순배출)/.test(b['issue-carbon'].text)
-      && /주민 [0-9]+명이 새로 쓰게 됩니다/.test(b['issue-welfare'].text)
-      && /(처리 상한|하루에 처리하는 대여·반납)/.test(b['issue-budget'].text) && /(1톤당|감축이 늘지 않습니다|순감축이 남지 않)/.test(b['issue-budget'].text)
+    const words = /승용차 전환/.test(b['issue-carbon'].text) && /(톤 감축됩니다|톤 늘어납니다|감축량)/.test(b['issue-carbon'].text)
+      && /주민 [0-9]+명이 새로 쓰게 (됩니다|되고)/.test(b['issue-welfare'].text)
+      && /(하루 적정량|하루에 처리하는 대여·반납)/.test(b['issue-budget'].text) && /(1톤당|1톤을 줄이는 데|감축이 늘지 않습니다|줄어드는 탄소가 남지 않)/.test(b['issue-budget'].text)
       && (!b['issue-mediate'] || /만족도/.test(b['issue-mediate'].text))
       && /최종 추천은 .+ [0-9]+곳입니다/.test(b['issue-decide'].text) && /만족도는 탄소감축 −?[0-9]+%, 교통복지 −?[0-9]+%, 예산효율 −?[0-9]+%입니다/.test(b['issue-decide'].text)
-      && (M ? b['issue-decide'].text.startsWith(`내 핀 ${M}곳에 더할 최종 추천은`) : b['issue-decide'].text.startsWith('최종 추천은'));
+      && /연간 [0-9.,]+만 건의 이용이 (늘고, 제조·수리 탄소를 빼고도 연 [0-9.,]+톤의 탄소를 줄입니다|늘지만, 제조·수리 탄소를 포함하면 오히려 연 [0-9.,]+톤 늘어납니다)\.$/.test(b['issue-decide'].text)
+      && (M ? b['issue-decide'].text.startsWith(`내 핀 ${M}곳에 더할 최종 추천은`) : b['issue-decide'].text.startsWith('최종 추천은'))
+      && ag.bubbles.every(x => !HARD_WORDS.test(x.text));
     // 실제 후보지 이름을 인용한다: 최종 합의 말풍선에는 탭 1의 추천(많으면 앞의 5곳)이 그대로 나온다
     const cited = ag.recLabels.slice(0, 5).every(label => b['issue-decide'].text.includes(label)) && same(b['issue-decide'].sites, ag.recIds.slice(0, 5)) && ag.recIds.length === n
       && b['issue-carbon'].sites.length + b['issue-welfare'].sites.length >= 1;
     return shape && words && cited;
   };
-  const headOk = (ag, context) => same(ag.order, ['nego-head', 'issues-card', 'log-fold']) && ag.mode === 'negotiation' && ag.context === context && ag.contextCount === 1 && ag.satLabel === '합의 만족도'
+  const headOk = (ag, context) => same(ag.order, ['nego-head', 'issues-card', 'log-fold']) && ag.mode === 'negotiation' && ag.context === context && ag.contextCount === 1 && ag.satLabel === '만족도'
     && same(ag.badges.map(x => x.agent), ['carbon', 'welfare', 'budget']) && same(ag.badges.map(x => x.value), ag.wantSat) && ag.badges.every(x => x.text.includes(AGENT_NAMES[x.agent]));
   const bare = ag => ag.controls.inputs === 0 && ag.controls.tables === 0 && ag.controls.old.length === 0 && ag.controls.buttons.length === 0;
   await tapOn(s, '#tab-agents');
   await settle(page, 250);
   let ag = await agentsFacts(page);
-  add(`${P}.agents_tab_context_and_satisfaction`, headOk(ag, `신규 대여소 ${K0}곳 추천을 위한 4인 에이전트 협상 과정`), { order: ag.order, context: ag.context, label: ag.satLabel, badges: ag.badges.map(x => x.text), want: ag.wantSat });
+  add(`${P}.agents_tab_context_and_satisfaction`, headOk(ag, `${K0}곳 선정 협상 과정`), { order: ag.order, context: ag.context, label: ag.satLabel, badges: ag.badges.map(x => x.text), want: ag.wantSat });
   add(`${P}.agents_tab_persuasion_bubbles`, ag.bubbles.length >= 4 && ag.bubbles.length <= 5 && persuasionOk(ag, 0, K0), ag.bubbles.map(x => [x.id, x.tag, x.sites.length, x.text.slice(0, 70)]));
   add(`${P}.agents_tab_has_no_controls_or_tables`, bare(ag), ag.controls);
   add(`${P}.full_log_folded_by_default`, !ag.foldHidden && !ag.foldOpen && ag.foldSummary === `전체 라운드 대화 기록 펼쳐보기 · ${ag.rounds}라운드 · 발언 ${ag.messages}건`, { open: ag.foldOpen, summary: ag.foldSummary });
@@ -954,7 +1069,15 @@ async function districtFlow(s, id) {
   await page.locator('#log-fold > summary').click();
   await settle(page, 200);
   ag = await agentsFacts(page);
-  add(`${P}.full_log_has_all_rounds_when_opened`, ag.foldOpen && ag.foldRounds === ag.rounds && ag.rounds === 5 && ag.foldMsgs === ag.messages && ag.messages >= 10 && bare(ag), { rounds: ag.foldRounds, msgs: ag.foldMsgs, controls: ag.controls });
+  // 1라운드는 「각자의 안」, 5라운드는 최종 합의안. 기록 아래의 기술 설명 줄(후보 수 · 간격 · 출발 초안)은 없고, 접어 둔 발언에도 어려운 계산 용어가 없다
+  const hardInLog = (ag.allText.match(new RegExp(`.{0,24}(?:${HARD_WORDS.source}).{0,24}`, 'g')) ?? []).slice(0, 4);
+  add(`${P}.full_log_has_all_rounds_when_opened`, ag.foldOpen && ag.foldRounds === ag.rounds && ag.rounds === 5 && ag.foldMsgs === ag.messages && ag.messages >= 10 && bare(ag)
+    && ag.roundTitles[0] === '1라운드 · 각자의 안' && ag.logTail === '' && /최종 합의안은 /.test(ag.allText) && hardInLog.length === 0,
+    { rounds: ag.foldRounds, msgs: ag.foldMsgs, titles: ag.roundTitles, tail: ag.logTail, hard_words: hardInLog, controls: ag.controls });
+  // '잣대'는 '기준'으로 바뀌었다: 1라운드는 「자기 기준만으로」 고른 안이고, 지배 판정 문장은 「세 기준이 모두 …」
+  const noBetter = ag.allText.match(/.{0,8}모두 이보다 좋은 안은 없습니다/g) ?? [];
+  add(`${P}.full_log_says_criteria_not_jatdae`, !/잣대/.test(ag.allText) && /자기 기준만으로/.test(ag.allText) && noBetter.every(x => /세 기준이 모두 이보다/.test(x)),
+    { jatdae: (ag.allText.match(/.{0,20}잣대.{0,20}/g) ?? []).slice(0, 3), no_better: noBetter });
   await snapshot(s, `${id}-agents-open`);
   // K를 바꿔 가며 협상 문장을 모은다(금지 문구 검사)
   for (const k of [1, 2, 3, 10]) { await page.evaluate(v => window.__app.features.actions.setK(v), k); await settle(page, 150); await snapshot(s, `${id}-agents-k${k}`); }
@@ -988,12 +1111,25 @@ async function districtFlow(s, id) {
   await settle(page, 200);
   st = await state(page);
   pf = await placeFacts(page);
-  const toggle = await page.evaluate(() => ({ pressed: document.getElementById('candidates-toggle').getAttribute('aria-pressed'), disabled: document.getElementById('candidates-toggle').disabled }));
-  // 핀 찍기를 켜도 배너와 배치는 그대로다(설명 글이 뜨지 않는다)
-  add(`${P}.pin_mode_on`, st.pinMode && st.pinning && pf.pinAddPressed === 'true' && st.candidatesOn && toggle.pressed === 'true' && toggle.disabled && st.note === bannerAfter(N, 0, K0) && st.on === K0 && st.siteDots === K0 && st.policy === 'tobe' && st.view === '2d',
-    { pinMode: st.pinMode, pressed: pf.pinAddPressed, candidates: st.candidatesOn, toggle, note: st.note });
+  const toggle = await page.evaluate(() => document.querySelectorAll('#candidates-toggle').length);
+  // 핀 찍기를 켜면 후보지가 저절로 나타난다(따로 켜는 단추가 없다). 배너와 배치는 그대로다(설명 글이 뜨지 않는다)
+  add(`${P}.pin_mode_on`, st.pinMode && st.pinning && pf.pinAddPressed === 'true' && st.candidatesOn && toggle === 0 && st.note === bannerAfter(N, 0, K0) && st.on === K0 && st.siteDots === K0 && st.policy === 'tobe' && st.view === '2d',
+    { pinMode: st.pinMode, pressed: pf.pinAddPressed, candidates: st.candidatesOn, toggle_buttons: toggle, note: st.note });
   await snapshot(s, `${id}-pinmode`);
   await shot(s, `${dev}_${id}_pinmode`);
+  // 후보지 위에 마우스를 올리면 「설치 후보지 · 이름」과 쉬운 분류 이름만(기존 대여소와의 거리 · 자료의 분류 값이 없다). 넓은 화면
+  if (!s.mobile) {
+    const spot = await candidatePoint(page);
+    if (spot) {
+      await page.mouse.move(spot.x, spot.y);
+      await settle(page, 300);
+      const tip = await page.evaluate(() => [...document.querySelectorAll('.leaflet-tooltip')].map(el => el.innerText.replace(/\s+/g, ' ').trim()).find(x => x.startsWith('설치 후보지') || /후보/.test(x)) ?? '');
+      add(`${P}.candidate_tooltip_plain_words`, tip.startsWith(`설치 후보지 · ${spot.name}`) && !/기존 대여소와|[0-9]+m/.test(tip) && !RAW_CATEGORY.test(tip), { tip, candidate: spot.name });
+      await snapshot(s, `${id}-candidate-tip`);
+      await page.mouse.move(5, 5);
+      await settle(page, 100);
+    } else info(`${P}.no_hoverable_candidate_dot`, true);
+  }
   // 그만두기: 넓은 화면은 Esc, 휴대폰은 같은 단추를 한 번 더
   if (s.mobile) await tapOn(s, '#pin-add'); else await page.keyboard.press('Escape');
   await settle(page, 150);
@@ -1019,15 +1155,16 @@ async function districtFlow(s, id) {
   c = await carbonNow(page);
   const R1 = K0 - 1;
   add(`${P}.first_pin_makes_pins_the_base_and_recs_wait_off`, st.pins === 1 && !st.pinMode && !st.pinning && st.k === K0 && st.remaining === R1 && st.recCount === R1 && st.on === 0 && st.siteDots === 0 && st.pinMarks === 1 && st.count === 1 && st.policy === 'tobe' && st.tab === 'place'
-    && st.note === bannerAfter(N, 1, 0) && pf.kValue === String(K0) && pf.kStatus === statusLine(K0, 1, N) && pf.pinCount === '1곳' && pf.recTitle === recTitle(R1) && pf.recAllChecked === 'false' && pf.recCards.length === R1 && cardsOk(pf.recCards) && pf.recCards.every(x => !x.on)
-    && pf.effectTitle === effectTitle(1) && carbonOk(c) && cam.atHome,
+    && st.note === bannerAfter(N, 1, 0) && pf.kValue === String(K0) && pf.kStatus === null && pf.pinSecHidden === false && pf.pinCount === '1곳' && pf.recTitle === recTitle(R1, 1) && pf.recAllChecked === 'false' && pf.recCards.length === R1 && cardsOk(pf.recCards) && pf.recCards.every(x => !x.on)
+    && pf.effectTitle === EFFECT_TITLE && carbonOk(c) && cam.atHome,
     { pins: st.pins, pinMode: st.pinMode, k: st.k, recs: st.recs, note: st.note, status: pf.kStatus, title: pf.recTitle, effect: pf.effectTitle, at_home: cam.atHome, carbon: carbonOk(c) });
   const off1 = await pinOffset(0, firstSpot);
   add(`${P}.pin_lands_where_pressed`, Boolean(off1) && off1.px <= (s.mobile ? 1.5 : 0.6), { ...off1, pressed: [firstSpot.x, firstSpot.y] });
-  add(`${P}.pin_toast_reports_verdict`, /^핀 #1 · 탄소 [O△X] · 복지 [O△X] · 예산 [O△X] → (설치 적극 권장|위치 미세조정 권고|재검토 권고)$/.test(st.toast), st.toast);
-  const finals = ['설치 적극 권장', '위치 미세조정 권고', '재검토 권고'];
-  const reviews = () => page.evaluate(() => { const sc = window.__app.scenario; return sc.reviews.map(r => ({ id: r.id, order: r.order, label: r.label, marks: r.marks, decision: r.mediator.label, hard: r.verdicts.budget.hard ?? null, alt: r.mediator.alternative ? { lon: r.mediator.alternative.lon, lat: r.mediator.alternative.lat } : null, lca: r.solo.lca_t, trips: r.solo.trips })); });
+  const finals = ['추천 입지', '위치 조정 필요', '재검토 필요'];
+  const reviews = () => page.evaluate(() => { const sc = window.__app.scenario; return sc.reviews.map(r => ({ id: r.id, order: r.order, label: r.label, marks: r.marks, decision: r.mediator.label, reason: r.mediator.reason, reasons: ['carbon', 'welfare', 'budget'].map(k => r.verdicts[k].reason), warns: ['carbon', 'welfare', 'budget'].map(k => r.verdicts[k].warn ?? null).filter(Boolean), hard: r.verdicts.budget.hard ?? null, alt: r.mediator.alternative ? { lon: r.mediator.alternative.lon, lat: r.mediator.alternative.lat } : null, lca: r.solo.lca_t, trips: r.solo.trips })); });
   let rv = await reviews();
+  // 핀을 놓은 뒤의 알림은 한 줄: 「{핀 이름} 심사가 완료되었습니다」(판정은 핀 카드가 보여 준다)
+  add(`${P}.pin_toast_says_review_done`, Boolean(rv[0]?.label) && st.toast === `${rv[0].label} 심사가 완료되었습니다` && finals.includes(rv[0].decision), { toast: st.toast, label: rv[0]?.label, decision: rv[0]?.decision });
   // 핀 한 줄: [번호 · 이름][✕]뿐(판정 배지 · 종합 판정 · 근거 한 줄이 없다). 펼쳐 있으면 그 아래에 상세 심사가 붙는다
   const itemOk = (item, r) => Boolean(r) && item.id === r.id && item.no === String(r.order) && item.name === r.label && item.del === '✕'
     && item.rowParts === 'pin-main,pin-del' && item.mainParts === 'pin-no,pin-name' && item.extra === 0 && item.parts === (item.open ? 'pin-row,pin-review' : 'pin-row');
@@ -1045,8 +1182,10 @@ async function districtFlow(s, id) {
   add(`${P}.map_numbers_match_pin_order`, numbers.length === 1 && numbers[0].pin && numbers[0].drawn === 1, numbers);
   if (c.lca < 0) {
     const rgb = (c.flagBg.match(/[0-9]+/g) ?? []).map(Number);
-    // 붉은 「탄소 적자」 표시만 둔다(그림 아래 결론 한 줄은 없다)
-    add(`${P}.net_emission_flag_is_red_when_lca_negative`, c.flagBad && c.flag === '탄소 적자' && c.deficit === 'true' && rgb[0] > 150 && rgb[0] > rgb[1] * 1.8 && c.finalNeg && c.insight === '', { lca: c.lca, trips: c.trips, flag: c.flag, bg: c.flagBg, final: c.texts[4], insight: c.insight });
+    const ink = (c.erColor.match(/[0-9]+/g) ?? []).map(Number);
+    // 붉은 「탄소 증가」 표시만 둔다(그림 아래 결론 한 줄은 없다). 「실제 탄소 감축」 카드도 붉게 '연 ○톤 증가'로 적는다
+    add(`${P}.net_emission_flag_is_red_when_lca_negative`, c.flagBad && c.flag === '탄소 증가' && c.deficit === 'true' && rgb[0] > 150 && rgb[0] > rgb[1] * 1.8 && c.finalNeg && c.insight === ''
+      && c.erNeg && tonsTextOk(c.erText, c.lca) && / 증가$/.test(c.erText) && ink[0] > 120 && ink[0] > ink[1] * 1.8, { lca: c.lca, trips: c.trips, flag: c.flag, bg: c.flagBg, final: c.texts[4], insight: c.insight, er: [c.erText, c.erNeg, c.erColor] });
     await shot(s, `${dev}_${id}_net_emission`);
   } else info(`${P}.no_single_spot_with_negative_lca`, { lca: c.lca });
   await snapshot(s, `${id}-pin1`);
@@ -1057,7 +1196,7 @@ async function districtFlow(s, id) {
   await settle(page, 200);
   ag = await agentsFacts(page);
   const dupNote = ag.bubbles.find(x => x.id === 'issue-budget')?.text ?? '';
-  add(`${P}.agents_tab_follows_my_pin`, headOk(ag, `내가 지정한 핀 1곳을 반영해 나머지 ${R1}곳을 도출한 협상 과정`) && ag.bubbles.length >= 4 && ag.bubbles.length <= 5 && persuasionOk(ag, 1, R1) && bare(ag) && !ag.foldOpen
+  add(`${P}.agents_tab_follows_my_pin`, headOk(ag, `내 핀 1곳 반영 · 나머지 ${R1}곳 협상 과정`) && ag.bubbles.length >= 4 && ag.bubbles.length <= 5 && persuasionOk(ag, 1, R1) && bare(ag) && !ag.foldOpen
     && (ag.blocked > 0 ? dupNote.includes(`후보지 ${ag.blocked}곳은 중복 투자라 처음부터 뺐습니다.`) : true), { context: ag.context, badges: ag.badges.map(x => x.text), bubbles: ag.bubbles.map(x => [x.id, x.tag, x.text.slice(0, 60)]), blocked: ag.blocked });
   await snapshot(s, `${id}-agents-pin1`);
   await shot(s, `${dev}_${id}_agents_pin1`);
@@ -1077,8 +1216,8 @@ async function districtFlow(s, id) {
     const target = await targetOf(rid);
     await flip(rid);
     const now = await state(page), view = await camera(page, target), carbon = await carbonNow(page);
-    const card = await page.evaluate(v => { const b = document.querySelector(`#rec-body .rec-card[data-rec="${v.replace(/["\\]/g, '\\$&')}"]`); return { on: b?.getAttribute('aria-checked') === 'true', dots: document.querySelectorAll('#map2d .site-dot').length, all: document.getElementById('rec-all').getAttribute('aria-checked'), status: document.getElementById('k-status').innerText.trim() }; }, rid);
-    const ok = card.on === wantOn && now.on === wantCount && now.siteDots === wantCount && now.count === 1 + wantCount && now.pins === 1 && now.note === bannerAfter(N, 1, wantCount) && card.status === statusLine(K0, 1 + wantCount, N)
+    const card = await page.evaluate(v => { const b = document.querySelector(`#rec-body .rec-card[data-rec="${v.replace(/["\\]/g, '\\$&')}"]`); return { on: b?.getAttribute('aria-checked') === 'true', dots: document.querySelectorAll('#map2d .site-dot').length, all: document.getElementById('rec-all').getAttribute('aria-checked'), status: document.getElementById('k-status')?.innerText.trim() ?? null }; }, rid);
+    const ok = card.on === wantOn && now.on === wantCount && now.siteDots === wantCount && now.count === 1 + wantCount && now.pins === 1 && now.note === bannerAfter(N, 1, wantCount) && card.status === null
       && card.all === String(wantCount === recIds.length) && carbonOk(carbon) && (wantOn ? view.atTarget && view.tips === 1 : view.atHome && view.tips === 0) && now.policy === 'tobe';
     trace.push({ pass, card: i + 1, action: wantOn ? 'ON' : 'OFF', ok, on_count: now.on, zoom: view.zoom, near_zoom: view.nearZoom, home_zoom: view.homeZoom, to_site_m: view.toTargetM, at_site: view.atTarget, at_home: view.atHome, banner: now.note,
       steps_shown: carbon.shown, steps_engine: carbon.want, exact: carbon.exact, recomputed: carbon.again, kpi_exact: carbon.kpiExact });
@@ -1128,6 +1267,9 @@ async function districtFlow(s, id) {
   add(`${P}.pin_card_opens_review_and_camera`, st.selectedPin === pin1.id && pf.pinItems[0].open && pf.pinItems[0].expanded === 'true' && Boolean(pf.review) && pf.review.pin === pin1.id && pf.review.title === '핀 #1 입지 심사'
     && same(pf.review.cards.map(x => x.agent), ['carbon', 'welfare', 'budget', 'mediator']) && pf.review.cards.slice(0, 3).every(x => badges.includes(x.badge) && x.reason.length >= 20) && finals.includes(pf.review.cards[3].badge) && pf.review.cards[3].reason.length >= 20
     && pf.review.alt === 0 && cam.atTarget && selectedMark === 1, { selected: st.selectedPin, title: pf.review?.title, cards: pf.review?.cards.map(x => [x.name, x.badge, x.reason.slice(0, 50)]), alt: pf.review?.alt, zoom: cam.zoom, to_pin_m: cam.toTargetM });
+  // 심사 카드 네 장은 쉬운 말: 어려운 계산 용어가 없고, 정책조정은 '추천 n · 조건부 n · 비추천 n으로 의견이 갈립니다(모였습니다).'와 이유 한 문장뿐. 경고 꼬리표는 짧은 이름
+  add(`${P}.pin_review_plain_words`, Boolean(pf.review) && reviewWordsOk(pf.review.cards.map(x => x.reason), pf.review.cards[3]?.reason ?? '') && pf.review.cards.every(x => x.warns.every(w => WARN_CHIPS.includes(w))),
+    { cards: pf.review?.cards.map(x => [x.agent, x.reason, x.warns.join('+')]) });
   inner = await innerLayout(page);
   add(`${P}.pin_review_fits_without_overlap`, innerOk(inner), inner);
   await snapshot(s, `${id}-pin-review`);
@@ -1183,7 +1325,7 @@ async function districtFlow(s, id) {
         return { dx: Math.round(b.x - a.x), dy: Math.round(b.y - a.y), pins: app.scenario.pins.length, toast: toast.hidden ? '' : toast.innerText.trim(), items: document.querySelectorAll('#pin-list .pin-item').length, name: document.querySelector('#pin-list .pin-name')?.innerText.trim(), label: pin.label };
       }, grab);
       c = await carbonNow(page);
-      add(`${P}.pin_drag_moves_and_rereviews`, Math.abs(movedPin.dx - grab.dx) <= 3 && Math.abs(movedPin.dy - grab.dy) <= 3 && movedPin.pins === 1 && movedPin.items === 1 && /^핀 #1 이동 · 탄소 [O△X] · 복지 [O△X] · 예산 [O△X] → /.test(movedPin.toast) && movedPin.name === movedPin.label && carbonOk(c), { want: [grab.dx, grab.dy], moved: movedPin });
+      add(`${P}.pin_drag_moves_and_rereviews`, Math.abs(movedPin.dx - grab.dx) <= 3 && Math.abs(movedPin.dy - grab.dy) <= 3 && movedPin.pins === 1 && movedPin.items === 1 && movedPin.toast === `${movedPin.label} 심사가 완료되었습니다` && movedPin.name === movedPin.label && carbonOk(c), { want: [grab.dx, grab.dy], moved: movedPin });
       await page.mouse.move(5, 5);
       await page.evaluate(() => window.__app.map.closePopup());
     } else info(`${P}.no_room_to_drag_the_pin`, true);
@@ -1212,20 +1354,27 @@ async function districtFlow(s, id) {
     rv = await reviews();
     const off2 = await pinOffset(1, dup);
     const spot = await page.evaluate(d => { const app = window.__app, m = app.map.map, pin = app.scenario.pins[1]; if (!pin) return null; const a = m.latLngToContainerPoint([pin.lat, pin.lon]), b = m.latLngToContainerPoint([d.station.lat, d.station.lon]); return { toStationPx: Math.round(Math.hypot(a.x - b.x, a.y - b.y) * 100) / 100, toStationM: Math.round(m.distance([pin.lat, pin.lon], [d.station.lat, d.station.lon])) }; }, dup);
-    add(`${P}.all_on_stays_when_pin_added`, st.pins === 2 && st.k === K0 && st.recCount === K0 - 2 && st.on === K0 - 2 && st.count === K0 && st.note === bannerAfter(N, 2, K0 - 2) && pf.kStatus === statusLine(K0, K0, N) && pf.recAllChecked === 'true', { pins: st.pins, recs: st.recs, note: st.note, status: pf.kStatus });
+    add(`${P}.all_on_stays_when_pin_added`, st.pins === 2 && st.k === K0 && st.recCount === K0 - 2 && st.on === K0 - 2 && st.count === K0 && st.note === bannerAfter(N, 2, K0 - 2) && pf.kStatus === null && pf.recAllChecked === 'true', { pins: st.pins, recs: st.recs, note: st.note, status: pf.kStatus });
     add(`${P}.pin_on_station_dot_lands_at_pressed_spot`, Boolean(off2) && off2.px <= (s.mobile ? 1.5 : 0.6) && Boolean(spot) && spot.toStationPx >= 0.5, { off: off2, spot, pressed_px_from_dot: dup.offPx });
     // 막 찍은 둘째 핀의 상세 심사가 펼쳐져 있고, 예산효율 카드가 그 대여소와의 거리로 중복 투자를 알린다
     const budgetCard = pf.review && pf.review.pin === rv[1]?.id ? pf.review.cards.find(x => x.agent === 'budget') ?? null : null;
-    const why = budgetCard?.reason ?? '', said = Number((why.match(/^중복 투자 경고: 기존 대여소 '.+'에서 ([0-9,]+)m 거리입니다/) ?? [])[1]?.replace(/,/g, ''));
+    // 문장: "기존 대여소 '○○'과(와) 120m로 너무 가까워(기준 200m) 같은 이용자를 나눠 갖게 됩니다."('중복 투자 경고:' 머리말 없음)
+    const hit = why => why.match(/^기존 대여소 '(.+)'[과와] ([0-9,]+)m로 너무 가까워\(기준 [0-9,]+m\) /);
+    const why = budgetCard?.reason ?? '', m2 = hit(why), said = Number(m2?.[2]?.replace(/,/g, ''));
     add(`${P}.pin_within_200m_of_station_gets_budget_x`, rv[1]?.marks.budget === 'X' && rv[1]?.hard === 'duplicate' && /^X/.test(budgetCard?.badge ?? '')
-      && /^중복 투자 경고: 기존 대여소 '.+'에서 [0-9,]+m 거리입니다\(기준 [0-9,]+m\)\./.test(why) && said > 0 && Math.abs(said - spot.toStationM) <= 2, { marks: rv[1]?.marks, review_pin: pf.review?.pin ?? null, badge: budgetCard?.badge, why, said, to_station_m: spot?.toStationM });
+      && Boolean(m2) && m2[1] === String(dup.station.name).trim() && said > 0 && Math.abs(said - spot.toStationM) <= 2 && (budgetCard?.warns ?? []).length === 0 && rv[1]?.warns.includes('중복 투자')
+      && st.toast === `${rv[1]?.label} 심사가 완료되었습니다`,
+      { marks: rv[1]?.marks, review_pin: pf.review?.pin ?? null, badge: budgetCard?.badge, why, said, station: dup.station.name, to_station_m: spot?.toStationM, chips: budgetCard?.warns, toast: st.toast });
     await snapshot(s, `${id}-dup`);
     // 대안 거점 상자(「지도에서 보기」 · 「핀을 이 자리로 옮기기」)는 두지 않는다. 대안이 계산된 핀의 심사에서도 없다
     const withAlt = rv.find(r => r.alt) ?? null;
     if (withAlt && (await state(page)).selectedPin !== withAlt.id) { await page.locator(`#pin-list .pin-main[data-pin-open="${attr(withAlt.id)}"]`).click(); await mapIdle(page); }
     pf = await placeFacts(page);
     const altLeft = await page.evaluate(() => document.querySelectorAll('.rv-alt, [data-alt-view], [data-alt-move]').length);
-    add(`${P}.pin_review_has_no_alternative_box`, Boolean(pf.review) && pf.review.pin === (withAlt?.id ?? rv[1]?.id) && pf.review.alt === 0 && altLeft === 0, { pin_with_alternative: withAlt?.id ?? null, review_pin: pf.review?.pin ?? null, alt_elements: altLeft });
+    // 대안이 계산된 핀이라도 정책조정 문장은 집계 한 문장과 이유 한 문장뿐(대안 추천 문장을 붙이지 않는다)
+    const medText = pf.review?.cards.find(x => x.agent === 'mediator')?.reason ?? '';
+    add(`${P}.pin_review_has_no_alternative_box`, Boolean(pf.review) && pf.review.pin === (withAlt?.id ?? rv[1]?.id) && pf.review.alt === 0 && altLeft === 0 && TALLY_LINE.test(medText) && !/더 낫습니다|떨어진 /.test(medText),
+      { pin_with_alternative: withAlt?.id ?? null, review_pin: pf.review?.pin ?? null, alt_elements: altLeft, mediator: medText });
     await snapshot(s, `${id}-alt`);
     if (await page.evaluate(() => Boolean(window.__store.get().selectedPin))) { await page.locator('#pin-list .pin-item.is-open .pin-main').click(); await mapIdle(page); }
   } else info(`${P}.no_free_spot_next_to_a_station`, true);
@@ -1255,8 +1404,11 @@ async function districtFlow(s, id) {
   // 마지막에 찍은 핀만 상세 심사가 펼쳐져 있다
   add(`${P}.pins_placed_by_click`, st.pins === K0 && st.pinMarks === K0 && pf.pinItems.length === K0 && pf.pinCount === `${K0}곳` && pf.pinItems.every((item, i) => Boolean(itemOk(item, rv[i]))) && pf.pinItems.every((item, i) => item.no === String(i + 1))
     && pf.pinItems.filter(x => x.open).length === 1 && Boolean(pf.pinItems[K0 - 1]?.open) && st.selectedPin === pf.pinItems[K0 - 1]?.id, { pins: st.pins, marks: st.pinMarks, count: pf.pinCount, items: pf.pinItems.map(x => [x.no, x.name, x.open]), selected: st.selectedPin });
-  add(`${P}.my_pins_fill_target_shows_done_line`, st.k === K0 && st.remaining === 0 && st.recCount === 0 && st.nego === null && pf.recTitle === recTitle(0) && pf.recDone === `목표 ${K0}곳을 내 핀으로 모두 채웠습니다.` && pf.recCards.length === 0 && pf.recAllHidden === true
-    && st.note === bannerAfter(N, K0, 0) && pf.kStatus === statusLine(K0, K0, N) && pf.effectTitle === effectTitle(K0) && carbonOk(c), { k: st.k, remaining: st.remaining, title: pf.recTitle, done: pf.recDone, all_hidden: pf.recAllHidden, note: st.note, status: pf.kStatus });
+  add(`${P}.my_pins_fill_target_shows_done_line`, st.k === K0 && st.remaining === 0 && st.recCount === 0 && st.nego === null && pf.recTitle === recTitle(0, st.pins) && pf.recDone === `목표 ${K0}곳을 내 핀으로 모두 채웠습니다.` && pf.recCards.length === 0 && pf.recAllHidden === true
+    && st.note === bannerAfter(N, K0, 0) && pf.kStatus === null && pf.effectTitle === EFFECT_TITLE && carbonOk(c), { k: st.k, remaining: st.remaining, title: pf.recTitle, done: pf.recDone, all_hidden: pf.recAllHidden, note: st.note, status: pf.kStatus });
+  // 찍은 핀 모두의 심사 문장(화면의 카드와 같은 엔진 결과): 어려운 계산 용어 없이, 정책조정은 집계 한 문장 + 이유 한 문장, 경고 꼬리표는 세 가지 이름 가운데
+  add(`${P}.all_pin_reviews_plain_words`, rv.length === K0 && rv.every(r => reviewWordsOk(r.reasons, r.reason) && r.warns.every(w => [...WARN_CHIPS, '중복 투자'].includes(w)) && finals.includes(r.decision)),
+    rv.filter(r => !(reviewWordsOk(r.reasons, r.reason) && r.warns.every(w => [...WARN_CHIPS, '중복 투자'].includes(w)))).slice(0, 2).map(r => ({ label: r.label, reasons: r.reasons, mediator: r.reason, warns: r.warns })));
   numbers = await mapNumbers(page);
   add(`${P}.map_numbers_match_pin_order_at_target`, numbers.length === K0 && numbers.every((m, i) => m.pin && m.order === i + 1 && m.drawn === m.order), numbers);
   inner = await innerLayout(page);
@@ -1273,7 +1425,7 @@ async function districtFlow(s, id) {
   const jointIds = ag.bubbles.map(x => x.id);
   add(`${P}.agents_tab_joint_review_when_pins_fill_target`, ag.mode === 'joint' && ag.hasJoint && ag.context === `내가 직접 고른 ${K0}곳 조합에 대한 4인 에이전트 합동 총평` && ag.satLabel === '핀별 판정' && same(ag.badges.map(x => x.value), ag.wantTally)
     && same(jointIds, ['joint-carbon', 'joint-welfare', 'joint-budget', 'joint-mediator']) && same(ag.bubbles.map(x => x.tag), ['총평', '총평', '총평', '종합 · 개선 권고']) && same(ag.bubbles.map(x => x.agent), ['carbon', 'welfare', 'budget', 'mediator'])
-    && ag.bubbles.every(x => x.text.length >= 30 && /[0-9]/.test(x.text) && x.namesOk) && /핀별 판정은/.test(ag.bubbles[0].text) && new RegExp(`${K0}곳에 연 .+이 듭니다`).test(ag.bubbles[2].text) && new RegExp(`^직접 고른 ${K0}곳의 종합 판정은 `).test(ag.bubbles[3].text)
+    && ag.bubbles.every(x => x.text.length >= 30 && /[0-9]/.test(x.text) && x.namesOk) && /핀별 판정은/.test(ag.bubbles[0].text) && new RegExp(`${K0}곳에 연 .+이 듭니다`).test(ag.bubbles[2].text) && new RegExp(`^직접 고른 ${K0}곳의 종합 판정은 `).test(ag.bubbles[3].text) && /추천 입지|위치 조정 필요|재검토 필요/.test(ag.bubbles[3].text) && ag.bubbles.every(x => !HARD_WORDS.test(x.text))
     && ag.foldHidden && bare(ag), { context: ag.context, label: ag.satLabel, badges: ag.badges.map(x => x.text), want: ag.wantTally, bubbles: ag.bubbles.map(x => [x.id, x.tag, x.text.slice(0, 70)]), fold_hidden: ag.foldHidden });
   inner = await innerLayout(page);
   add(`${P}.joint_review_fits_without_overlap`, innerOk(inner), inner);
@@ -1293,7 +1445,7 @@ async function districtFlow(s, id) {
     pinTimes.push(await dropPin(extra[0]));
     st = await state(page);
     pf = await placeFacts(page);
-    add(`${P}.k_grows_when_pin_added_at_target`, st.pins === K0 + 1 && st.k === K0 + 1 && pf.kValue === String(K0 + 1) && st.remaining === 0 && pf.recDone === `목표 ${K0 + 1}곳을 내 핀으로 모두 채웠습니다.` && pf.kStatus === statusLine(K0 + 1, K0 + 1, N) && st.note === bannerAfter(N, K0 + 1, 0),
+    add(`${P}.k_grows_when_pin_added_at_target`, st.pins === K0 + 1 && st.k === K0 + 1 && pf.kValue === String(K0 + 1) && st.remaining === 0 && pf.recDone === `목표 ${K0 + 1}곳을 내 핀으로 모두 채웠습니다.` && pf.kStatus === null && st.note === bannerAfter(N, K0 + 1, 0),
       { pins: st.pins, k: st.k, input: pf.kValue, status: pf.kStatus, note: st.note });
   } else add(`${P}.k_grows_when_pin_added_at_target`, false, 'no free spot');
   // 입력칸에 내 핀 수보다 작은 값을 적으면 내 핀 수로 되돌아온다
@@ -1316,8 +1468,8 @@ async function districtFlow(s, id) {
     c = await carbonNow(page);
     const context = await page.evaluate(() => document.getElementById('nego-context')?.innerText.replace(/\s+/g, ' ').trim() ?? '');
     const backOn = { k: st.k, recs: st.recs, title: pf.recTitle, note: st.note, status: pf.kStatus, context, all: pf.recAllChecked };
-    const okOn = st.k === M1 + 2 && st.pins === M1 && st.remaining === 2 && st.recCount === 2 && st.on === 2 && st.siteDots === 2 && pf.recTitle === recTitle(2) && pf.recCards.length === 2 && cardsOk(pf.recCards) && pf.recAllHidden === false && pf.recAllChecked === 'true'
-      && st.note === bannerAfter(N, M1, 2) && pf.kStatus === statusLine(M1 + 2, M1 + 2, N) && pf.effectTitle === effectTitle(M1 + 2) && carbonOk(c) && context === `내가 지정한 핀 ${M1}곳을 반영해 나머지 2곳을 도출한 협상 과정`;
+    const okOn = st.k === M1 + 2 && st.pins === M1 && st.remaining === 2 && st.recCount === 2 && st.on === 2 && st.siteDots === 2 && pf.recTitle === recTitle(2, M1) && pf.recCards.length === 2 && cardsOk(pf.recCards) && pf.recAllHidden === false && pf.recAllChecked === 'true'
+      && st.note === bannerAfter(N, M1, 2) && pf.kStatus === null && pf.effectTitle === EFFECT_TITLE && carbonOk(c) && context === `내 핀 ${M1}곳 반영 · 나머지 2곳 협상 과정`;
     // 스위치를 끄면 추천만 꺼지고 내 핀은 남는다
     await tapOn(s, '#rec-all');
     await mapIdle(page);
@@ -1325,7 +1477,7 @@ async function districtFlow(s, id) {
     pf = await placeFacts(page);
     c = await carbonNow(page);
     cam = await camera(page);
-    add(`${P}.k_above_pins_brings_recs_back_following_the_switch`, okOn && st.on === 0 && st.siteDots === 0 && st.pinMarks === M1 && pf.recAllChecked === 'false' && st.note === bannerAfter(N, M1, 0) && pf.kStatus === statusLine(M1 + 2, M1, N) && pf.effectTitle === effectTitle(M1) && carbonOk(c) && cam.atHome,
+    add(`${P}.k_above_pins_brings_recs_back_following_the_switch`, okOn && st.on === 0 && st.siteDots === 0 && st.pinMarks === M1 && pf.recAllChecked === 'false' && st.note === bannerAfter(N, M1, 0) && pf.kStatus === null && pf.effectTitle === EFFECT_TITLE && carbonOk(c) && cam.atHome,
       { came_back: backOn, after_switch_off: { recs: st.recs, note: st.note, status: pf.kStatus, at_home: cam.atHome } });
   }
   // 최대 10곳
@@ -1363,7 +1515,7 @@ async function districtFlow(s, id) {
   numbers = await mapNumbers(page);
   const leftIds = await page.evaluate(() => window.__app.scenario.pins.map(p => p.id));
   add(`${P}.pin_delete_renumbers_and_reopens_a_slot`, st.pins === beforeDel.length - 1 && same(leftIds, beforeDel.slice(1)) && pf.pinItems.every((x, i) => x.no === String(i + 1)) && pf.pinCount === `${st.pins}곳` && st.k === beforeDel.length && st.remaining === 1 && st.recCount === 1 && st.on === 0
-    && pf.recTitle === recTitle(1) && numbers.every((m, i) => m.pin && m.drawn === i + 1) && pf.pinAddDisabled === false && st.note === bannerAfter(N, st.pins, 0), { pins: st.pins, k: st.k, title: pf.recTitle, numbers: pf.pinItems.map(x => x.no), note: st.note });
+    && pf.recTitle === recTitle(1, st.pins) && numbers.every((m, i) => m.pin && m.drawn === i + 1) && pf.pinAddDisabled === false && st.note === bannerAfter(N, st.pins, 0), { pins: st.pins, k: st.k, title: pf.recTitle, numbers: pf.pinItems.map(x => x.no), note: st.note });
   // 지도 말풍선의 「삭제」
   await goHome(page);
   if (await pressVisible(s, '#map2d .pin')) {
@@ -1383,13 +1535,23 @@ async function districtFlow(s, id) {
   cam = await camera(page);
   c = await carbonNow(page);
   add(`${P}.reset_returns_to_first_state`, st.k === K0 && st.pins === 0 && st.pinMarks === 0 && st.recCount === K0 && st.on === K0 && st.siteDots === K0 && !st.pinMode && st.selectedPin === null && st.policy === 'tobe' && st.note === bannerAfter(N, 0, K0)
-    && pf.kValue === String(K0) && pf.kStatus === statusLine(K0, K0, N) && pf.pinCount === '0곳' && pf.pinItems.length === 0 && pf.recAllChecked === 'true' && cam.atHome && carbonOk(c), { k: st.k, pins: st.pins, recs: st.recs, note: st.note, at_home: cam.atHome });
+    && pf.kValue === String(K0) && pf.kStatus === null && pf.pinCount === '0곳' && pf.pinItems.length === 0 && pf.recAllChecked === 'true' && cam.atHome && carbonOk(c), { k: st.k, pins: st.pins, recs: st.recs, note: st.note, at_home: cam.atHome });
 
   // --- 구 현황 탭 -------------------------------------------------------------------------------
   await tapOn(s, '#tab-overview');
   await settle(page, 200);
-  const ov = await page.evaluate(() => ({ text: document.getElementById('panel-overview').innerText, cards: document.querySelectorAll('#panel-overview .card, #panel-overview .stat').length }));
+  const ov = await page.evaluate(() => {
+    const t = el => el?.innerText.replace(/\s+/g, ' ').trim() ?? '', sec = document.getElementById('panel-overview');
+    return { text: sec.innerText, cards: sec.querySelectorAll('.card, .stat').length,
+      stats: [...sec.querySelectorAll(':scope > .stats > .stat > span')].map(t), heads: [...sec.querySelectorAll('.card > h3')].map(t), legend: [...sec.querySelectorAll('.bar-legend span')].map(t),
+      access: t(sec.querySelector('#access-card .stat small')) };
+  });
   add(`${P}.overview_uses_this_district_numbers`, ov.text.includes(`${fmtInt(st.stations)}곳`) && ov.text.includes(`${st.residents}명`) && ov.cards >= 3 && !/NaN|undefined/.test(ov.text), { stations: st.stations, residents: st.residents, cards: ov.cards });
+  // 구 현황의 이름: 가상 주민 · 기존 대여소 · 설치 후보지, 평소 이동수단 · 대여소 접근성 · 설치 후보지 유형. 표본 · 설치 전 꼬리 · 기술 설명 줄이 없고 '도보' · '화물차 등'으로 적는다
+  const ovGone = /주민 표본|후보 거점|· 설치 전|기존 대여소와 [0-9,]+m 이상|표본 [0-9,]+명|주민은 통계에 맞춰|걷기|수단 고정/;
+  add(`${P}.overview_plain_labels`, same(ov.stats, ['가상 주민', '기존 대여소', '설치 후보지']) && ov.heads[0] === '평소 이동수단' && (ov.heads.length === 3 ? ov.heads[1] === '대여소 접근성' && /^전체의 [0-9]+%$/.test(ov.access) : true)
+    && ov.heads[ov.heads.length - 1].startsWith('설치 후보지 유형') && !ovGone.test(ov.text) && !RAW_CATEGORY.test(ov.text) && ov.legend.every(x => !/^(걷기|수단 고정)/.test(x)),
+    { stats: ov.stats, heads: ov.heads, access: ov.access, legend: ov.legend, gone: (ov.text.match(new RegExp(`.{0,16}(?:${ovGone.source}).{0,16}`, 'g')) ?? []).slice(0, 3) });
   inner = await innerLayout(page);
   add(`${P}.overview_fits_without_overlap`, innerOk(inner), inner);
   await snapshot(s, `${id}-overview`);
@@ -1399,7 +1561,21 @@ async function districtFlow(s, id) {
   await tapOn(s, '#tab-place');
   await settle(page, 150);
   await goHome(page);
-  const rider = await page.evaluate(() => { const r = window.__app.scenario.days.riders[0]; if (!r) return null; const [h, m] = r.depart.split(':').map(Number); return { id: r.id, t: h * 60 + m + 4 }; });
+  // 따릉이에 올라타는 때는 대여소까지 걷는 시간(경로 자료 유무)에 따라 달라서, 고정된 '출발 + 4분'은 배속에 기대게 된다.
+  // 그래서 멈춘 채 30초씩 옮겨 가며 그 주민이 처음 자전거 그림(is-rider)으로 보이는 때를 화면에서 찾고, 그 30초 뒤를 잰다. 30분 안에 없으면 +4분으로 두어 아래 단언이 실패한다
+  const rider = await page.evaluate(async () => {
+    const app = window.__app, r = app.scenario.days.riders[0]; if (!r) return null;
+    const [h, m] = r.depart.split(':').map(Number), dep = h * 60 + m;
+    const frame = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+    let found = null;
+    for (let k = 0; k <= 60 && found === null; k++) {
+      app.playback.setTime(dep + k * 0.5);
+      await frame();
+      const el = document.querySelector(`#map2d [data-resident="${r.id}"] .res`);
+      if (el && el.classList.contains('is-rider')) found = k * 0.5;
+    }
+    return { id: r.id, depart: r.depart, on_bike_after_min: found, t: found === null ? dep + 4 : dep + found + 0.5 };
+  });
   const sizes = async () => page.evaluate(() => {
     const w = sel => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().width * 10) / 10 : null; };
     return { moving: w('#map2d .res.is-moving:not(.is-rider)'), rider: w('#map2d .res.is-rider'), staying: w('#map2d .res.is-staying'), riders: document.querySelectorAll('#map2d .res.is-rider').length, movingCount: document.querySelectorAll('#map2d .res.is-moving').length, playing: document.getElementById('map2d').dataset.playing };
@@ -1417,10 +1593,28 @@ async function districtFlow(s, id) {
   const clock1 = await page.evaluate(() => window.__app.playback.time);
   add(`${P}.playback_advances`, clock1 > clock0 && playing.playing === 'true', { from: clock0, to: clock1 });
   if (playing.moving && paused.moving) add(`${P}.moving_icons_bigger_while_playing`, playing.moving > paused.moving && playing.moving > (playing.staying ?? 0), { paused, playing });
-  if (rider) add(`${P}.bike_rider_stands_out`, playing.riders >= 1 && playing.rider > (playing.moving ?? 0), { rider: playing.rider, moving: playing.moving, riders: playing.riders });
+  if (rider) add(`${P}.bike_rider_stands_out`, playing.riders >= 1 && playing.rider > (playing.moving ?? 0), { rider: playing.rider, moving: playing.moving, riders: playing.riders, who: rider, on_bike_after_min: rider.on_bike_after_min, look: await page.evaluate(id => { const el = document.querySelector(`#map2d [data-resident="${id}"]`); return el ? { cls: el.querySelector('.res')?.className ?? '', mode: el.dataset.mode, phase: el.dataset.phase } : null; }, rider.id) });
   // 주민 아이콘을 누르면 작은 말풍선만 뜬다
   const rid = await page.evaluate(() => { const el = document.querySelector('#map2d .res.is-moving') ?? document.querySelector('#map2d .res'); return el ? el.closest('[data-resident]')?.dataset.resident ?? null : null; });
   if (rid) {
+    // 이 주민을 배포된 residents.json에서 따로 읽는다(profile이 있으면 나이 · 동이 거기서 온다)
+    const file = await page.evaluate(async ([district, v]) => {
+      try {
+        const r = (await (await fetch(`data/districts/${district}/residents.json`)).json()).residents.find(x => x.id === v);
+        return r ? { id: r.id, sex: r.sex ?? '', age: r.profile?.age ?? null, band: r.age_band ?? '', dong: r.profile?.dong ?? '', mode: r.baseline_mode ?? '' } : null;
+      } catch { return null; }
+    }, [id, rid]);
+    const profiled = Boolean(file) && file.age !== null;
+    // 주민을 가리키는 말: 프로필이 있으면 '35세 남성', 없으면 '30대 남성'(주민 번호는 적지 않는다)
+    const who = file ? (profiled ? `${file.age}세 ${file.sex}` : `${file.band} ${file.sex}`).trim() : '';
+    // 마우스를 올렸을 때의 한 줄: '35세 남성 · 공항동'(넓은 화면)
+    if (!s.mobile && file) {
+      await page.locator(`#map2d [data-resident="${rid}"] .res`).hover({ force: true });
+      await settle(page, 250);
+      const tip = await page.evaluate(() => [...document.querySelectorAll('.leaflet-tooltip')].map(el => el.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean));
+      add(`${P}.resident_hover_tooltip_age_sex_dong_without_number`, tip.length === 1 && tip[0] === [who, file.dong].filter(Boolean).join(' · ') && !tip[0].includes(rid), { tip, want: [who, file.dong].filter(Boolean).join(' · '), id: rid });
+      await snapshot(s, `${id}-resident-tip`);
+    }
     await page.locator(`#map2d [data-resident="${rid}"] .res`).click({ force: true });
     await settle(page, 350);
     const pop = await page.evaluate(() => {
@@ -1429,23 +1623,22 @@ async function districtFlow(s, id) {
       const noteEl = document.getElementById('stage-note'), note = noteEl.getBoundingClientRect();
       const noteShown = note.width > 0 && getComputedStyle(noteEl).visibility !== 'hidden';
       const overlap = r.left < note.right && r.right > note.left && r.top < note.bottom && r.bottom > note.top;
-      const t = el => el?.innerText.replace(/\s+/g, ' ').trim() ?? '', head = p.querySelector('.pf-head');
-      return { text: p.innerText.replace(/\s+/g, ' ').slice(0, 140), w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= host.left - 1 && r.right <= host.right + 1 && r.top >= host.top - 1 && r.bottom <= host.bottom + 1, hiddenByBanner: overlap && noteShown, cls: p.querySelector('.pop')?.className,
-        // 프로필 머리 줄(나이 · 성별 | 동 | 번호). 프로필이 없으면 「주민 번호」 제목
-        head: head ? { who: t(head.querySelector('b')), dong: t(head.querySelector('.pf-dong')), id: t(head.querySelector('.pf-id')) } : null,
-        shownId: head ? t(head.querySelector('.pf-id')) : (t(p.querySelector('.pop-title')).match(/^주민 (\S+)/) ?? [])[1] ?? null };
+      const t = el => el?.innerText.replace(/\s+/g, ' ').trim() ?? '', head = p.querySelector('.pop-title');
+      return { text: p.innerText.replace(/\s+/g, ' ').slice(0, 220), w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= host.left - 1 && r.right <= host.right + 1 && r.top >= host.top - 1 && r.bottom <= host.bottom + 1, hiddenByBanner: overlap && noteShown, cls: p.querySelector('.pop')?.className,
+        // 머리 줄(나이 · 성별 | 동). 주민 번호 칸은 없다
+        head: head ? { who: t(head.querySelector('b')), dong: t(head.querySelector('.pf-dong')), idSlots: p.querySelectorAll('.pf-id').length } : null,
+        sub: t(p.querySelector('.pop-sub')), labels: [...p.querySelectorAll('.pop-kv dt')].map(t), likes: [...p.querySelectorAll('.pf-likes span')].map(el => getComputedStyle(el).display) };
     });
-    // 말풍선에 나온 주민을 배포된 residents.json에서 따로 읽는다(profile이 있으면 나이 · 동이 거기서 온다)
-    const file = pop?.shownId ? await page.evaluate(async ([district, v]) => {
-      try {
-        const r = (await (await fetch(`data/districts/${district}/residents.json`)).json()).residents.find(x => x.id === v);
-        return r ? { id: r.id, sex: r.sex ?? '', age: r.profile?.age ?? null, dong: r.profile?.dong ?? '' } : null;
-      } catch { return null; }
-    }, [id, pop.shownId]) : null;
-    const profiled = Boolean(file) && file.age !== null;
-    // 프로필 말풍선은 꼬리표 · 목적 · 관심사까지 담아 조금 더 길다(그래도 지도 안에 다 들어와야 한다)
-    add(`${P}.resident_popover_small_and_in_view`, Boolean(pop) && (profiled ? Boolean(pop.head) : /^주민 /.test(pop.text)) && pop.w <= 300 && pop.h <= (profiled ? 320 : 260) && pop.inside && !pop.hiddenByBanner, { ...pop, profiled });
-    if (profiled) add(`${P}.resident_popover_shows_profile_age_sex_and_dong`, Boolean(pop.head) && pop.head.who === `${file.age}세 ${file.sex}`.trim() && pop.head.dong === file.dong && file.dong.length > 0 && pop.head.id === file.id, { shown: pop.head, file });
+    // 「출발지」 점: 고른 주민의 경로에 그리는 집 쪽 점의 이름(옛 이름 '집(가상 배정 지점)')
+    const routeTips = await page.evaluate(() => { const out = []; window.__app.map.map.eachLayer(l => { const c = l.getTooltip?.()?.getContent?.(); if (typeof c === 'string') out.push(c); }); return out; });
+    // 말풍선은 작게, 지도 안에. 넓은 화면에서 프로필 말풍선은 예전(꼬리표 · 목적 · 관심사를 한 줄씩)보다 낮다
+    add(`${P}.resident_popover_small_and_in_view`, Boolean(pop) && Boolean(pop.head) && pop.w <= 300 && pop.h <= (profiled ? POPUP_MAX_H.profiled : POPUP_MAX_H.plain) && pop.inside && !pop.hiddenByBanner, { ...pop, profiled });
+    add(`${P}.resident_popover_shows_age_sex_and_dong_without_number`, Boolean(pop?.head) && Boolean(file) && pop.head.who === who && who.length > 0 && pop.head.dong === (profiled ? file.dong : '') && pop.head.idSlots === 0 && !pop.text.includes(rid)
+      && !/주민 [A-Z]*[0-9]{2,}/.test(pop.text), { shown: pop?.head, want: who, file, id: rid });
+    // 평소 수단은 짧은 이름(승용차 · 도보 · 지하철 · 버스 · 대중교통 · 통근차량), 확률 · 거리 이름은 쉬운 말
+    add(`${P}.resident_popover_plain_mode_and_labels`, Boolean(pop) && /^평소 \S+ · /.test(pop.sub) && !LONG_MODE.test(pop.text) && (pop.labels.length === 0 || same(pop.labels, ['따릉이 이용 확률', '집 앞 대여소', '목적지 대여소']))
+      && !/선택 확률|대여소까지\(/.test(pop.text) && routeTips.includes('출발지') && !routeTips.some(x => /가상 배정/.test(x)),
+      { sub: pop?.sub, labels: pop?.labels, file_mode: file?.mode, route_tips: routeTips.slice(0, 6) });
     await snapshot(s, `${id}-resident-pop`);
     await shot(s, `${dev}_${id}_resident_popover`);
     await page.evaluate(() => window.__app.map.closePopup());
@@ -1472,13 +1665,18 @@ async function districtFlow(s, id) {
   if (await pressVisible(s, '#map2d .site-dot')) {
     await settle(page, 350);
     const text = await page.evaluate(() => document.querySelector('.leaflet-popup-content')?.innerText.replace(/\s+/g, ' ') ?? '');
-    add(`${P}.new_station_popover`, /^AI 추천 [0-9]+ /.test(text) && /표본 주민 [0-9]+명/.test(text), text.slice(0, 120));
+    // 이름 · 분류(쉬운 이름) · '이용 예상 주민 n명'. 기존 대여소와의 거리와 '표본 주민'은 적지 않는다
+    add(`${P}.new_station_popover`, /^AI 추천 [0-9]+ /.test(text) && /이용 예상 주민 [0-9]+명/.test(text) && !/표본 주민|기존 대여소와 [0-9,]+m/.test(text) && !RAW_CATEGORY.test(text), text.slice(0, 120));
     await snapshot(s, `${id}-site-pop`);
     await page.evaluate(() => window.__app.map.closePopup());
   } else add(`${P}.new_station_popover`, false, 'site marker not pressable');
   await page.evaluate(() => { window.__app.playback.setTime(8 * 60); window.__app.features.actions.reset(); });
   await mapIdle(page);
 
+  // 주민 번호(GS039 · S001 등)는 이 자치구를 돌며 화면에 그려진 어느 글자(말풍선 · 꼬리 말풍선 · 카드 · title · aria-label)에도 없다
+  await snapshot(s, `${id}-end`);
+  const ids = await residentIdsOnScreen(page);
+  add(`${P}.resident_numbers_not_on_screen`, ids.residents > 0 && ids.hits.length === 0, ids.hits.length ? ids.hits.slice(0, 4) : { residents: ids.residents, strings: ids.strings });
   const fresh = problems.slice(errorsBefore).filter(p => p.tag === s.tag);
   add(`${P}.no_errors_during_flow`, fresh.length === 0, fresh.slice(0, 4));
   timings[P] = Date.now() - t0;
@@ -1572,10 +1770,10 @@ async function threeD(browser) {
   let opened = true;
   try { await page.waitForFunction(() => window.__store.get().view === '3d' && Boolean(window.__app.host) && document.getElementById('world-status').hidden, null, { timeout: 120000 }); } catch { opened = false; }
   await settle(page, 1200);
-  const v = await page.evaluate(() => ({ view: window.__store.get().view, canvas: !document.getElementById('world-canvas').hidden, candBtn: getComputedStyle(document.getElementById('candidates-toggle')).display, pressed: document.getElementById('view-3d').getAttribute('aria-pressed'), note: document.getElementById('stage-note').innerText.replace(/\s+/g, ' ').trim(),
+  const v = await page.evaluate(() => ({ view: window.__store.get().view, canvas: !document.getElementById('world-canvas').hidden, candBtn: document.querySelectorAll('#candidates-toggle').length, legend: (() => { const el = document.getElementById('map-legend'); return el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0; })(), pressed: document.getElementById('view-3d').getAttribute('aria-pressed'), note: document.getElementById('stage-note').innerText.replace(/\s+/g, ' ').trim(),
     tools: [...document.querySelectorAll('#world-tools button')].filter(b => b.getBoundingClientRect().width > 0).map(b => b.innerText.trim()), stations: window.__app.district.stations.length, k: window.__app.scenario.k }));
   add('3d.opens_from_switch', opened && v.view === '3d' && v.canvas && v.pressed === 'true', v);
-  add('3d.candidate_toggle_hidden_and_banner_stays_one_line', v.candBtn === 'none' && v.note === bannerAfter(v.stations, 0, v.k) && same(v.tools, ['전체', '동네', '따라가기']), { candidates: v.candBtn, note: v.note, tools: v.tools });
+  add('3d.no_candidate_toggle_and_banner_stays_one_line', v.candBtn === 0 && v.note === bannerAfter(v.stations, 0, v.k) && same(v.tools, ['전체', '동네', '따라가기']), { candidate_toggles: v.candBtn, note: v.note, tools: v.tools, legend_shown: v.legend });
   await snapshot(s, '3d');
   await shot(s, '3d');
   if (opened) await worldScenes(s);
@@ -1605,6 +1803,10 @@ async function threeD(browser) {
   add('3d.pin_mode_returns_to_2d_map', back.view === '2d' && back.pinMode && back.map, back);
   await page.keyboard.press('Escape');
   await snapshot(s, '3d-end');
+  // 3D의 이름표 · 따라가기 단추 · 고른 주민 카드에도 주민 번호가 없고, 건물 안내 줄에 '가까이 확대하면 …' 안내가 나오지 않는다
+  const ids3d = await residentIdsOnScreen(page);
+  const hint = await page.evaluate(() => window.__seenText().filter(([text]) => /가까이 확대하면/.test(text)).map(([text, where]) => `${where}: ${text.slice(0, 60)}`));
+  add('3d.no_resident_numbers_or_zoom_hint', ids3d.residents > 0 && ids3d.hits.length === 0 && hint.length === 0, { numbers: ids3d.hits.slice(0, 4), hint: hint.slice(0, 2), strings: ids3d.strings });
   await close(s);
 
   // 주소에 view=3d와 주민을 넣어 열면 그 주민을 따라가는 3D로 시작한다(공유 링크)
@@ -1658,8 +1860,8 @@ async function worldScenes(s) {
   add('3d.indoor_record_attached', start.indoor?.state === 'ready', start.indoor);
   add('3d.riders_shown_by_display_rule', start.riders.length >= 3 && start.riders.length <= 12 && start.riders.every(r => r.home.id !== r.place.id), start.riders.map(r => [r.id, +(r.dp * 100).toFixed(1)]));
   add('3d.all_stations_stand', start.stationsAsis === start.existing && start.stationsTobe === start.existing + start.picked, { asis: start.stationsAsis, tobe: start.stationsTobe, new: start.picked });
-  // 배속: 1 · 10 · 20 · 30 · 60 · 300 · 900배, 처음은 20배. 어느 배속에도 「추천」 표시가 없다
-  add('3d.speeds_1x_to_900x_default_20x', same(start.speeds, [1, 10, 20, 30, 60, 300, 900]) && start.speedValue === '20' && Number(start.playbackSpeed) === 20 && !start.speedLabels.some(x => /추천/.test(x)),
+  // 배속: 1 · 10 · 20 · 30 · 60 · 300 · 900배, 처음은 20배. 어느 배속에도 「추천」 표시 · 괄호 풀이가 없다
+  add('3d.speeds_1x_to_900x_default_20x', same(start.speeds, [1, 10, 20, 30, 60, 300, 900]) && start.speedValue === '20' && Number(start.playbackSpeed) === 20 && !start.speedLabels.some(x => /추천|[()]/.test(x)),
     { speeds: start.speeds, value: start.speedValue, playback: start.playbackSpeed, labels: start.speedLabels });
 
   const lead = start.lead, [walk, ride, egress] = start.segments;
@@ -1668,7 +1870,7 @@ async function worldScenes(s) {
     await shot(s, '3d_home');
     add('3d.resident_is_a_person_inside_home', home.phase === 'home' && home.place === 'assigned' && home.place_kind === 'home' && home.body_visible && !home.marker, home);
     const card = await page.evaluate(() => { const c = document.getElementById('resident-card'); return { shown: !c.hidden, text: c.innerText.replace(/\s+/g, ' ').slice(0, 160) }; });
-    add('3d.picked_resident_card_shown', card.shown && card.text.length > 20 && !/NaN|undefined/.test(card.text), card);
+    add('3d.picked_resident_card_shown', card.shown && card.text.length > 20 && !/NaN|undefined/.test(card.text) && !card.text.includes(lead.id), { ...card, id: lead.id });
 
     const pickup = String(lead.home.id), dropoff = String(lead.place.id);
     // 대여소 자전거 수: 3D가 표시하는 값과, 하루 기록의 대여 · 반납 사건에서 따로 센 값
@@ -1906,7 +2108,8 @@ function sourceStrings() {
   const walk = p => { const st = fs.statSync(p); if (st.isDirectory()) { for (const f of fs.readdirSync(p)) walk(path.join(p, f)); } else if (/\.(js|html|json)$/.test(p)) files.push(p); };
   for (const r of roots) { const p = path.join(REPO, r); if (fs.existsSync(p)) walk(p); }
   // 코드에는 변수 이름 · 자료 키로 쓰이는 낱말이 있어, 화면 글자에만 해당하는 것은 뺀다
-  const strict = FORBIDDEN.filter(([label]) => !['깨진 값', '검증 로그', '대조 · 오차 문구', '개발 단계 표기', '과학적 표기 오차(예: 2.8e-17)', '지시문 · 프롬프트', '지워진 조작기 · 비교 화면'].includes(label));
+  // 바꾼 옛 이름 · 계산 용어는 열 수 없는 모형·기준 창의 소스와 변수 이름(LCA 등)에 남아 있어 화면 글자로만 본다
+  const strict = FORBIDDEN.filter(([label]) => !['깨진 값', '검증 로그', '대조 · 오차 문구', '개발 단계 표기', '과학적 표기 오차(예: 2.8e-17)', '지시문 · 프롬프트', '지워진 조작기 · 비교 화면', '바꾼 옛 화면 이름', '어려운 계산 용어'].includes(label));
   const hits = [];
   for (const file of files) {
     let code = fs.readFileSync(file, 'utf-8');
