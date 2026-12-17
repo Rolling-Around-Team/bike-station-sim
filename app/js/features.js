@@ -4,8 +4,9 @@
 import { createScenario, PIN_MAX, K_DEFAULT } from './scenario.js';
 import { placePanel } from './ui/place-panel.js';
 import { agentsPanel } from './ui/agents-panel.js';
-import { DECISION_MARK, marksWords, decisionBadge, pinWhy } from './ui/review-cards.js';
+import { DECISION_MARK } from './ui/review-cards.js';
 import { esc, fmt } from './ui/panels.js';
+import { CATEGORY_LABEL, residentWho } from './ui/labels.js';
 import { residentAt, MODE_LABEL } from './world/day-builder.js';
 import { TT } from './engine/index.js';
 
@@ -14,9 +15,15 @@ const PIN_FAIL = {
   full: `핀은 최대 ${PIN_MAX}곳까지 놓을 수 있습니다.`,
   same: '이미 핀이 있는 자리입니다.',
 };
-const MOVING_TEXT = { walk: '걸어서 이동 중', private_bicycle: '개인 자전거로 이동 중', shared_bicycle: '따릉이로 이동 중', car: '승용차로 이동 중', public_transport: '대중교통으로 이동 중' };
+const MOVING_TEXT = { walk: '도보로 이동 중', private_bicycle: '개인 자전거로 이동 중', shared_bicycle: '따릉이로 이동 중', car: '승용차로 이동 중', public_transport: '대중교통으로 이동 중' };
 const PHASE_TEXT = { rent: '대여소에서 따릉이를 빌리는 중', push: '따릉이를 반납하는 중' };
-const shortMode = text => String(text ?? '').split(',')[0].trim();
+// 평소 수단 이름: 조사 원자료의 긴 이름을 화면 낱말로 바꾼다. 표에 없는 값은 첫 쉼표 앞까지만 적는다(자전거 · 트럭 · 기타)
+const MODE_NAME = { '승용차,승합차(벤)': '승용차', 걸어서: '도보', '전철,지하철': '지하철', '시내,좌석,마을버스': '버스', 복합수단: '대중교통', '통근,통학차량': '통근차량' };
+const shortMode = text => { const key = String(text ?? '').trim(); return MODE_NAME[key] ?? key.split(',')[0].trim(); };
+// 거점 분류 이름: 화면 낱말로 바꾸고, 표에 없는 값은 그대로 적는다. 동 이름이 있으면 뒤에 붙인다
+const siteWhere = c => [CATEGORY_LABEL[c.category] ?? c.category, !c.admin_dong || c.admin_dong === '해당없음' ? '' : c.admin_dong].filter(Boolean).join(' · ');
+// 프로필 꼬리표: 원자료의 '해당없음'은 빼고, 합성 표본 표시 괄호는 떼어 낸다(값 자체는 residents.json에 그대로 있다)
+const profileTag = v => (String(v ?? '').startsWith('해당없음') ? '' : String(v ?? '').replace(/\s*\(합성[^)]*\)\s*$/, '').trim());
 
 /**
  * @param toast (text, tone) 지도 위 짧은 알림
@@ -65,33 +72,41 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     if (s.moving) return (s.bike && PHASE_TEXT[s.phase]) || MOVING_TEXT[s.mode] || `${MODE_LABEL[s.mode] ?? ''} 이동 중`;
     return s.atHome ? '집에 있음' : `${r.place_name ?? '목적지'}에 머무는 중`;
   }
-  /** 주민 아이콘의 작은 말풍선 */
+  /** 주민 아이콘의 작은 말풍선(3D 카드도 같은 내용). residents.json의 profile(원본 페르소나 · 시나리오 값)이 있으면 프로필로 그린다. 주민 번호는 적지 않는다 */
   function residentInfo(id) {
     const d = scenario.residentDetail(id);
     if (!d) return '';
-    const r = d.resident, post = tobe();
-    const who = [r.age_band, r.sex].filter(Boolean).join(' ');
-    const trip = `${esc(r.depart ?? '')} 출발 → ${esc(r.place_name ?? '목적지')}`;
+    const r = d.resident, post = tobe(), pf = r.profile ?? null;
+    const dest = [r.place_name ?? '목적지', pf?.external_region].filter(Boolean).map(t => `<span class="pf-place">${esc(t)}</span>`).join(' → ');
+    const trip = `${esc(r.depart ?? '')} 출발 → ${dest}`;
     let prob = '';
     if (!r.model) {
       // 만 13세 미만은 따릉이를 혼자 빌릴 수 없어 계산에서 뺀다(변환 도구가 under_min_age로 표시해 둔다)
       prob = `<p class="pop-note">${r.under_min_age
-        ? '만 13세 미만이어서 따릉이를 혼자 빌릴 수 없는 주민입니다. 지도에는 평소 수단으로 움직이는 모습만 보이고, 선택 확률 계산에는 넣지 않습니다.'
-        : '수단이 고정된 통행이라 따릉이 선택 확률을 계산하지 않습니다.'}</p>`;
+        ? '만 13세 미만이어서 따릉이를 혼자 빌릴 수 없는 주민입니다. 지도에는 평소 수단으로 움직이는 모습만 보이고, 이용 확률 계산에는 넣지 않습니다.'
+        : '수단이 고정된 통행이라 따릉이 이용 확률을 계산하지 않습니다.'}</p>`;
     }
     else {
       const p0 = d.pAsis[TT] * 100, p1 = d.pPost[TT] * 100, up = post && d.dp > 0;
-      const near = (a, b) => (post && b < a ? `${fmt(a)} → <b>${fmt(b)} m</b>` : `${fmt(a)} m`);
+      // 칸이 좁아 값이 두 줄이 되더라도 화살표 뒤에서만 끊기게 앞뒤를 따로 묶는다
+      const near = (a, b) => (post && b < a ? `<span>${fmt(a)} →</span> <b>${fmt(b)} m</b>` : `<span>${fmt(a)} m</span>`);
       prob = `<dl class="pop-kv">
-        <dt>따릉이 선택 확률</dt><dd>${up ? `${fmt(p0, 1)}% → <b class="up">${fmt(p1, 1)}%</b>` : `${fmt(p0, 1)}%`}</dd>
-        <dt>대여소까지(집 쪽)</dt><dd>${near(d.h0, d.h)}</dd>
-        <dt>대여소까지(목적지 쪽)</dt><dd>${near(d.g0, d.g)}</dd>
-      </dl>${up ? `<p class="pop-note good">새 대여소 덕분에 따릉이 선택 확률이 ${fmt(d.dp * 100, 1)}%p 오릅니다.</p>` : ''}`;
+        <div><dt>따릉이 이용 확률</dt><dd>${up ? `<span>${fmt(p0, 1)}% →</span> <b class="up">${fmt(p1, 1)}%</b>` : `<span>${fmt(p0, 1)}%</span>`}</dd></div>
+        <div><dt>집 앞 대여소</dt><dd>${near(d.h0, d.h)}</dd></div>
+        <div><dt>목적지 대여소</dt><dd>${near(d.g0, d.g)}</dd></div>
+      </dl>`;
     }
-    return `<div class="pop pop-res">
-      <p class="pop-title">주민 ${esc(r.id)}${who ? ` <small>${esc(who)}</small>` : ''}</p>
-      <p class="pop-sub">평소 ${esc(shortMode(r.baseline_mode) || '이동')} · ${trip}</p>
-      <p class="pop-now">${esc(stateText(r))}</p>
+    const tags = pf ? [pf.job, pf.education, pf.marital, pf.household].map(profileTag).filter(Boolean) : [];
+    // 취미 3개는 짧은 것부터 놓아 작은 꼬리표 두 개가 한 줄에 나란히 들어가게 한다
+    const likes = (pf?.keywords ?? []).slice(0, 3).sort((a, b) => String(a).length - String(b).length);
+    return `<div class="pop pop-res${pf ? ' pop-profile' : ''}">
+      <div class="pop-head">
+        <p class="pop-title${pf ? ' pf-head' : ''}"><b>${esc(residentWho(r))}</b>${pf?.dong ? `<span class="pf-dong">${esc(pf.dong)}</span>` : ''}</p>
+        <p class="pop-now">${esc(stateText(r))}</p>
+      </div>
+      ${tags.length ? `<p class="pf-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('&nbsp;· ')}</p>` : ''}
+      <p class="pop-sub">평소 ${esc(shortMode(r.baseline_mode) || '이동')} · ${trip}${pf?.purpose_text ? `<span class="pf-gap"> </span><span class="pf-purpose">${esc(pf.purpose_text)}</span>` : ''}</p>
+      ${likes.length ? `<p class="pf-likes">${likes.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
       ${prob}
     </div>`;
   }
@@ -101,8 +116,6 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     if (!rv) return '';
     return `<div class="pop pop-pin">
       <p class="pop-title">핀 #${rv.order} <small>${esc(rv.label)}</small></p>
-      <p class="pop-marks">${marksWords(rv.marks)}${decisionBadge(rv.mediator)}</p>
-      <p class="pop-sub">${esc(pinWhy(rv, scenario.reviewer.criteria))}</p>
       <p class="pop-actions"><button type="button" data-pop="pin-detail" data-id="${esc(id)}">심사 보기</button><button type="button" class="ghost" data-pop="pin-remove" data-id="${esc(id)}">삭제</button></p>
     </div>`;
   }
@@ -116,12 +129,12 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
       if (!(res.dp[i] > 0) || (res.dist.hi[i] !== c.index && res.dist.gi[i] !== c.index)) continue;
       users++; if (district.residents[i].direct_car) car++;
     }
-    const where = [c.category, !c.admin_dong || c.admin_dong === '해당없음' ? '' : c.admin_dong].filter(Boolean).join(' · ');
+    const where = siteWhere(c);
     return `<div class="pop pop-site">
       <p class="pop-title">AI 추천 ${order || ''}</p>
       <p class="pop-name">${esc(c.name)}</p>
-      <p class="pop-sub">${esc(where)}${Number.isFinite(c.nearest_existing_m) ? `${where ? ' · ' : ''}기존 대여소와 ${fmt(c.nearest_existing_m)}m` : ''}</p>
-      <p class="pop-sub">이 대여소가 가장 가까워지는 표본 주민 ${users}명${car ? `(승용차 이용 ${car}명)` : ''}</p>
+      ${where ? `<p class="pop-sub">${esc(where)}</p>` : ''}
+      <p class="pop-sub">이용 예상 주민 ${users}명${car ? ` · 승용차 이용 ${car}명` : ''}</p>
     </div>`;
   }
 
@@ -151,15 +164,14 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     const base = district.stations.length, pins = scenario.pins.length, recs = scenario.ids.length;
     note.dataset.state = post ? 'tobe' : 'asis';
     note.removeAttribute('title');
-    note.innerHTML = `<b>${post ? `기존 ${fmt(base)}곳 → ${fmt(base + pins + recs)}곳 (내 핀 ${pins} + AI 추천 ${recs})` : `현재 운영 기준 · 기존 ${fmt(base)}곳`}</b>`;
+    const added = post ? pins + recs : 0;
+    note.innerHTML = added > 0 ? `<b>대여소 ${fmt(base)} → ${fmt(base + added)}곳</b>` : `<b>대여소 ${fmt(base)}곳</b>`;
   }
 
   function renderToolbar() {
     const s = store.get();
     $('policy-asis').setAttribute('aria-pressed', String(s.policy !== 'tobe'));
     $('policy-tobe').setAttribute('aria-pressed', String(s.policy === 'tobe'));
-    $('candidates-toggle').setAttribute('aria-pressed', String(s.showCandidates || s.pinMode));
-    $('candidates-toggle').disabled = s.pinMode;          // 핀을 찍는 동안에는 후보 거점이 언제나 보인다
   }
 
   const DATA_REASONS = ['district', 'init', 'k', 'reset', 'recs', 'pins', 'policy'];
@@ -189,7 +201,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
         app.map.setEmphasis(emphasis);
         app.map.setHighlight([]);
       }
-      app.map.setCandidatesVisible(s.showCandidates || s.pinMode);
+      app.map.setCandidatesVisible(s.pinMode);            // 후보지는 핀을 찍는 동안에만 그린다
       app.map.setPinMode(s.pinMode);
     }
     if (touched(DATA_REASONS)) rebuildDays({ asis: scenario.days.asis, tobe: scenario.days.tobe });
@@ -225,7 +237,8 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     app.map?.setHighlight(list);
     app.map?.focusPoints(list);
   }
-  const pinToast = (rv, moved = false) => toast(`핀 #${rv.order}${moved ? ' 이동' : ''} · 탄소 ${rv.marks.carbon} · 복지 ${rv.marks.welfare} · 예산 ${rv.marks.budget} → ${rv.mediator.label}`, DECISION_MARK[rv.mediator.key]?.tone ?? '');
+  // 핀을 놓거나 옮긴 뒤의 알림은 한 줄이다(판정은 핀 카드가 보여 준다)
+  const pinToast = rv => toast(`${rv.label || `핀 #${rv.order}`} 심사가 완료되었습니다`);
 
   // --- 동작 ----------------------------------------------------------------------------------------
   const actions = {
@@ -273,7 +286,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
       let out = null;
       batch(() => {
         out = scenario.addPin(lon, lat);
-        if (out.ok) store.set({ policy: 'tobe', pinMode: false });
+        if (out.ok) store.set({ policy: 'tobe', pinMode: false, selectedPin: out.pin.id });
       });
       if (!out.ok) { toast(PIN_FAIL[out.reason] ?? '이 자리에는 핀을 놓을 수 없습니다.', 'warn'); return out; }
       const rv = scenario.reviews.find(r => r.id === out.pin.id);
@@ -291,7 +304,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
         return out;
       }
       const rv = scenario.reviews.find(r => r.id === id);
-      if (rv) pinToast(rv, true);
+      if (rv) pinToast(rv);
       if (focus) zoomTo({ lon, lat });
       return out;
     },
@@ -342,7 +355,6 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
   const on = (el, type, fn) => { el.addEventListener(type, fn); listeners.push(() => el.removeEventListener(type, fn)); };
   on($('policy-asis'), 'click', () => actions.setPolicy('asis'));
   on($('policy-tobe'), 'click', () => actions.setPolicy('tobe'));
-  on($('candidates-toggle'), 'click', () => store.set({ showCandidates: !store.get().showCandidates }));
   listeners.push(() => $('resident-card').removeEventListener('click', onCardClick));
 
   const place = placePanel({ scenario, store, actions });
@@ -352,7 +364,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
 
   const unsubscribe = store.subscribe((state, changed) => {
     if (!ready) return;
-    for (const key of ['policy', 'pinMode', 'showCandidates', 'selectedPin', 'basis', 'boundary']) if (changed.includes(key)) request(key);
+    for (const key of ['policy', 'pinMode', 'selectedPin', 'basis', 'boundary']) if (changed.includes(key)) request(key);
     if (changed.includes('selectedResident') || changed.includes('view')) renderResidentCard();
   });
 

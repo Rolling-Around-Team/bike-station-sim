@@ -19,6 +19,10 @@ const shows = text => /[1-9]/.test(text);
 export const signed = (v, d = 1) => { const s = fmtFine(Math.abs(v), d); return `${v < 0 && shows(s) ? '−' : ''}${s}`; };
 export const plus = (v, d = 1) => { const s = fmtFine(Math.abs(v), d); return `${v < 0 && shows(s) ? '−' : '+'}${s}`; };
 export const range = (iv, d = 1) => `${signed(iv.p2_5, d)} ~ ${signed(iv.p97_5, d)}`;
+// 연간 통행 수와 그 단위: 10만 건부터는 만 건 단위로 한 자리까지(["102.6", "만 건"]), 그 아래는 건수 그대로(["43,358", "건"])
+export const tripCount = v => (Math.abs(v) >= 1e5 ? [fmt(v / 1e4, 1), '만 건'] : [fmt(v), '건']);
+// 연간 탄소량의 크기와, 탄소가 늘어나는 쪽인지. signed처럼 아주 작은 값은 자릿수를 늘려 적고, 그래도 0으로 보이면 늘었다고 하지 않는다.
+export const yearTons = (v, d = 1) => { const s = fmtFine(Math.abs(v), d); return { amount: s, up: v < 0 && shows(s) }; };
 // 한 자리의 탄소량처럼 작은 값: 0.1톤이 안 되면 kg으로 적는다("0.0 t"로 보이지 않게)
 export const tons = v => {
   const a = Math.abs(v), sign = v < 0 ? '−' : '+';

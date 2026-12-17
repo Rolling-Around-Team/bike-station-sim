@@ -4,7 +4,7 @@
 import { createStore } from './store.js';
 import { loadConfig, loadDistrict } from './data.js';
 import { buildDay, movingCount, formatClock, toMinutes, dayRange } from './world/day-builder.js';
-import { createMap2D, MAP_COLOR, residentBadge, stationBadge } from './ui/map2d.js';
+import { createMap2D, MODE_COLOR } from './ui/map2d.js';
 import { createPlayback, SPEEDS, DEFAULT_SPEED } from './ui/playback.js';
 import { createPanels, overviewPanel, esc, fmt } from './ui/panels.js';
 import { createInfoModal, createQrModal } from './ui/info-modal.js';
@@ -13,7 +13,7 @@ import { installFeatures } from './features.js';
 
 const $ = id => document.getElementById(id);
 // 끼워 넣는 쪽에서 주는 설정. 바깥 주소로 나갈 수 없는 곳에서 쓴다.
-//   tiles: false  온라인 배경지도를 쓰지 않고 스위치도 감춘다 · llm: false  LLM 연결 탭을 두지 않는다
+//   tiles: false  온라인 배경지도를 쓰지 않는다 · llm: false  LLM 연결 탭을 두지 않는다
 //   address: false  주소(?district= 같은 인자)를 읽지도 고치지도 않는다
 const OPTIONS = globalThis.__APP_OPTIONS ?? {};
 const USE_ADDRESS = OPTIONS.address !== false;
@@ -28,7 +28,7 @@ const store = createStore({
   view: '2d', policy: 'asis', selectedResident: null,
   basis: query.get('basis') === 'survey' ? 'survey' : 'direct',
   boundary: query.get('boundary') === 'lca' ? 'lca' : 'official',
-  pinMode: false, showCandidates: false, selectedPin: null,
+  pinMode: false, selectedPin: null,
 });
 const app = {
   config: null, params: null, district: null,
@@ -84,7 +84,7 @@ function renderFrame({ force = false } = {}) {
     }
   } else if (app.map) {
     const now = performance.now();
-    if (force || !playing || now - lastMapDraw > 50) { app.map.setTime(time); lastMapDraw = now; }
+    if (force || !playing || now - lastMapDraw > 50) { app.map.setTime(time); lastMapDraw = now; coverLegend(false); }
   }
 }
 
@@ -190,19 +190,24 @@ function renderDistrictTabs() {
   nav.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
+// 지도 왼쪽 아래의 한 줄 범례: 이동 수단의 색
+const LEGEND = [['shared_bicycle', '따릉이'], ['car', '승용차'], ['public_transport', '대중교통'], ['walk', '도보']];
 function renderLegend() {
-  const dot = (fill, stroke) => `<i class="lg-dot" style="background:${fill};border-color:${stroke}"></i>`;
-  const rows = [
-    [dot(MAP_COLOR.station, '#fff'), '기존 대여소'],
-    [`<b class="lg-mark">${stationBadge({ order: 1, pin: false })}</b>`, 'AI 맞춤 추천'],
-    [`<b class="lg-mark lg-pin">${stationBadge({ order: 1, pin: true })}</b>`, '내가 찍은 핀'],
-    [dot('#fff', MAP_COLOR.candidate), '후보 거점'],
-    [`<b class="lg-res">${residentBadge('shared_bicycle', { cls: 'is-moving' })}</b>`, '따릉이로 이동 중'],
-    [`<b class="lg-res">${residentBadge('car', { cls: 'is-moving' })}${residentBadge('public_transport', { cls: 'is-moving' })}${residentBadge('walk', { cls: 'is-moving' })}${residentBadge('private_bicycle', { cls: 'is-moving' })}</b>`, '승용차 · 대중교통 · 걷기 · 개인 자전거'],
-    [`<b class="lg-res">${residentBadge('stationary', { cls: 'is-staying' })}</b>`, '집 · 목적지에 머무는 주민'],
-    [`<b class="lg-res">${residentBadge('stationary', { cls: 'is-staying is-boost' })}</b>`, '대여소가 가까워진 주민'],
-  ];
-  $('map-legend-rows').innerHTML = rows.map(([mark, label]) => `<div class="row">${mark}<span>${esc(label)}</span></div>`).join('');
+  $('map-legend').innerHTML = LEGEND.map(([mode, label]) => `<li><i style="background:${MODE_COLOR[mode]}"></i>${esc(label)}</li>`).join('');
+}
+// 말풍선이 범례 자리까지 내려오면 범례를 잠깐 감춘다(범례가 말풍선 글자를 덮지 않게)
+let legendPopup = null, legendCheckAt = 0;
+function coverLegend(force = true) {
+  const now = performance.now();
+  if (!force && now - legendCheckAt < 180) return;
+  legendCheckAt = now;
+  const legend = $('map-legend'), pop = legendPopup?.getElement();
+  let over = false;
+  if (pop && !legend.hidden) {
+    const a = legend.getBoundingClientRect(), b = pop.getBoundingClientRect();
+    over = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }
+  if (legend.dataset.covered !== String(over)) legend.dataset.covered = String(over);
 }
 
 // 지도 위에 얹힌 상자들: 구 전체 보기에서 구가 이 상자에 가리지 않게 지도가 피한다
@@ -213,7 +218,7 @@ function mapOverlays() {
     if (r && r.width && r.height) out.push({ side, box: { left: r.left - host.left, top: r.top - host.top, right: r.right - host.left, bottom: r.bottom - host.top } });
   };
   add($('stage-note'), 'top');
-  add($('map-legend').querySelector('summary'), 'bottom');
+  add($('map-legend'), 'bottom');
   return out;
 }
 
@@ -246,7 +251,7 @@ async function switchDistrict(id) {
   renderDistrictTabs();
 
   // 처음 상태: 2D 지도, 고른 주민 없음. 자료가 있는 자치구는 AI 맞춤 추천이 모두 켜진 '설치 후'로 시작한다.
-  store.set({ view: '2d', policy: district.ready ? 'tobe' : 'asis', selectedResident: null, pinMode: false, showCandidates: false, selectedPin: null });
+  store.set({ view: '2d', policy: district.ready ? 'tobe' : 'asis', selectedResident: null, pinMode: false, selectedPin: null });
 
   // 2D 지도. 기능 모듈이 붙은 뒤에 그쪽 처리기로 넘긴다.
   const feat = name => (...args) => app.features?.mapHandlers[name]?.(...args);
@@ -255,11 +260,14 @@ async function switchDistrict(id) {
     residentInfo: feat('residentInfo'), pinInfo: feat('pinInfo'), siteInfo: feat('siteInfo'),
     onMapClick: feat('onMapClick'), onCandidateClick: feat('onCandidateClick'),
     onPinMove: feat('onPinMove'), onPopupAction: feat('onPopupAction'),
-    onTilesUnavailable() { app.tiles = false; $('tiles-toggle').checked = false; },
+    onTilesUnavailable() { app.tiles = false; },
     overlays: mapOverlays,
   });
   app.map.setTiles(app.tiles);
-  $('tiles-toggle').checked = app.tiles;
+  legendPopup = null;
+  app.map.map.on('popupopen', e => { legendPopup = e.popup; coverLegend(); });
+  app.map.map.on('popupclose', e => { if (legendPopup === e.popup) legendPopup = null; coverLegend(); });
+  app.map.map.on('moveend zoomend', () => coverLegend());
   if (app.days.asis) app.map.setDay(app.days.asis);
 
   // 재생 범위와 시작 시각
@@ -274,11 +282,10 @@ async function switchDistrict(id) {
   app.features = district.ready
     ? await installFeatures({ app, store, ctx, renderFrame, rebuildDays, currentDay, toast, openInfo: section => infoModal.open(section), query, firstLoad })
     : null;
-  for (const b of [$('policy-asis'), $('policy-tobe'), $('candidates-toggle')]) b.disabled = !app.features;
+  for (const b of [$('policy-asis'), $('policy-tobe')]) b.disabled = !app.features;
   if (app.features) app.features.sync('district');
   else {
     $('policy-asis').setAttribute('aria-pressed', 'true'); $('policy-tobe').setAttribute('aria-pressed', 'false');
-    $('candidates-toggle').setAttribute('aria-pressed', 'false');
     $('stage-note').innerHTML = `<b>${esc(district.name)} · 경계 지도만 준비되어 있습니다</b>`;
     $('stage-note').dataset.state = 'asis';
     app.panels.update(ctx(), 'district');
@@ -309,8 +316,7 @@ async function boot() {
   const { config, params } = await loadConfig();
   app.config = config; app.params = params;
   $('app-title').textContent = config.title ?? $('app-title').textContent;
-  $('app-subtitle').textContent = config.subtitle ?? $('app-subtitle').textContent;
-  document.title = `${config.title ?? '따릉이 입지 시뮬레이터'} · ${config.subtitle ?? ''}`.trim();
+  document.title = config.title ?? '따릉이 입지 시뮬레이터';
   app.panels = createPanels(document.querySelector('.panel-tabs'), $('panel-body'));
   app.playback = createPlayback({
     start: START_TIME, speed: DEFAULT_SPEED,
@@ -331,15 +337,12 @@ async function boot() {
   qrModal = createQrModal({ url: siteUrl, image: new URL('../assets/qr-site.svg', import.meta.url).href });
 
   // 조작 연결
-  $('open-info').addEventListener('click', () => infoModal.open());
   $('open-qr').addEventListener('click', () => qrModal.open());
   $('play').addEventListener('click', () => app.playback.toggle());
   $('play-speed').addEventListener('change', e => app.playback.setSpeed(e.target.value));
   $('time').addEventListener('input', e => app.playback.setTime(e.target.value));
   $('view-2d').addEventListener('click', () => store.set({ view: '2d' }));
   $('view-3d').addEventListener('click', () => open3d());
-  $('tiles-toggle').addEventListener('change', e => { app.tiles = e.target.checked; app.map?.setTiles(app.tiles); });
-  if (OPTIONS.tiles === false) $('tiles-toggle').closest('label').hidden = true;
   for (const b of document.querySelectorAll('[data-world-view]')) {
     b.addEventListener('click', () => { app.host?.view(b.dataset.worldView, b.dataset.worldView === 'follow' ? store.get().selectedResident : undefined); renderFrame({ force: true }); });
   }

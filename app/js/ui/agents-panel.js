@@ -1,5 +1,5 @@
 // 탭 "AI 에이전트 협상": 탭 1의 AI 맞춤 추천을 네 에이전트가 어떻게 설득하고 양보해 정했는지만 보여 준다.
-//   ① 협상 조건 한 줄과 세 에이전트의 합의 만족도
+//   ① 협상 조건 한 줄과 세 에이전트의 만족도
 //   ② 핵심 설득 · 타협 대화(말풍선 4~5개). 이름과 수치는 지금 조건(기존 대여소 + 내 핀)에서 계산한 값이다.
 //   ③ 접어 둔 것: 라운드별 전체 발언
 // 목표 곳수를 내 핀으로 다 채웠으면 ②에 그 조합 전체에 대한 합동 총평과 개선 권고를 싣는다(③은 없다).
@@ -49,9 +49,9 @@ export function agentsPanel({ scenario, actions }) {
     const nego = scenario.negotiation, joint = scenario.joint, K = scenario.k, M = scenario.pins.length;
     let context = '', label = '', badges = '';
     if (nego) {
-      context = M ? `내가 지정한 핀 ${M}곳을 반영해 나머지 ${K - M}곳을 도출한 협상 과정` : `신규 대여소 ${K}곳 추천을 위한 4인 에이전트 협상 과정`;
+      context = M ? `내 핀 ${M}곳 반영 · 나머지 ${K - M}곳 협상 과정` : `${K}곳 선정 협상 과정`;
       if (nego.consensus.ids.length) {
-        label = '합의 만족도';
+        label = '만족도';
         badges = ADVOCATES.map(k => badge(k, pct(nego.consensus.satisfaction[k]))).join('');
       }
     } else if (joint) {
@@ -85,8 +85,7 @@ export function agentsPanel({ scenario, actions }) {
       </div>
       <p class="muted" id="llm-status" role="status" aria-live="polite">${esc(llm.status)}</p>` : '';
     section.querySelector('#log-body').innerHTML = `${tools}
-      ${result.rounds.map(r => `<details class="round" open data-round="${esc(r.id)}"><summary><b>${esc(r.title)}</b><span>${esc(r.lead)}</span></summary><div class="msgs">${r.messages.map(m => bubble(m, hasLlm && llm.show ? llm.texts.get(m.id) ?? null : null)).join('')}</div></details>`).join('')}
-      <p class="muted">후보 거점 ${fmt(result.candidates)}곳 중 ${fmt(result.pool_size)}곳 대상 · 신규 대여소 간 ${fmt(result.spacing_m)}m 이상 · 출발 초안 ${result.starts.length}개</p>`;
+      ${result.rounds.map(r => `<details class="round" open data-round="${esc(r.id)}"><summary><b>${esc(r.title)}</b><span>${esc(r.lead)}</span></summary><div class="msgs">${r.messages.map(m => bubble(m, hasLlm && llm.show ? llm.texts.get(m.id) ?? null : null)).join('')}</div></details>`).join('')}`;
   }
 
   // --- LLM으로 문장 다듬기(선택. 키는 ⓘ 모형·기준 창에서 넣는다) -----------------------------------

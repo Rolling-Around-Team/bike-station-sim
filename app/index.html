@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>따릉이 입지 시뮬레이터 · 멀티 AI 에이전트 탄소 감축</title>
+<title>따릉이 입지 시뮬레이터</title>
 <meta name="description" content="추가할 공공자전거 대여소 수를 정하고 원하는 자리에 핀을 찍으면, 나머지 자리를 네 AI 에이전트가 맞춤 추천하고 순 탄소 감축을 바로 보여 줍니다.">
 <meta name="theme-color" content="#1f4f43">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f4f43'/%3E%3Ccircle cx='10' cy='21' r='5' fill='none' stroke='%23cfe6c6' stroke-width='2.4'/%3E%3Ccircle cx='23' cy='21' r='5' fill='none' stroke='%23cfe6c6' stroke-width='2.4'/%3E%3Cpath d='M10 21l5-10h5l3 10M13 11h4' fill='none' stroke='%23cfe6c6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -16,12 +16,10 @@
 <header class="top">
   <div class="brand">
     <h1 id="app-title">따릉이 입지 시뮬레이터</h1>
-    <p id="app-subtitle">멀티 AI 에이전트 기반 공공자전거 대여소 입지 최적화 · 탄소 감축</p>
   </div>
   <nav class="districts" id="district-tabs" role="tablist" aria-label="자치구"></nav>
   <div class="top-actions">
-    <button type="button" class="top-btn" id="open-info" aria-haspopup="dialog" aria-label="모형·기준"><span aria-hidden="true">ⓘ</span><span class="w-wide">모형·기준</span><span class="w-narrow">기준</span></button>
-    <button type="button" class="top-btn" id="open-qr" aria-haspopup="dialog" aria-label="QR 시연"><span aria-hidden="true">📱</span><span class="w-wide">QR 시연</span><span class="w-narrow">QR</span></button>
+    <button type="button" class="top-btn" id="open-qr" aria-haspopup="dialog" aria-label="QR 체험"><span aria-hidden="true">📱</span><span class="w-wide">QR 체험</span><span class="w-narrow">QR</span></button>
   </div>
 </header>
 
@@ -34,7 +32,6 @@
         <button type="button" id="policy-asis" class="seg-btn" aria-pressed="false">설치 전</button>
         <button type="button" id="policy-tobe" class="seg-btn" aria-pressed="true">설치 후</button>
       </div>
-      <button type="button" id="candidates-toggle" class="tool-btn" aria-pressed="false" aria-label="후보 거점 보기">후보 거점 보기</button>
       <span class="toolbar-space"></span>
       <div class="world-tools" id="world-tools" hidden>
         <button type="button" data-world-view="overview">전체</button>
@@ -57,11 +54,7 @@
         <p class="building-status" id="world-building-status"></p>
       </div>
       <p class="stage-note" id="stage-note"></p>
-      <details class="map-legend" id="map-legend">
-        <summary>범례</summary>
-        <div id="map-legend-rows"></div>
-        <label class="legend-check"><input type="checkbox" id="tiles-toggle" checked> 온라인 배경지도</label>
-      </details>
+      <ul class="map-legend" id="map-legend" aria-label="범례"></ul>
       <aside class="resident-card" id="resident-card" aria-label="고른 주민" hidden></aside>
       <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     </div>

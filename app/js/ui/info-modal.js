@@ -1,6 +1,6 @@
 // 머리말 오른쪽의 두 창.
 //   ⓘ 모형·기준: 산정 기준 토글, 수단 선택 수식, 에이전트 심사 기준, 자료와 한계, LLM 연결(선택)
-//   📱 QR 시연: 배포 주소의 QR 코드와 접속 링크
+//   📱 QR 체험: 배포 주소의 QR 코드와 접속 링크
 // 평소 화면에는 결과만 두고, 근거와 고급 설정은 이 창 안에 모아 둔다.
 import { esc, fmt } from './panels.js';
 import { BASIS, BASIS_NOTE, BOUNDARY, BOUNDARY_NOTE, won } from './shared.js';
@@ -76,7 +76,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
       ${agent('mediator', `<ul><li><b>설치 적극 권장</b> 비추천이 없고 추천이 둘 이상입니다.</li><li><b>재검토 권고</b> 설치제한구역이거나 비추천이 둘 이상입니다.</li><li><b>위치 미세조정 권고</b> 그 밖의 경우입니다. 반경 ${fmt(c.alt_radius_m)}m 안에 판정이 더 좋은 후보 거점이 있으면 한 곳을 대안으로 알려 줍니다.</li></ul>`)}
       <h4>AI 맞춤 추천은 어떻게 정하나</h4>
       <p>기존 대여소와 내가 찍은 핀이 이미 설치되어 있다고 보고, 목표 수에서 내 핀을 뺀 나머지 자리를 정합니다. 내 핀에서 ${fmt(scenario.negotiator.pin_gap_m)}m 안의 후보지는 빼고, 추천끼리는 ${fmt(scenario.negotiator.spacing_m)}m 이상 띄웁니다.</p>
-      <p>세 에이전트가 각자의 잣대(전 과정 순감축 · 추가 이용 · 처리 상한을 넣은 순감축)만으로 고른 단독안을 100%로 놓고, 어떤 조합이 각자에게 몇 %를 주는지(만족도)를 잽니다. 정책조정 에이전트는 가장 낮은 만족도가 가장 높아지는 조합을 추천으로 확정합니다.</p>`;
+      <p>세 에이전트가 각자의 기준(전 과정 순감축 · 추가 이용 · 처리 상한을 넣은 순감축)만으로 고른 단독안을 100%로 놓고, 어떤 조합이 각자에게 몇 %를 주는지(만족도)를 잽니다. 정책조정 에이전트는 가장 낮은 만족도가 가장 높아지는 조합을 추천으로 확정합니다.</p>`;
   }
 
   function sourcesHtml() {
@@ -171,7 +171,7 @@ export function createInfoModal({ store, getApp, onLlmChange, llm = true }) {
   };
 }
 
-/** QR 시연 창. image: QR 그림 파일 주소, url: 배포 주소 */
+/** QR 체험 창. image: QR 그림 파일 주소, url: 배포 주소 */
 export function createQrModal({ url, image }) {
   let dialog = null;
   function build() {

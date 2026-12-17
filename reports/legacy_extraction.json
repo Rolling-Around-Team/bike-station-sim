@@ -23,7 +23,7 @@
   "register_height_review": "건축물대장 높이 검토 표시(원자료 높이로 그림)"
  },
  "file_count": 109,
- "total_bytes": 18033214,
+ "total_bytes": 18033200,
  "files": [
   {
    "path": "assets/characters/female.glb",
@@ -999,8 +999,8 @@
   },
   {
    "path": "world3d/world3d.observation-v2.js",
-   "bytes": 94580,
-   "sha256": "7c7877eee42ca3ebfd664d20d5b7d24f08c251620787ebb60f472633a42d36e9",
+   "bytes": 94566,
+   "sha256": "007c83c6843dd3d77ed282b3a2c80c07e4f7fd04c4d3ec31bdf7abb6fcaf85ef",
    "source": "legacy_sim/dist/candidate/r20261005-2019/world3d.observation-v2.js",
    "source_sha256": "e60dd7212f1f353c751e1d75d66a4e29d035f96e7a5c56e5fb73a5f4df0abca8",
    "modified": true,

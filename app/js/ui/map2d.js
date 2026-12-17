@@ -6,6 +6,7 @@
 // - 타일 서버가 닿지 않아도 읽히도록 자체 바탕(주요 도로·수역·녹지·경계)을 타일 아래에 깔아 둔다.
 import { residentAt, MODE_LABEL } from '../world/day-builder.js';
 import { outerRings, createShapeIndex } from '../engine/shape.js';
+import { CATEGORY_LABEL, residentWho } from './labels.js';
 
 const L = globalThis.L;
 
@@ -188,8 +189,10 @@ export function createMap2D(container, district, handlers = {}) {
     if (candidateMarkers.length) return;
     for (const c of district.candidates) {
       const marker = L.circleMarker([c.lat, c.lon], { renderer: canvas, ...candidateStyle(), bubblingMouseEvents: false });
-      const where = [c.category, !c.admin_dong || c.admin_dong === '해당없음' ? '' : c.admin_dong].filter(Boolean).map(esc).join(' · ');
-      marker.bindTooltip(() => `후보 거점 · ${esc(c.name)}<br><small>${where}${Number.isFinite(c.nearest_existing_m) ? `${where ? ' · ' : ''}기존 대여소와 ${Math.round(c.nearest_existing_m)}m` : ''}</small>`, { direction: 'top' });
+      marker.bindTooltip(() => {
+        const where = [CATEGORY_LABEL[c.category] ?? c.category, !c.admin_dong || c.admin_dong === '해당없음' ? '' : c.admin_dong].filter(Boolean).map(esc).join(' · ');
+        return `설치 후보지 · ${esc(c.name)}${where ? `<br><small>${where}</small>` : ''}`;
+      }, { direction: 'top' });
       marker.on('click', () => handlers.onCandidateClick?.(c));
       marker.addTo(candidateLayer);
       candidateMarkers.push(marker);
@@ -265,7 +268,7 @@ export function createMap2D(container, district, handlers = {}) {
   const residentLayer = L.layerGroup().addTo(map);
   const residentMarkers = new Map();
   let day = null, time = 480, selectedResident = null, emphasis = new Map(), riderKey = '';
-  const MOVING_TEXT = { walk: '걸어서 이동 중', private_bicycle: '개인 자전거로 이동 중', shared_bicycle: '따릉이로 이동 중', car: '승용차로 이동 중', public_transport: '대중교통으로 이동 중' };
+  const MOVING_TEXT = { walk: '도보로 이동 중', private_bicycle: '개인 자전거로 이동 중', shared_bicycle: '따릉이로 이동 중', car: '승용차로 이동 중', public_transport: '대중교통으로 이동 중' };
   const PHASE_TEXT = { rent: '대여소에서 따릉이를 빌리는 중', push: '따릉이를 반납하는 중' };
   function stateText(r) {
     const s = day ? residentAt(day, r, time) : null;
@@ -277,8 +280,10 @@ export function createMap2D(container, district, handlers = {}) {
   const residentIcon = L.divIcon({ className: 'res-anchor', html: residentBadge('stationary'), iconSize: [0, 0], iconAnchor: [0, 0] });
   for (const r of district.residents) {
     const marker = L.marker(latlng(r.home), { icon: residentIcon, keyboard: false, bubblingMouseEvents: false });
-    marker.bindPopup(() => handlers.residentInfo?.(r.id) || `<b>주민 ${esc(r.id)}</b><br>${esc(stateText(r))}`, { className: 'pop-box', maxWidth: 250, minWidth: 176, autoPan: false, offset: [0, -12] });
-    marker.bindTooltip(() => `주민 ${esc(r.id)} · ${esc(stateText(r))}`, { direction: 'top', offset: [0, -12] });
+    // 마우스를 올렸을 때의 한 줄: '35세 남성 · 공항동'(프로필이 없으면 '30대 남성')
+    const who = [residentWho(r), r.profile?.dong].filter(Boolean).map(esc).join(' · ');
+    marker.bindPopup(() => handlers.residentInfo?.(r.id) || `<b>${who}</b><br>${esc(stateText(r))}`, { className: 'pop-box', maxWidth: 275, minWidth: 176, autoPan: false, offset: [0, -12] });
+    marker.bindTooltip(who, { direction: 'top', offset: [0, -12] });
     // 말풍선 여닫기는 Leaflet이 먼저 처리한다. 열렸으면 고른 주민으로, 닫혔으면 고르지 않은 상태로 맞춘다.
     marker.on('click', () => { if (marker.isPopupOpen()) handlers.onSelectResident?.(r.id); });
     marker.on('popupopen', () => marker.closeTooltip());
@@ -369,7 +374,7 @@ export function createMap2D(container, district, handlers = {}) {
         }
       }
     }
-    L.circleMarker(latlng(r.home), { renderer: canvas, interactive: false, radius: 6, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1 }).bindTooltip('집(가상 배정 지점)').addTo(routeLayer);
+    L.circleMarker(latlng(r.home), { renderer: canvas, interactive: false, radius: 6, color: '#111', weight: 2, fillColor: '#fff', fillOpacity: 1 }).bindTooltip('출발지').addTo(routeLayer);
     L.circleMarker(latlng(r.place), { renderer: canvas, interactive: false, radius: 6, color: '#111', weight: 2, fillColor: '#ffd75e', fillOpacity: 1 }).bindTooltip(esc(r.place_name ?? '목적지')).addTo(routeLayer);
   }
 

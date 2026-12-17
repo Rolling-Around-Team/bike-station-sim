@@ -43,8 +43,8 @@ export function pinWhy(review, criteria = {}) {
     const byStation = Number.isFinite(f.nearest_station_m) && f.nearest_station_m < (criteria.duplicate_m ?? Infinity);
     return byStation ? `기존 대여소와 ${fmt(f.nearest_station_m)}m · 중복 투자` : `다른 핀과 ${fmt(f.nearest_pin_m)}m · 중복 투자`;
   }
-  if (!(s.trips > 0)) return '대여소가 가까워지는 표본 주민 없음';
-  return `추가 이용 하루 ${fmt(s.trips_per_day, s.trips_per_day < 10 ? 1 : 0)}건 · 승용차 대체 ${fmt(s.car_share_pct, 1)}% · 전 과정 ${tons(s.lca_t)}`;
+  if (!(s.trips > 0)) return '대여소가 가까워지는 주민 없음';
+  return `추가 이용 하루 ${fmt(s.trips_per_day, s.trips_per_day < 10 ? 1 : 0)}건 · 승용차 전환 ${fmt(s.car_share_pct, 1)}% · 제조·수리 포함 ${tons(s.lca_t)}`;
 }
 
 /** 핀 하나의 심사 카드 네 장(탄소감축 · 교통복지 · 예산효율 · 정책조정) */
@@ -57,14 +57,12 @@ export function reviewCards(review) {
       ${v.warn && v.hard !== 'duplicate' ? `<span class="rv-warn">${esc(v.warn)}</span>` : ''}
     </article>`;
   };
-  const m = review.mediator, a = AGENTS.mediator, alt = m.alternative;
+  const m = review.mediator, a = AGENTS.mediator;
   return `<div class="review-list">
     ${ADVOCATES.map(advocate).join('')}
     <article class="rv rv-final decision-${esc(m.key)}" data-agent="mediator" style="--a:${a.color};--ai:${a.ink}">
       <header><span class="avatar" aria-hidden="true">${esc(a.initial)}</span><b>${esc(a.name)}</b>${decisionBadge(m)}</header>
       <p>${esc(m.reason)}</p>
-      ${alt ? `<div class="rv-alt"><span><b>대안 거점</b> ${esc(alt.label)} <small>· 약 ${Math.round(alt.dist_m)}m</small></span>${marksInline(alt.marks)}
-        <span class="rv-alt-actions"><button type="button" class="ghost" data-alt-view>지도에서 보기</button><button type="button" class="ghost" data-alt-move>핀을 이 자리로 옮기기</button></span></div>` : ''}
     </article>
   </div>`;
 }

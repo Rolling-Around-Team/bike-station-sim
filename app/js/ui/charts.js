@@ -36,11 +36,13 @@ export function installChartTips(root) {
  * 워터폴: steps = [{no, label, value, kind: 'gain' | 'loss' | 'total', final}]
  * gain·loss는 앞 단계의 누계에서 이어지고, total은 0에서 누계까지 그린다(value는 쓰지 않는다).
  * 막대 위에는 부호가 붙은 값(+ − =)을, 아래에는 번호와 이름을 적는다. final인 합계가 0 아래면 굵은 빨강으로 그린다.
+ * 단위(unit)는 막대의 설명 상자에만 쓴다. 그림 밖의 카드 제목이 단위를 적는다.
  */
 export function waterfallChart(steps, { unit = 't', title = '', compact = false } = {}) {
   // compact: 좁은 화면용. 그림 폭을 줄여 글자가 실제 크기에 가깝게 보이게 한다.
+  // 넓은 화면의 그림은 낮게 그린다(옆 패널의 첫 화면에 그래프와 표가 스크롤 없이 다 들어오게).
   const lines = Math.max(...steps.map(s => s.label.split('\n').length));
-  const W = compact ? 350 : 520, top = 24, bottom = 22 + lines * 13, H = (compact ? 178 : 184) + bottom, left = compact ? 36 : 44, right = compact ? 6 : 12;
+  const W = compact ? 336 : 480, top = 16, bottom = 20 + lines * 12, H = (compact ? 170 : 122) + bottom, left = compact ? 36 : 44, right = compact ? 6 : 12;
   let running = 0;
   const bars = steps.map(s => {
     if (s.kind === 'total') return { ...s, from: 0, to: running };
@@ -52,7 +54,7 @@ export function waterfallChart(steps, { unit = 't', title = '', compact = false 
   let lo = Math.min(...values), hi = Math.max(...values);
   if (hi - lo < 1e-9) { hi = lo + 1; }
   const pad = (hi - lo) * 0.16;
-  lo -= lo < 0 ? pad : 0; hi += pad;
+  lo -= lo < 0 ? pad * 1.5 : 0; hi += pad;                       // 0 아래 합계의 값 라벨은 막대 밑에 적으므로 아래 여백을 더 둔다(번호 줄과 붙지 않게)
   const y = v => top + (hi - v) / (hi - lo) * (H - top - bottom);
   const slot = (W - left - right) / bars.length, bw = Math.min(58, slot * 0.6);
   // 눈금선은 막대가 닿는 범위 안에만 긋는다. 맨 위·맨 아래 여백은 값 라벨이 놓이는 자리다.
@@ -78,10 +80,9 @@ export function waterfallChart(steps, { unit = 't', title = '', compact = false 
     out += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="${b.final ? 14 : 12.5}" font-weight="${b.final ? 750 : 650}" fill="${deficit ? TONE.totalNeg : INK}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${esc(text)}</text>`;
     if (i < bars.length - 1) out += `<line x1="${x0 + bw}" x2="${cx + slot - bw / 2}" y1="${y(b.to)}" y2="${y(b.to)}" stroke="#aab3ae" stroke-width="1" stroke-dasharray="2 2"/>`;
     const names = b.label.split('\n');
-    out += `<text x="${cx}" y="${H - bottom + 17}" text-anchor="middle" font-size="12" font-weight="750" fill="${color}">${esc(b.no ?? '')}</text>`;
-    names.forEach((line, k) => { out += `<text x="${cx}" y="${H - bottom + 31 + k * 13}" text-anchor="middle" font-size="11" fill="${INK2}">${esc(line)}</text>`; });
+    out += `<text x="${cx}" y="${H - bottom + 15}" text-anchor="middle" font-size="12" font-weight="750" fill="${color}">${esc(b.no ?? '')}</text>`;
+    names.forEach((line, k) => { out += `<text x="${cx}" y="${H - bottom + 28 + k * 12}" text-anchor="middle" font-size="11" fill="${INK2}">${esc(line)}</text>`; });
   });
-  out += `<text x="${left - 34}" y="12" font-size="11" fill="${INK2}">${esc(unit)}</text>`;
   return svg(W, H, out, title || '순감축 워터폴');
 }
 

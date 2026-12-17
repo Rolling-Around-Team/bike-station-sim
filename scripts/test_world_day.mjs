@@ -136,7 +136,7 @@ for (const entry of config.districts) {
   check('no_routes.same_riders_and_timetable_as_with_routes', riders.map(x => x.id).join() === withRoutes.days.riders.map(x => x.id).join() && daySignature(tobe) === daySignature(withRoutes.days.tobe), null);
 }
 
-check('playback.speeds_from_1x_to_60x', [1, 10, 30, 60].every(v => SPEEDS.some(s => s.value === v)) && DEFAULT_SPEED === 60, SPEEDS.map(s => s.value));
+check('playback.speeds_from_1x_to_60x_default_20x', [1, 10, 20, 30, 60].every(v => SPEEDS.some(s => s.value === v)) && DEFAULT_SPEED === 20 && SPEEDS.every(s => !/추천/.test(s.label)), SPEEDS.map(s => s.value));
 
 const failed = checks.filter(c => !c.ok);
 const report = { passed: failed.length === 0, total: checks.length, failed: failed.length, summaries, checks };

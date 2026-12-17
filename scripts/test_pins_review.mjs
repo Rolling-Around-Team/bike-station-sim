@@ -222,7 +222,7 @@ for (const entry of config.districts) {
       && DECISIONS.includes(r.mediator.key) && r.mediator.reason.length > 10 && r.id && r.label && Number.isFinite(r.solo.lca_t) && Number.isFinite(r.solo.trips));
     check(`${tag}.review_wellformed`, wellFormed && texts.every(t => t && !FORBIDDEN.test(t)), { pins: reviews.length, ms: Number(ms.toFixed(1)), bad_text: texts.filter(t => !t || FORBIDDEN.test(t)).slice(0, 2) });
     const stationReview = reviews.find(r => r.place.station && r.place.station.dist < scenario.reviewer.criteria.duplicate_m && !r.place.zone);
-    check(`${tag}.review_duplicate_with_existing_station_is_X`, !stationReview || (stationReview.verdicts.budget.mark === 'X' && stationReview.verdicts.budget.hard === 'duplicate' && /중복 투자 경고/.test(stationReview.verdicts.budget.reason)),
+    check(`${tag}.review_duplicate_with_existing_station_is_X`, !stationReview || (stationReview.verdicts.budget.mark === 'X' && stationReview.verdicts.budget.hard === 'duplicate' && /^기존 대여소 '.+'[과와] [0-9,]+m로 너무 가까워/.test(stationReview.verdicts.budget.reason)),
       stationReview ? { dist_m: Math.round(stationReview.place.station.dist), budget: stationReview.verdicts.budget.mark } : { skipped: 'no pin near a station' });
     if (twin.ok) {
       const a = reviews[reviews.length - 1], b = reviews[reviews.length - 2];
