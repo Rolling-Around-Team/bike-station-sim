@@ -1,0 +1,14 @@
+{
+  "district_name": "광진구",
+  "population_13_plus": 311214,
+  "reference_year": 2026,
+  "_population_source": "행정안전부 주민등록 인구통계, 2026년 11월, 광진구. 전체 330311명에서 0~12세 합계 차감. 외국인 미포함.",
+  "_source_notes": {
+    "facilities": "© OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright. 따릉이 대여소: 서울특별시 공개 데이터.",
+    "administrative_boundaries": "통계청 SGIS (공공누리 제1유형), vuski/admdongkor 2026-07-01 가공 (CC BY 4.0), https://github.com/vuski/admdongkor",
+    "population": "행정안전부 주민등록인구통계 2026년 11월, https://jumin.mois.go.kr/",
+    "workplace_weights": "2024년 기준 서울시 사업체조사, 산업대분류별 구·동별 현황, 45쪽",
+    "trip_times": "2021 국가교통조사서 전국여객 O/D 조사, 표 4-18, https://www.ktdb.go.kr/DATA/pblcte/20230918043530447.pdf#page=175",
+    "simulation": "개별 주소·시각은 가상 배정. 이동수단은 시뮬레이션용 설정이며 광진구 실측 비율이 아님."
+  }
+}
