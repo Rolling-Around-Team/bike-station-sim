@@ -1,0 +1,18 @@
+{
+  "district_name": "양천구",
+  "population_13_plus": 384805,
+  "reference_year": 2026,
+  "_reference_date": "2026-11-30",
+  "_population_source": "행정안전부 행정동별 연령별 인구현황 (전체, 계, 13세~100세 이상)",
+  "_population_url": "https://jumin.mois.go.kr/ageStatMonth.do",
+  "seoul_survey_2023_ttareungi": {
+    "n": 1652,
+    "ttareungi_pct": 11.41
+  },
+  "commute_bike_share_pct": {
+    "2023": 0.81,
+    "2024": 1.65,
+    "2025": 1.16
+  },
+  "_survey_source": "https://data.seoul.go.kr/dataList/OA-15564/F/1/datasetView.do"
+}

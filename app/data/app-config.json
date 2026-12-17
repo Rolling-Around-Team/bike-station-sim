@@ -16,16 +16,14 @@
       "id": "yangcheon",
       "name": "양천구",
       "sgg_code": "11470",
-      "boundary_of": "양천구",
-      "status": "sample",
+      "status": "ready",
       "world3d": false
     },
     {
       "id": "gwangjin",
       "name": "광진구",
       "sgg_code": "11215",
-      "boundary_of": "광진구",
-      "status": "sample",
+      "status": "ready",
       "world3d": false
     },
     {
