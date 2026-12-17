@@ -138,14 +138,15 @@ BEFORE_FLOW = {"before_hides_new_stations_and_rings", "before_banner_is_current_
 BEFORE_OTHER = {"first.single_before_after_control", "url.policy=asis", "3d.before_after_works_in_3d", "3d.same_resident_before_install_uses_usual_mode"}
 # 목표 대여소 수(숫자 입력칸 하나)와, 걷어 낸 조작기 · 화면이 정말 없는지
 TARGET_FLOW = {"first_k_default_all_recs_on", "k_input_sets_target_everywhere", "k_input_corrects_out_of_range", "k_grows_when_pin_added_at_target", "k_lower_bound_is_my_pin_count",
-               "k_above_pins_brings_recs_back_following_the_switch", "no_sliders_plan_buttons_or_tables", "four_zones_only_in_order", "one_line_banner", "reset_returns_to_first_state"}
+               "k_above_pins_brings_recs_back_following_the_switch", "no_sliders_plan_buttons_or_tables", "four_zones_only_in_order", "one_line_banner", "reset_returns_to_first_state",
+               "mobile_first_screen_kpis_and_pin_button"}
 TARGET_OTHER = {"first.single_number_input_sets_target", "first.no_sliders_or_quick_buttons", "first.starts_with_k_default_and_all_recs_on", "first.toolbar_has_only_view_controls",
-                "first.single_pin_button", "first.one_line_banner", "first.four_zones_in_order", "url.k=10", "url.k=99", "url.k=3&recs=off"}
+                "first.single_pin_button", "first.one_line_banner", "first.four_zones_in_order", "first.place_panel_fits_without_scrolling", "url.k=10", "url.k=99", "url.k=3&recs=off"}
 # 나머지 추천 카드의 스위치 · 지도 카메라 · 실시간 수치
 REC_FLOW = {"rec_cards_number_name_switch_and_tags_only", "map_numbers_match_rec_cards", "first_pin_makes_pins_the_base_and_recs_wait_off", "recs_avoid_my_pin_and_existing_stations",
             "rec_switch_on_zooms_in_off_returns_and_numbers_match", "rec_switches_accumulate_and_numbers_match", "all_switch_keeps_whole_district", "all_on_stays_when_pin_added",
             "my_pins_fill_target_shows_done_line", "zero_new_stations_state_is_clean", "five_step_carbon_flow", "carbon_steps_add_up", "carbon_steps_equal_engine", "kpi_matches_engine",
-            "net_emission_flag_is_red_when_lca_negative", "positive_lca_shows_green_flag", "tiny_net_values_keep_a_visible_digit"}
+            "net_emission_flag_is_red_when_lca_negative", "positive_lca_shows_no_flag", "tiny_net_values_keep_a_visible_digit"}
 REC_OTHER = {"first.rec_cards_two_columns_all_on", "first.two_kpi_cards", "3d.rec_switch_moves_3d_camera", "3d.numbers_follow_switch_in_3d"}
 AGENTS_PREFIX = ("agents_tab_", "full_log_", "site_link_", "joint_review_")
 PIN_FLOW_EXTRA = {"outside_boundary_blocked_with_toast"}
@@ -181,7 +182,7 @@ def toggle_table(checks: list, district: str) -> list:
     rows = [t for t in trace if t.get("pass") == "한 곳씩"]
     if not rows:
         return []
-    out = ["| 카드 | 조작 | 지도 확대 수준 | 지도 위치 | 화면의 5단계 값(①~⑤, tCO₂/년) | 엔진 값과 |", "|---:|---|---:|---|---|---|"]
+    out = ["| 카드 | 조작 | 지도 확대 수준 | 지도 위치 | 화면의 5단계 값(①~⑤, 톤/년) | 엔진 값과 |", "|---:|---|---:|---|---|---|"]
     for t in rows:
         where = f"그 후보지(거리 {t['to_site_m']:.0f}m)" if t["action"] == "ON" and t["at_site"] else "구 전체 보기" if t["action"] == "OFF" and t["at_home"] else "어긋남"
         shown = " · ".join(f"{float(v):.4f}" for v in t["steps_shown"])
@@ -307,14 +308,14 @@ def main() -> int:
         L.append("")
         L.append(f"- 자치구 {len(rb['districts'])}곳({', '.join(rb['districts'])})을 넓은 화면과 휴대폰 화면에서 각각 처음부터 끝까지 조작: "
                  f"넓은 화면 {count(rc, lambda i: i.startswith('d.'))[0]}건, 휴대폰 화면 {count(rc, lambda i: i.startswith('m.'))[0]}건 → 실패 {count(rc, lambda i: i.startswith(('d.', 'm.')))[1]}건")
-        L.append(f"- 첫 화면(2D 지도 · 08:00 · 세 탭 · 경계 밖 가림 · 범례 접힘 등) {first_total}건 → 실패 {first_bad}건. QR 창 · 모형·기준 창을 여는 자리가 없는지 · 산정 기준 주소 인자 {modal_total}건 → 실패 {modal_bad}건")
-        L.append(f"- 설치 전 전환(신규 대여소 · 내 핀 · 접근 단축 테두리가 사라지고 지도 왼쪽 위 한 줄이 '현재 운영 기준 · 기존 N곳'으로 바뀌는지) {asis_total}건 → 실패 {asis_bad}건")
+        L.append(f"- 첫 화면(2D 지도 · 08:00 · 세 탭 · 경계 밖 가림 · 한 줄 범례 등) {first_total}건 → 실패 {first_bad}건. QR 창 · 모형·기준 창을 여는 자리가 없는지 · 산정 기준 주소 인자 {modal_total}건 → 실패 {modal_bad}건")
+        L.append(f"- 설치 전 전환(신규 대여소 · 내 핀 · 접근 단축 테두리가 사라지고 지도 왼쪽 위 한 줄이 '대여소 N곳'(기존 대여소 수)으로 바뀌는지) {asis_total}건 → 실패 {asis_bad}건")
         L.append(f"- 목표 대여소 수(숫자 입력칸 하나, 1~10곳): 슬라이더 · 빠른 선택 단추 · 입지안 고르기 · 비교 표 · 겹치는 핀 찍기 단추가 없는지, 범위 밖 입력 보정, "
                  f"내 핀 수가 하한이고 목표를 채운 뒤 핀을 더 찍으면 따라 늘어나는지, 초기화 {k_total}건 → 실패 {k_bad}건")
         L.append(f"- 내 핀(누른 자리에 놓이는지 · 경계 밖 막기 · 최대 10곳 · 삭제 · 끌어 옮기기 · 찍으면 상세 심사가 펼쳐지고 핀 카드로 접고 펼치며 지도 이동)과 네 에이전트의 O/△/X 심사 {pin_total}건 → 실패 {pin_bad}건")
         L.append(f"- 나머지 추천 카드(내 핀 · 기존 대여소 200m 회피, 켜면 그 동네로 확대 · 끄면 구 전체 보기, '전체 켜기'는 구 전체 보기 유지)와 "
-                 f"켜고 끌 때마다 탄소 감축 5단계 · 핵심 숫자가 엔진 값과 글자 그대로 같은지 {rec_total}건 → 실패 {rec_bad}건")
-        L.append(f"- 협상 탭(조건 한 줄 · 합의 만족도 · 설득 대화 4~5개 · 접어 둔 전체 기록, 조절기 · 표 · 이동 단추가 없는지, 목표를 핀으로 다 채웠을 때 합동 총평) {ag_total}건 → 실패 {ag_bad}건")
+                 f"켜고 끌 때마다 탄소 감축 과정 5단계 · 핵심 숫자가 엔진 값과 글자 그대로 같은지 {rec_total}건 → 실패 {rec_bad}건")
+        L.append(f"- 협상 탭(조건 한 줄 · 만족도 · 설득 대화 4~5개 · 접어 둔 전체 기록, 조절기 · 표 · 이동 단추가 없는지, 목표를 핀으로 다 채웠을 때 합동 총평) {ag_total}건 → 실패 {ag_bad}건")
         L.append(f"- 화면에 한 번이라도 그려진 글자 {ph.get('strings', 0):,}개({ph.get('characters', 0):,}자)에서 개발용 · 발표용 문구, 조작 설명 문구, 걷어 낸 조작기 이름 {ph.get('hits', 0)}건"
                  + (f" (편의점 이름에 든 '○편' {ph['storeNames']}건은 금지 문구가 아니어서 따로 셌다)" if ph.get("storeNames") else ""))
         L.append("")
