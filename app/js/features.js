@@ -3,6 +3,7 @@
 // 지도 위 [설치 전 | 설치 후]는 지도가 보여 주는 시점일 뿐이고, 배치를 바꾸는 동작은 언제나 '설치 후'로 넘긴다.
 import { createScenario, PIN_MAX, K_DEFAULT } from './scenario.js';
 import { placePanel } from './ui/place-panel.js';
+import { carbonPanel } from './ui/carbon-panel.js';
 import { agentsPanel } from './ui/agents-panel.js';
 import { DECISION_MARK } from './ui/review-cards.js';
 import { esc, fmt } from './ui/panels.js';
@@ -165,7 +166,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     note.dataset.state = post ? 'tobe' : 'asis';
     note.removeAttribute('title');
     const added = post ? pins + recs : 0;
-    note.innerHTML = added > 0 ? `<b>대여소 ${fmt(base)} → ${fmt(base + added)}곳</b>` : `<b>대여소 ${fmt(base)}곳</b>`;
+    note.innerHTML = `<span>대여소</span> <b>${added > 0 ? `${fmt(base)} → ${fmt(base + added)}` : fmt(base)}곳</b>`;
   }
 
   function renderToolbar() {
@@ -360,6 +361,7 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
   const place = placePanel({ scenario, store, actions });
   const agents = agentsPanel({ scenario, store, actions });
   app.panels.register(place);
+  app.panels.register(carbonPanel({ scenario, store }));
   app.panels.register(agents);
 
   const unsubscribe = store.subscribe((state, changed) => {

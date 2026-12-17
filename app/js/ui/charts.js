@@ -1,10 +1,10 @@
 // 작은 SVG 차트 도구. 외부 라이브러리 없이 그린다.
 // 원칙: 얇은 막대, 값은 막대 옆에 직접 표기, 색만으로 구분하지 않기(부호·이름을 글자로 적는다), 표로 보기 제공.
-import { esc, fmt, fmtFine } from './panels.js';
+import { esc, fmt } from './panels.js';
 
 const INK = '#16211d', INK2 = '#47544f', GRID = '#e3e8e4';
-// 워터폴의 색: 더하는 것(파랑) · 빼는 것(황토) · 합계(초록, 0 아래면 빨강). 색만으로 읽지 않게 번호와 부호를 글자로 같이 적는다.
-export const TONE = { gain: '#2a78d6', loss: '#b58900', totalPos: '#15734f', totalNeg: '#c0392b' };
+// 탄소 감축 다섯 단계의 색: 더하는 것(파랑) · 빼는 것(황토) · 합계(초록, 0 아래면 빨강). 색만으로 읽지 않게 번호와 부호를 글자로 같이 적는다.
+export const TONE = { gain: '#2a78d6', loss: '#b58900', totalPos: '#15734f', totalSub: '#5b9c84', totalNeg: '#c0392b' };
 
 const svg = (w, h, body, label) => `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
 const tip = text => ` data-tip="${esc(text)}"`;
@@ -30,60 +30,6 @@ export function installChartTips(root) {
   root.addEventListener('pointermove', show);
   root.addEventListener('pointerdown', show);
   root.addEventListener('pointerleave', () => { tipBox.hidden = true; });
-}
-
-/**
- * 워터폴: steps = [{no, label, value, kind: 'gain' | 'loss' | 'total', final}]
- * gain·loss는 앞 단계의 누계에서 이어지고, total은 0에서 누계까지 그린다(value는 쓰지 않는다).
- * 막대 위에는 부호가 붙은 값(+ − =)을, 아래에는 번호와 이름을 적는다. final인 합계가 0 아래면 굵은 빨강으로 그린다.
- * 단위(unit)는 막대의 설명 상자에만 쓴다. 그림 밖의 카드 제목이 단위를 적는다.
- */
-export function waterfallChart(steps, { unit = 't', title = '', compact = false } = {}) {
-  // compact: 좁은 화면용. 그림 폭을 줄여 글자가 실제 크기에 가깝게 보이게 한다.
-  // 넓은 화면의 그림은 낮게 그린다(옆 패널의 첫 화면에 그래프와 표가 스크롤 없이 다 들어오게).
-  const lines = Math.max(...steps.map(s => s.label.split('\n').length));
-  const W = compact ? 336 : 480, top = 16, bottom = 20 + lines * 12, H = (compact ? 170 : 122) + bottom, left = compact ? 36 : 44, right = compact ? 6 : 12;
-  let running = 0;
-  const bars = steps.map(s => {
-    if (s.kind === 'total') return { ...s, from: 0, to: running };
-    const from = running;
-    running += s.value;
-    return { ...s, from, to: running };
-  });
-  const values = bars.flatMap(b => [b.from, b.to]).concat(0);
-  let lo = Math.min(...values), hi = Math.max(...values);
-  if (hi - lo < 1e-9) { hi = lo + 1; }
-  const pad = (hi - lo) * 0.16;
-  lo -= lo < 0 ? pad * 1.5 : 0; hi += pad;                       // 0 아래 합계의 값 라벨은 막대 밑에 적으므로 아래 여백을 더 둔다(번호 줄과 붙지 않게)
-  const y = v => top + (hi - v) / (hi - lo) * (H - top - bottom);
-  const slot = (W - left - right) / bars.length, bw = Math.min(58, slot * 0.6);
-  // 눈금선은 막대가 닿는 범위 안에만 긋는다. 맨 위·맨 아래 여백은 값 라벨이 놓이는 자리다.
-  const all = niceTicks(lo, hi, 4), digits = tickDigits(all);
-  const dataLo = Math.min(...values), dataHi = Math.max(...values);
-  const ticks = all.filter(t => t === 0 || (t >= dataLo && t <= dataHi));
-  const zeroY = y(0);
-  const crossesZero = at => zeroY >= at - 12 && zeroY <= at + 3;   // 기준선(0)이 라벨 글자를 가로지르는가
-  let out = '';
-  for (const t of ticks) out += `<line x1="${left}" x2="${W - right}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? '#75817c' : GRID}" stroke-width="${t === 0 ? 1.2 : 1}"/><text x="${left - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="${INK2}">${tickText(t, digits)}</text>`;
-  bars.forEach((b, i) => {
-    const cx = left + slot * (i + 0.5), x0 = cx - bw / 2;
-    const y0 = y(Math.max(b.from, b.to)), y1 = y(Math.min(b.from, b.to));
-    const isTotal = b.kind === 'total', shown = isTotal ? b.to : b.value, deficit = isTotal && b.to < 0;
-    const color = isTotal ? (deficit ? TONE.totalNeg : TONE.totalPos) : b.kind === 'gain' ? TONE.gain : TONE.loss;
-    const sign = isTotal ? '=' : b.kind === 'gain' ? '+' : '−';
-    const amount = fmtFine(Math.abs(shown), 1);
-    const text = `${sign} ${isTotal && shown < 0 && /[1-9]/.test(amount) ? '−' : ''}${amount}`;
-    // 값 라벨은 막대 위에 적는다. 0 아래 합계는 막대 끝(아래)에, 0 바로 밑에서 시작하는 막대는 기준선과 겹치지 않게 아래에 적는다.
-    const above = y0 - 6, below = y1 + 15;
-    const labelY = deficit || (!isTotal && crossesZero(above) && !crossesZero(below)) ? below : above;
-    out += `<rect x="${x0}" y="${y0}" width="${bw}" height="${Math.max(2, y1 - y0)}" rx="4" fill="${color}"${isTotal && !b.final ? ' fill-opacity="0.72"' : ''}${tip(`${b.no ?? ''} ${b.label.replace(/\n/g, ' ')}: ${sign === '−' || shown < 0 ? '−' : ''}${fmt(Math.abs(shown), 2)} ${unit}`)}/>`;
-    out += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="${b.final ? 14 : 12.5}" font-weight="${b.final ? 750 : 650}" fill="${deficit ? TONE.totalNeg : INK}" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">${esc(text)}</text>`;
-    if (i < bars.length - 1) out += `<line x1="${x0 + bw}" x2="${cx + slot - bw / 2}" y1="${y(b.to)}" y2="${y(b.to)}" stroke="#aab3ae" stroke-width="1" stroke-dasharray="2 2"/>`;
-    const names = b.label.split('\n');
-    out += `<text x="${cx}" y="${H - bottom + 15}" text-anchor="middle" font-size="12" font-weight="750" fill="${color}">${esc(b.no ?? '')}</text>`;
-    names.forEach((line, k) => { out += `<text x="${cx}" y="${H - bottom + 28 + k * 12}" text-anchor="middle" font-size="11" fill="${INK2}">${esc(line)}</text>`; });
-  });
-  return svg(W, H, out, title || '순감축 워터폴');
 }
 
 /**

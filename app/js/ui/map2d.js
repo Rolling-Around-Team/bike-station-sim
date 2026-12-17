@@ -13,9 +13,9 @@ const L = globalThis.L;
 export const MODE_COLOR = {
   walk: '#7a5cc7', private_bicycle: '#c98500', shared_bicycle: '#12996a', car: '#e2572b', public_transport: '#2a78d6', stationary: '#8b9096',
 };
-export const MAP_COLOR = { boundary: '#2f3a35', dong: '#9aa59f', station: '#5d6b66', candidate: '#3d6f8f', pin: '#b0126f', recommend: '#6250d6', road: '#ffffff', roadEdge: '#c9cfcb', water: '#bcd8e6', green: '#dcebd2', mask: '#f3f5f3' };
+export const MAP_COLOR = { boundary: '#9aa7b4', dong: '#cfd8e1', station: '#8492a0', candidate: '#3d6f8f', pin: '#b0126f', recommend: '#1f4f43', road: '#dbe2e9', roadEdge: '#cbd4dd', water: '#d3dee9', green: '#e7ecec', mask: '#e9edf1' };
 const COLOR = MAP_COLOR;
-const MASK_OPACITY = 0.72;
+const MASK_OPACITY = 0.9;
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const latlng = ([lon, lat]) => [lat, lon];
@@ -56,11 +56,13 @@ export function stationBadge(s) {
  *   pinInfo(id) · siteInfo(id) → html
  *   onPopupAction(action, id)        말풍선 안의 단추(data-pop="…" data-id="…")
  *   onTilesUnavailable()             온라인 배경지도를 받지 못해 껐을 때
+ *   onFollowEnd()                    주민을 따라가는 동안 지도를 손으로 밀었을 때
  *   overlays() → [{side: 'top' | 'bottom', box: {left, top, right, bottom}}]   지도 위에 얹힌 상자(구 전체 보기에서 피한다)
  */
 export function createMap2D(container, district, handlers = {}) {
   const map = L.map(container, { preferCanvas: true, zoomSnap: 0.1, zoomDelta: 0.5, attributionControl: true, zoomControl: false });
-  L.control.zoom({ position: 'topright' }).addTo(map);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  map.attributionControl.setPosition('bottomleft');
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution('© OpenStreetMap contributors (ODbL) · 서울특별시');
   const canvas = L.canvas({ padding: 0.3 });
@@ -82,7 +84,7 @@ export function createMap2D(container, district, handlers = {}) {
   let tiles = null, tileErrors = 0, tileLoads = 0;
   function setTiles(on) {
     if (on && !tiles) {
-      tiles = L.tileLayer(TILE_URL, { maxZoom: 19, opacity: 0.62 });
+      tiles = L.tileLayer(TILE_URL, { maxZoom: 19, opacity: 0.5 });
       tiles.on('tileload', () => { tileLoads += 1; });
       // 한 장도 받지 못한 채 실패만 이어지면(차단된 환경) 스스로 끄고 자체 바탕만 쓴다
       tiles.on('tileerror', () => { tileErrors += 1; if (!tileLoads && tileErrors >= 6) { setTiles(false); handlers.onTilesUnavailable?.(); } });
@@ -94,7 +96,7 @@ export function createMap2D(container, district, handlers = {}) {
   }
 
   // --- 경계 · 행정동 · 바깥 가리개 ----------------------------------------------
-  const boundaryLayer = L.geoJSON(district.boundary, { renderer: canvas, interactive: false, style: { color: COLOR.boundary, weight: 2.6, fill: false } }).addTo(map);
+  const boundaryLayer = L.geoJSON(district.boundary, { renderer: canvas, interactive: false, style: { color: COLOR.boundary, weight: 2, fill: false } }).addTo(map);
   if (district.dongs) {
     L.geoJSON(district.dongs, { renderer: canvas, interactive: false, style: { color: COLOR.dong, weight: 0.8, dashArray: '3 3', fill: false } }).addTo(map);
   }
@@ -315,6 +317,15 @@ export function createMap2D(container, district, handlers = {}) {
     }
   }
 
+  // 따라가는 주민을 지도 가운데에 둔다(다가가는 움직임이 끝난 뒤부터)
+  let followId = null, followFrom = 0;
+  function keepFollowing() {
+    if (!followId || performance.now() < followFrom) return;
+    const at = residentMarkers.get(followId).getLatLng();
+    if (map.latLngToContainerPoint(at).distanceTo(map.getSize().divideBy(2)) > 1.5) map.panTo(at, { animate: false });
+  }
+  map.on('dragstart', () => { if (followId) handlers.onFollowEnd?.(); });
+
   let openPopup = null;
   function drawResidents() {
     if (!day) return;
@@ -398,8 +409,10 @@ export function createMap2D(container, district, handlers = {}) {
     const under = Boolean(note) && box.left - dx < note.right + 6 && box.right - dx > note.left - 6;      // 가로로 안내 띠와 걸치는가
     const fitsBelow = under && (box.bottom - box.top) + note.bottom + 6 <= size.y - edge;
     const top = fitsBelow ? note.bottom + 6 : edge;
+    // 아래쪽에 떠 있는 상자(재생 바 · 범례)에 말풍선이 가리지 않게 그 위까지만 쓴다
+    const floor = Math.min(size.y - edge, ...(handlers.overlays?.() ?? []).filter(o => o.side === 'bottom' && box.left - dx < o.box.right && box.right - dx > o.box.left).map(o => o.box.top - 4));
     let dy = 0;
-    if (box.top < top) dy = box.top - top; else if (box.bottom > size.y - edge) dy = Math.max(box.bottom - (size.y - edge), box.top - top);
+    if (box.top < top) dy = box.top - top; else if (box.bottom > floor) dy = Math.max(box.bottom - floor, box.top - top);
     container.dataset.popupCovers = String(under && !fitsBelow && box.top - dy < note.bottom);
     if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) map.panBy([dx, dy], { animate: true, duration: 0.22 });
   }
@@ -453,7 +466,15 @@ export function createMap2D(container, district, handlers = {}) {
     get tileErrors() { return tileErrors; },
     get newStationCount() { return newMarkers.size; },
     setDay(nextDay) { day = nextDay; riderKey = ''; drawRoute(); drawResidents(); },
-    setTime(t) { time = t; drawResidents(); },
+    setTime(t) { time = t; drawResidents(); keepFollowing(); },
+    /** 주민 따라가기: 그 주민에게 다가간 뒤, 움직이는 동안 지도 가운데에 둔다. null이면 그만둔다 */
+    setFollow(id) {
+      followId = id && residentMarkers.has(id) ? id : null;
+      if (!followId) return;
+      const at = residentMarkers.get(followId).getLatLng();
+      followFrom = performance.now() + (calm() ? 0 : 1000);
+      flyTo({ lat: at.lat, lon: at.lng });
+    },
     setPlaying(on) { container.dataset.playing = String(Boolean(on)); },
     setSelectedResident(id) {
       const previous = selectedResident;
