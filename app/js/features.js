@@ -164,7 +164,8 @@ export async function installFeatures({ app, store, ctx, renderFrame, rebuildDay
     const base = district.stations.length, pins = scenario.pins.length, recs = scenario.ids.length;
     note.dataset.state = post ? 'tobe' : 'asis';
     note.removeAttribute('title');
-    note.innerHTML = `<b>대여소 ${fmt(post ? base + pins + recs : base)}곳</b>`;
+    const added = post ? pins + recs : 0;
+    note.innerHTML = added > 0 ? `<b>대여소 ${fmt(base)} → ${fmt(base + added)}곳</b>` : `<b>대여소 ${fmt(base)}곳</b>`;
   }
 
   function renderToolbar() {

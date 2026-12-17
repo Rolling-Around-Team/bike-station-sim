@@ -99,7 +99,7 @@ export function placePanel({ scenario, store, actions }) {
   // --- ② 나머지 K − M곳의 AI 맞춤 추천 ---------------------------------------------------------------
   function renderRecs(section) {
     const recs = scenario.recs, remaining = scenario.remaining;
-    section.querySelector('#rec-title').textContent = `나머지 ${remaining}곳 AI 맞춤 추천`;
+    section.querySelector('#rec-title').textContent = scenario.pins.length ? `나머지 ${remaining}곳 AI 맞춤 추천` : `AI 맞춤 추천 ${remaining}곳`;
     const all = section.querySelector('#rec-all');
     all.hidden = !recs.length;
     all.setAttribute('aria-checked', String(scenario.allOn));

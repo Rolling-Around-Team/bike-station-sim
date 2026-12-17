@@ -43,7 +43,7 @@ export function keyIssues(result) {
   // 1) 탄소감축: 승용차가 갈아타는 곳을 제안하고, 이용량만 본 배치에서는 탄소가 얼마나 남는지 수치로 견준다
   {
     const top = plans.carbon.sites.slice(0, 2);          // 단독안은 자기 잣대 기여가 큰 순서다
-    const propose = !top.length ? `제 잣대로는 ${ONTOP}어디를 더해도 제조·수리 탄소까지 뺀 감축량이 줄어듭니다.`
+    const propose = !top.length ? `제 기준으로는 ${ONTOP}어디를 더해도 제조·수리 탄소까지 뺀 감축량이 줄어듭니다.`
       : `${top.length === 2 ? `${josa(top[0].label, '과와')} ${josa(top[1].label, '을를')}` : josa(top[0].label, '을를')} 넣어야 합니다. ${top[0].label} 대여소를 쓰게 될 주민 ${top[0].users}명 가운데 ${top[0].car_users}명이 승용차를 타던 사람입니다.`;
     const mine = top.length ? ` 제 안은 승용차 전환이 ${car(C)}%이고, ${net(C.lca_t)}.` : (M ? ` 내 핀만 놓았을 때는 ${net(C.lca_t)}.` : '');
     const rebut = same ? ` 교통복지 안도 같은 자리를 골랐습니다. ${WITH}승용차 전환은 ${car(C)}%이고, ${net(C.lca_t)}.`
@@ -190,8 +190,8 @@ export function jointReview({ negotiator, pins, reviews, interval = null, criter
       if (up.length >= 2) {
         suggestion = { pin: weakest.order, site: site.id, label: site.label, before: { lca_t: S.lca_t, trips: S.trips, capped_t: S.capped_t }, after: { lca_t: A.lca_t, trips: A.trips, capped_t: A.capped_t }, up, down };
         advice = ` 개선 권고: ${pinsWith([weakest.order], '을를')} ${josa(site.label, '으로로')} 옮기면 제조·수리 탄소까지 뺀 감축량이 연 ${sgn(S.lca_t)}톤에서 ${sgn(A.lca_t)}톤으로, 추가 이용이 연 ${num(man(S.trips), 1)}만 건에서 ${num(man(A.trips), 1)}만 건으로 바뀝니다.`
-          + ` ${up.length === 3 ? '세 잣대가 모두 나아집니다.' : `${up.map(k => AGENT_NAME[k]).join(' · ')} 잣대가 ${down.length ? `나아지고 ${josa(down.map(k => AGENT_NAME[k]).join(' · '), '은는')} 줄어듭니다` : '나아집니다'}.`}`;
-      } else advice = ` 가장 약한 ${pinsWith([weakest.order], '을를')} 후보지로 바꿔도 두 잣대 이상이 함께 나아지는 자리는 없습니다.`;
+          + ` ${up.length === 3 ? '세 기준이 모두 나아집니다.' : `${up.map(k => AGENT_NAME[k]).join(' · ')} 기준이 ${down.length ? `나아지고 ${josa(down.map(k => AGENT_NAME[k]).join(' · '), '은는')} 줄어듭니다` : '나아집니다'}.`}`;
+      } else advice = ` 가장 약한 ${pinsWith([weakest.order], '을를')} 후보지로 바꿔도 두 기준 이상이 함께 나아지는 자리는 없습니다.`;
     }
     push('joint-mediator', 'mediator', 'decide', '종합 · 개선 권고',
       `직접 고른 ${K}곳의 종합 판정은 ${counts([[DECISION.recommend.label, decisions.recommend], [DECISION.adjust.label, decisions.adjust], [DECISION.reconsider.label, decisions.reconsider]])}입니다.${advice}`, suggestion ? [suggestion.site] : []);

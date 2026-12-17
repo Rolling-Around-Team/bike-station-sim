@@ -31,7 +31,7 @@ export const AGENTS = {
   budget: { id: 'budget', name: '예산효율', initial: '예', color: '#eda100', ink: '#0b0b0b',
     goal: '기존 대여소가 실제로 처리하는 양까지만 계산해 감축 1톤당 비용을 가장 낮게', metric: '하루 적정량까지만 계산한 감축량', unit: '톤/년' },
   mediator: { id: 'mediator', name: '정책조정', initial: '조', color: '#6250d6', ink: '#ffffff',
-    goal: '세 잣대를 같은 눈금으로 바꿔 가장 불만이 큰 쪽부터 끌어올리는 타협안을 확정', metric: '최저 만족도', unit: '%' },
+    goal: '세 기준을 같은 눈금으로 바꿔 가장 불만이 큰 쪽부터 끌어올리는 타협안을 확정', metric: '최저 만족도', unit: '%' },
 };
 export const KIND_LABEL = { propose: '제안', object: '반론', concede: '양보', accept: '수용', mediate: '조정', decide: '결정', reject: '기각', demand: '요구', warn: '경고' };
 
@@ -464,7 +464,7 @@ function createContext(shared, fixed) {
     const same = (p, q) => p.length === q.length && p.every(c => q.includes(c));
 
     // ===== 1라운드: 단독안 발표 =====
-    const r1 = { id: 'r1', title: '1라운드 · 각자의 안', lead: M ? `내 핀 ${M}곳이 이미 놓였다고 보고, 세 에이전트가 자기 잣대만으로 고른 나머지 ${n}곳을 내놓습니다.` : `세 에이전트가 자기 잣대만으로 고른 ${n}곳을 내놓습니다.`, messages: [] };
+    const r1 = { id: 'r1', title: '1라운드 · 각자의 안', lead: M ? `내 핀 ${M}곳이 이미 놓였다고 보고, 세 에이전트가 자기 기준만으로 고른 나머지 ${n}곳을 내놓습니다.` : `세 에이전트가 자기 기준만으로 고른 ${n}곳을 내놓습니다.`, messages: [] };
     rounds.push(r1);
     if (M) {
       const b = pinsOnly;
@@ -480,7 +480,7 @@ function createContext(shared, fixed) {
       const opening = stick !== null ? `승용차로 다니는 주민 ${carRes.length}명은 지금도 ${num(stick * 100, 1)}%가 다시 승용차를 고릅니다. 이 사람들이 갈아타는 곳에 놓아야 감축이 생깁니다. ` : '';
       say(r1, 'carbon', 'propose',
         s.n === 0
-          ? `${opening}제 잣대로는 ${ONTOP}더 놓을 곳이 없습니다. 후보지 어디를 더해도 ${LCA}이 줄어듭니다.${M ? (s.lca_t < 0 ? ` 내 핀만 놓은 배치는 탄소가 오히려 연 ${num(s.lca_t, 1)}톤 늘어납니다.` : ` 내 핀만 놓은 배치의 감축량은 연 ${num(s.lca_t, 1)}톤입니다.`) : ''}`
+          ? `${opening}제 기준으로는 ${ONTOP}더 놓을 곳이 없습니다. 후보지 어디를 더해도 ${LCA}이 줄어듭니다.${M ? (s.lca_t < 0 ? ` 내 핀만 놓은 배치는 탄소가 오히려 연 ${num(s.lca_t, 1)}톤 늘어납니다.` : ` 내 핀만 놓은 배치의 감축량은 연 ${num(s.lca_t, 1)}톤입니다.`) : ''}`
           : `${opening}제 안은 ${names(s.sel)} ${s.n}곳입니다.${fewer} ${WITH}늘어나는 이용의 ${num(s.car_share_pct, 1)}%가 승용차를 타던 사람이고, ${s.lca_t < 0 ? `자전거 제조·수리 탄소까지 빼면 오히려 연 ${num(s.lca_t, 1)}톤 늘어납니다` : `자전거 ${LCA}이 연 ${num(s.lca_t, 1)}톤입니다`}.`,
         s.sel, { plan: 'carbon', sites: s.sel.map(c => labels[c]), car_stickiness_pct: stick === null ? null : stick * 100, car_residents: carRes.length, car_share_pct: s.car_share_pct, lca_t: s.lca_t, official_t: s.official_t });
     }
@@ -503,7 +503,7 @@ function createContext(shared, fixed) {
       const opening = `대여소 1곳을 운영하는 데 연 ${won(unitCost)}이 듭니다. 기존 대여소는 평일 하루 평균 ${num(P.ops_weekday_rentals / P.ops_stations, 1)}건을 빌려 줍니다. 새 대여소도 그만큼, 곧 대여와 반납을 합쳐 하루 ${num(capPerStation)}건을 적정량으로 보고 넘치는 이용은 계산에 넣지 않겠습니다. `;
       say(r1, 'budget', 'propose',
         s.n === 0
-          ? `${opening}그렇게 세면 ${ONTOP}어디를 더해도 감축량이 늘지 않습니다. 제 잣대로는 더 놓지 않는 편이 가장 쌉니다.${dup}`
+          ? `${opening}그렇게 세면 ${ONTOP}어디를 더해도 감축량이 늘지 않습니다. 제 기준으로는 더 놓지 않는 편이 가장 쌉니다.${dup}`
           : `${opening}그렇게 세면 제 안 ${names(s.sel)} ${s.n}곳이 가장 쌉니다. ${WITH}그렇게 센 감축량은 연 ${sgn(s.capped_t)}톤${s.cost_per_capped_t ? `이고, 탄소 1톤을 줄이는 데 연 ${won(s.cost_per_capped_t)}이 듭니다` : '이라 1톤당 비용을 계산할 수 없습니다'}.${compact}${dup}`,
         s.sel, { plan: 'budget', sites: s.sel.map(c => labels[c]), unit_cost_krw: unitCost, rentals_per_station_per_weekday: P.ops_weekday_rentals / P.ops_stations, cap_rentals_plus_returns: capPerStation, capped_t: s.capped_t, cost_per_capped_t: s.cost_per_capped_t, cost_krw: s.cost_krw, compact_sites: m });
     }
@@ -516,12 +516,12 @@ function createContext(shared, fixed) {
       if (all3.length) parts.push(`세 안에 모두 든 곳은 ${names(all3)}입니다.`);
       if (two.length) parts.push(`두 안에 든 곳은 ${two.map(([c, v]) => `${labels[c]}[${v.map(k => A[k].name).join('·')}]`).join(', ')}입니다.`);
       if (!all3.length && !two.length) parts.push('세 안에 겹치는 곳이 없습니다.');
-      say(r1, 'mediator', 'mediate', `세 안을 겹쳐 봤습니다. ${parts.join(' ')} 이제 서로의 안을 각자의 잣대로 평가해 주십시오.`,
+      say(r1, 'mediator', 'mediate', `세 안을 겹쳐 봤습니다. ${parts.join(' ')} 이제 서로의 안을 각자의 기준으로 평가해 주십시오.`,
         [...all3, ...two.map(([c]) => c)], { in_all_three: all3.map(c => labels[c]), in_two: two.map(([c, v]) => ({ site: labels[c], agents: v.map(k => A[k].name) })) });
     }
 
     // ===== 2라운드: 서로의 안 평가 =====
-    const r2 = { id: 'r2', title: '2라운드 · 서로의 안 따져 보기', lead: '각자 자기 잣대로 다른 안을 재고 반박합니다.', messages: [] };
+    const r2 = { id: 'r2', title: '2라운드 · 서로의 안 따져 보기', lead: '각자 자기 기준으로 다른 안을 재고 반박합니다.', messages: [] };
     rounds.push(r2);
     const matrix = {};
     for (const k of ADVOCATES) matrix[k] = U(solo[k]);
@@ -634,7 +634,7 @@ function createContext(shared, fixed) {
     if (!win.run.moves.length) say(r3, 'mediator', 'decide', '이 초안에서는 한 곳을 바꿔 최저 만족도를 더 올릴 방법이 없습니다. 초안을 그대로 조정안으로 삼습니다.', consensus, { moves: 0 });
 
     // ===== 4라운드: 마지막 요구와 판정 =====
-    const r4 = { id: 'r4', title: '4라운드 · 마지막 요구와 판정', lead: '각자 자기 잣대를 더 올릴 교환을 한 번씩 요구하고, 정책조정이 받을지 정합니다.', messages: [] };
+    const r4 = { id: 'r4', title: '4라운드 · 마지막 요구와 판정', lead: '각자 자기 기준을 더 올릴 교환을 한 번씩 요구하고, 정책조정이 받을지 정합니다.', messages: [] };
     rounds.push(r4);
     let swapsChecked = 0, dominating = 0;
     {
@@ -653,7 +653,7 @@ function createContext(shared, fixed) {
       }
       for (const k of ADVOCATES) {
         const d = bestSelfish[k];
-        if (!d) { say(r4, k, 'accept', '한 곳을 바꿔서 제 잣대를 더 올릴 방법이 없습니다. 더 요구하지 않겠습니다.', [], {}, 'mediator'); continue; }
+        if (!d) { say(r4, k, 'accept', '한 곳을 바꿔서 제 기준을 더 올릴 방법이 없습니다. 더 요구하지 않겠습니다.', [], {}, 'mediator'); continue; }
         const after = consensus.map(c => (c === d.out ? d.in : c)), sa = summarize(after).scores, ua = U(after);
         say(r4, k, 'demand', `마지막 요구입니다. ${josa(labels[d.out], '을를')} ${josa(labels[d.in], '으로로')} 바꿉시다. ${change(k, base, sa, 'da')}.`, [d.out, d.in], { remove: labels[d.out], add: labels[d.in], own_satisfaction_before: finalU[k], own_satisfaction_after: ua[k] }, 'mediator');
         const loser = ADVOCATES.filter(j => j !== k).sort((p, q) => (ua[p] - finalU[p]) - (ua[q] - finalU[q]))[0];
@@ -686,7 +686,7 @@ function createContext(shared, fixed) {
     const bestSoloMin = Math.max(...ADVOCATES.map(k => matrix[k].min));
     say(r5, 'mediator', 'decide',
       `${M ? `내 핀 ${M}곳에 더할 ` : ''}최종 합의안은 ${names(consensus)} ${consensus.length}곳입니다. 만족도는 ${three(finalU)}이고, 최저 만족도는 세 에이전트의 안 가운데 가장 나았던 ${span(bestSoloMin, finalU.min)} 올랐습니다. `
-      + `${dominating === 0 && !dominatedBy.length ? `한 곳을 바꾼 ${num(swapsChecked)}가지 조합과 세 에이전트의 안 가운데 세 잣대가 모두 이보다 좋은 안은 없습니다.` : `세 잣대가 모두 더 좋은 안이 ${dominating + dominatedBy.length}개 남아 있어 추가 검토가 필요합니다.`}`,
+      + `${dominating === 0 && !dominatedBy.length ? `한 곳을 바꾼 ${num(swapsChecked)}가지 조합과 세 에이전트의 안 가운데 세 기준이 모두 이보다 좋은 안은 없습니다.` : `세 기준이 모두 더 좋은 안이 ${dominating + dominatedBy.length}개 남아 있어 추가 검토가 필요합니다.`}`,
       consensus, { consensus: consensus.map(c => labels[c]), satisfaction: { 탄소감축: finalU.carbon, 교통복지: finalU.welfare, 예산효율: finalU.budget }, min_satisfaction: finalU.min, best_min_among_solo_plans: bestSoloMin, swaps_checked: swapsChecked, dominating_alternatives: dominating + dominatedBy.length });
     // 합의안으로도 탄소가 늘면 음수 감축량 대신 '오히려 늘어납니다'로 적는다
     const r5Carbon = cs.lca_t < 0
