@@ -1,0 +1,29 @@
+{
+"type": "FeatureCollection",
+"name": "subway_stations",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "name": "가락시장" }, "geometry": { "type": "Point", "coordinates": [ 127.1186382, 37.4925324 ] } },
+{ "type": "Feature", "properties": { "name": "개롱" }, "geometry": { "type": "Point", "coordinates": [ 127.13484320000002, 37.498074899999985 ] } },
+{ "type": "Feature", "properties": { "name": "거여" }, "geometry": { "type": "Point", "coordinates": [ 127.1437709, 37.4933453 ] } },
+{ "type": "Feature", "properties": { "name": "경찰병원" }, "geometry": { "type": "Point", "coordinates": [ 127.123943322059304, 37.495464080838069 ] } },
+{ "type": "Feature", "properties": { "name": "마천" }, "geometry": { "type": "Point", "coordinates": [ 127.152724100000015, 37.4949531 ] } },
+{ "type": "Feature", "properties": { "name": "몽촌토성" }, "geometry": { "type": "Point", "coordinates": [ 127.11267, 37.5175329 ] } },
+{ "type": "Feature", "properties": { "name": "문정" }, "geometry": { "type": "Point", "coordinates": [ 127.1225184, 37.4858358 ] } },
+{ "type": "Feature", "properties": { "name": "방이" }, "geometry": { "type": "Point", "coordinates": [ 127.126038799999989, 37.5086429 ] } },
+{ "type": "Feature", "properties": { "name": "복정" }, "geometry": { "type": "Point", "coordinates": [ 127.126721699981303, 37.470746650002667 ] } },
+{ "type": "Feature", "properties": { "name": "삼전" }, "geometry": { "type": "Point", "coordinates": [ 127.087207800000016, 37.5045347 ] } },
+{ "type": "Feature", "properties": { "name": "석촌" }, "geometry": { "type": "Point", "coordinates": [ 127.107110500000019, 37.5052954 ] } },
+{ "type": "Feature", "properties": { "name": "석촌고분" }, "geometry": { "type": "Point", "coordinates": [ 127.0966143, 37.5024441 ] } },
+{ "type": "Feature", "properties": { "name": "송파" }, "geometry": { "type": "Point", "coordinates": [ 127.1121822, 37.4997247 ] } },
+{ "type": "Feature", "properties": { "name": "송파나루" }, "geometry": { "type": "Point", "coordinates": [ 127.11279540000001, 37.511245 ] } },
+{ "type": "Feature", "properties": { "name": "오금" }, "geometry": { "type": "Point", "coordinates": [ 127.128152499999985, 37.5019815 ] } },
+{ "type": "Feature", "properties": { "name": "올림픽공원" }, "geometry": { "type": "Point", "coordinates": [ 127.1309298, 37.5161479 ] } },
+{ "type": "Feature", "properties": { "name": "잠실" }, "geometry": { "type": "Point", "coordinates": [ 127.1001365, 37.5132169 ] } },
+{ "type": "Feature", "properties": { "name": "잠실나루" }, "geometry": { "type": "Point", "coordinates": [ 127.10383010000001, 37.520691 ] } },
+{ "type": "Feature", "properties": { "name": "잠실새내" }, "geometry": { "type": "Point", "coordinates": [ 127.085571, 37.5115881 ] } },
+{ "type": "Feature", "properties": { "name": "장지" }, "geometry": { "type": "Point", "coordinates": [ 127.126067, 37.4788881 ] } },
+{ "type": "Feature", "properties": { "name": "종합운동장" }, "geometry": { "type": "Point", "coordinates": [ 127.074964647050976, 37.51123205653839 ] } },
+{ "type": "Feature", "properties": { "name": "한성백제" }, "geometry": { "type": "Point", "coordinates": [ 127.1162125, 37.5166702 ] } }
+]
+}

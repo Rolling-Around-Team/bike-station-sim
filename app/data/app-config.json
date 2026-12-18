@@ -30,8 +30,7 @@
       "id": "songpa",
       "name": "송파구",
       "sgg_code": "11710",
-      "boundary_of": "송파구",
-      "status": "sample",
+      "status": "ready",
       "world3d": false
     }
   ],
